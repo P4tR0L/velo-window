@@ -15,10 +15,13 @@ const POINT_EPSILON = 1e-6;
 const NOTES_SNIPPET_LENGTH = 80;
 const PLACE_POINTS_LINE = "Place a start and a turnaround on the map first";
 const SIGN_IN_LEAD = "Sign in to save routes.";
+const ROUTE_GONE_TEXT = "This route no longer exists.";
+const CRITERIA_LABEL = "Also save my current ride criteria";
+const CRITERIA_LABEL_EDIT = "Also save my current ride criteria. Untick to remove the saved criteria.";
 
 const WEEKDAY_LABELS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 
-const SAVE_ERROR_TEXT: Record<Exclude<SavedRouteErrorCode, "UNAUTHENTICATED">, string> = {
+const SAVE_ERROR_TEXT: Record<Exclude<SavedRouteErrorCode, "UNAUTHENTICATED" | "ROUTE_NOT_FOUND">, string> = {
   DUPLICATE_NAME: "You already have a route with this name.",
   LIMIT_REACHED: `You've reached the limit of ${MAX_SAVED_ROUTES} saved routes.`,
   STORAGE_UNAVAILABLE: "Saved routes are unavailable right now. Try again in a moment.",
@@ -109,9 +112,10 @@ function SignInError() {
 
 function SavedRouteErrorMessage({ code }: { code: SavedRouteErrorCode }) {
   if (code === "UNAUTHENTICATED") return <SignInError />;
+  const text = code === "ROUTE_NOT_FOUND" ? ROUTE_GONE_TEXT : SAVE_ERROR_TEXT[code];
   return (
     <p role="alert" className="text-xs break-words text-red-300">
-      {SAVE_ERROR_TEXT[code]}
+      {text}
     </p>
   );
 }
@@ -123,7 +127,7 @@ interface Props {
 }
 
 export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
-  const { listState, routes, save } = useSavedRoutes();
+  const { listState, routes, save, update, remove } = useSavedRoutes();
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
   const [includeCriteria, setIncludeCriteria] = useState(false);
@@ -132,27 +136,132 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
   const [routeChecked, setRouteChecked] = useState(false);
   const [serverCode, setServerCode] = useState<SavedRouteErrorCode | null>(null);
   const [saved, setSaved] = useState(false);
+  const [updated, setUpdated] = useState(false);
   const [saving, setSaving] = useState(false);
   const [chosenId, setChosenId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [deleteCode, setDeleteCode] = useState<{ id: string; code: SavedRouteErrorCode } | null>(null);
+  const [removedNotice, setRemovedNotice] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const savingRef = useRef(false);
+  const removingRef = useRef(false);
+  const editingIdRef = useRef<string | null>(null);
 
   const shownNameError = nameChecked ? nameProblem(name) : null;
   const shownNotesError = notesChecked ? notesProblem(notes) : null;
   const shownRouteError = routeChecked ? routeProblem(route) : null;
   const orderedRoutes = newestFirst(routes);
   const selectedId = selectedRouteId(orderedRoutes, route, chosenId);
+  const editingRoute = editingId === null ? undefined : orderedRoutes.find((savedRoute) => savedRoute.id === editingId);
+  const formLocked = editingId !== null && (confirmingId === editingId || removingId === editingId);
+  let submitLabel = "Save route";
+  if (editingId !== null) submitLabel = "Update route";
+  if (saving) submitLabel = editingId !== null ? "Updating…" : "Saving…";
 
   function clearStatus() {
     setServerCode(null);
     setSaved(false);
+    setUpdated(false);
+    setRemovedNotice(false);
   }
 
-  function handleSave(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (savingRef.current) return;
+  function resetEntry() {
+    setName("");
+    setNotes("");
+    setIncludeCriteria(false);
+    setNameChecked(false);
+    setNotesChecked(false);
+    setRouteChecked(false);
+    setSaved(false);
+    setUpdated(false);
+    setServerCode(null);
+  }
 
+  function leaveEdit() {
+    editingIdRef.current = null;
+    setEditingId(null);
+    resetEntry();
+    setRemovedNotice(false);
+  }
+
+  function handleLoad(savedRoute: SavedRoute) {
+    setChosenId(savedRoute.id);
+    onSelect(savedRoute);
+    setRemovedNotice(false);
+    if (editingId !== null && editingId !== savedRoute.id) leaveEdit();
+  }
+
+  function handleEdit(savedRoute: SavedRoute) {
+    editingIdRef.current = savedRoute.id;
+    setEditingId(savedRoute.id);
+    setConfirmingId(null);
+    setDeleteCode(null);
+    setRemovedNotice(false);
+    setName(savedRoute.name);
+    setNotes(savedRoute.notes ?? "");
+    setIncludeCriteria(savedRoute.criteria !== null);
+    setNameChecked(false);
+    setNotesChecked(false);
+    setRouteChecked(false);
     setServerCode(null);
     setSaved(false);
+    setUpdated(false);
+    setChosenId(savedRoute.id);
+    onSelect(savedRoute);
+  }
+
+  function handleStartDelete(id: string) {
+    if (saving && editingId === id) return;
+    setConfirmingId(id);
+    setDeleteCode(null);
+  }
+
+  function handleCancelDelete() {
+    setConfirmingId(null);
+    setDeleteCode(null);
+  }
+
+  function handleConfirmDelete(id: string) {
+    if (removingRef.current) return;
+    if (savingRef.current && editingIdRef.current === id) return;
+    removingRef.current = true;
+    setRemovingId(id);
+    setDeleteCode(null);
+    void (async () => {
+      try {
+        const outcome = await remove(id);
+        if (outcome.ok) {
+          if (editingIdRef.current === id) leaveEdit();
+          setConfirmingId(null);
+          setDeleteCode(null);
+          setRemovedNotice(false);
+          return;
+        }
+        if (outcome.code === "ROUTE_NOT_FOUND") {
+          if (editingIdRef.current === id) leaveEdit();
+          setConfirmingId(null);
+          setDeleteCode(null);
+          setRemovedNotice(true);
+          return;
+        }
+        setDeleteCode({ id, code: outcome.code });
+      } finally {
+        removingRef.current = false;
+        setRemovingId(null);
+      }
+    })();
+  }
+
+  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (savingRef.current) return;
+    if (editingId !== null && (confirmingId === editingId || removingId === editingId)) return;
+
+    const submittedEditId = editingId;
+    setServerCode(null);
+    setSaved(false);
+    setUpdated(false);
     setNameChecked(true);
     setNotesChecked(true);
     setRouteChecked(true);
@@ -168,20 +277,27 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
     setSaving(true);
     void (async () => {
       try {
-        const outcome = await save({
+        const body = {
           name: trimmedName,
           route: { start, turnaround },
           ...(trimmedNotes.length > 0 ? { notes: trimmedNotes } : {}),
           ...(includeCriteria ? { criteria } : {}),
-        });
+        };
+        const outcome = submittedEditId === null ? await save(body) : await update(submittedEditId, body);
+        if (editingIdRef.current !== submittedEditId) return;
         if (outcome.ok) {
-          setName("");
-          setNotes("");
-          setIncludeCriteria(false);
-          setNameChecked(false);
-          setNotesChecked(false);
-          setRouteChecked(false);
-          setSaved(true);
+          if (submittedEditId === null) {
+            resetEntry();
+            setSaved(true);
+          } else {
+            leaveEdit();
+            setUpdated(true);
+          }
+          return;
+        }
+        if (submittedEditId !== null && outcome.code === "ROUTE_NOT_FOUND") {
+          leaveEdit();
+          setServerCode(outcome.code);
           return;
         }
         setServerCode(outcome.code);
@@ -200,6 +316,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
 
       <div className="min-w-0 space-y-2">
         <div aria-live="polite" className="space-y-2">
+          {removedNotice && <p className="text-xs break-words text-red-300">{ROUTE_GONE_TEXT}</p>}
           {listState.status === "loading" && <p className="text-sm text-blue-100/80">Loading saved routes…</p>}
           {listState.status === "error" && (
             <div className="space-y-2">
@@ -220,13 +337,15 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
             {orderedRoutes.map((savedRoute) => {
               const selected = savedRoute.id === selectedId;
               const snippet = savedRoute.notes ? notesSnippet(savedRoute.notes) : "";
+              const confirming = confirmingId === savedRoute.id;
+              const updateBusy = saving && editingId === savedRoute.id;
+              const deleteBusy = removingId === savedRoute.id;
               return (
-                <li key={savedRoute.id} className="min-w-0">
+                <li key={savedRoute.id} className="min-w-0 space-y-2">
                   <button
                     type="button"
                     onClick={() => {
-                      setChosenId(savedRoute.id);
-                      onSelect(savedRoute);
+                      handleLoad(savedRoute);
                     }}
                     aria-pressed={selected}
                     className={cn(
@@ -257,6 +376,56 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
                       </span>
                     )}
                   </button>
+                  {confirming ? (
+                    <div className="space-y-2">
+                      <p className="text-sm break-words text-blue-100/80">Delete this route?</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleConfirmDelete(savedRoute.id);
+                          }}
+                          disabled={deleteBusy || updateBusy}
+                          aria-busy={deleteBusy || undefined}
+                          className={cn(actionButtonClass, "w-full")}
+                        >
+                          {deleteBusy ? "Deleting…" : "Delete"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleCancelDelete}
+                          disabled={deleteBusy}
+                          className={cn(actionButtonClass, "w-full")}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                      {deleteCode?.id === savedRoute.id && <SavedRouteErrorMessage code={deleteCode.code} />}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleEdit(savedRoute);
+                        }}
+                        disabled={updateBusy}
+                        className={cn(actionButtonClass, "w-full")}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleStartDelete(savedRoute.id);
+                        }}
+                        disabled={updateBusy}
+                        className={cn(actionButtonClass, "w-full")}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
                 </li>
               );
             })}
@@ -264,7 +433,8 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
         )}
       </div>
 
-      <form onSubmit={handleSave} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {editingRoute && <p className="text-sm break-words text-blue-100/80">Editing {editingRoute.name}</p>}
         <div className="min-w-0">
           <label htmlFor="saved-route-name" className="mb-1 block text-sm text-blue-100/80">
             Name
@@ -318,7 +488,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
 
         <label
           htmlFor="save-criteria"
-          className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-blue-100/80"
+          className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 text-sm text-blue-100/80"
         >
           <input
             id="save-criteria"
@@ -329,14 +499,15 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
               setIncludeCriteria(event.target.checked);
               clearStatus();
             }}
-            className="size-4 accent-purple-500"
+            className="size-4 shrink-0 accent-purple-500"
           />
-          Also save my current ride criteria
+          <span className="min-w-0 break-words">{editingId === null ? CRITERIA_LABEL : CRITERIA_LABEL_EDIT}</span>
         </label>
 
         <div aria-live="polite" className="space-y-1">
           <p className="text-xs break-words text-blue-100/80">{currentRouteLine(route)}</p>
           {saved && <p className="text-xs text-blue-100/80">Saved</p>}
+          {updated && <p className="text-xs text-blue-100/80">Updated</p>}
           {shownRouteError && (
             <p role="alert" className="text-xs break-words text-red-300">
               {shownRouteError}
@@ -345,14 +516,26 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
           {serverCode !== null && <SavedRouteErrorMessage code={serverCode} />}
         </div>
 
-        <Button
-          type="submit"
-          disabled={saving}
-          aria-busy={saving || undefined}
-          className="h-11 w-full rounded-lg bg-purple-600 px-4 font-medium text-white transition-colors hover:bg-purple-500"
-        >
-          {saving ? "Saving…" : "Save route"}
-        </Button>
+        <div className="space-y-2">
+          <Button
+            type="submit"
+            disabled={saving || formLocked}
+            aria-busy={saving || undefined}
+            className="h-11 w-full rounded-lg bg-purple-600 px-4 font-medium text-white transition-colors hover:bg-purple-500"
+          >
+            {submitLabel}
+          </Button>
+          {editingId !== null && (
+            <button
+              type="button"
+              onClick={leaveEdit}
+              disabled={saving || formLocked}
+              className={cn(actionButtonClass, "w-full")}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </form>
     </section>
   );

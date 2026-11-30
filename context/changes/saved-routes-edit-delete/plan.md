@@ -288,38 +288,38 @@ Teach `useSavedRoutes` to update and remove, then add Edit and Delete controls a
 
 #### Automated
 
-- [x] 2.1 Saved-route checks still pass: `npm run check:saved-routes`
-- [x] 2.2 Linting passes: `npm run lint`
-- [x] 2.3 Production build passes: `npm run build`
+- [x] 2.1 Saved-route checks still pass: `npm run check:saved-routes` — 03e2f67
+- [x] 2.2 Linting passes: `npm run lint` — 03e2f67
+- [x] 2.3 Production build passes: `npm run build` — 03e2f67
 
 #### Manual
 
-- [x] 2.4 Signed out, `PUT` and `DELETE /api/saved-routes/<id>` both return 401 `UNAUTHENTICATED`
-- [x] 2.5 Signed in (via `fetch` in the dashboard browser console), `PUT` with a new name, new points, no criteria and no notes returns 200 with the same `id` and `createdAt`; `GET` shows the replaced values with `criteria: null` and `notes: null`
-- [x] 2.6 Renaming to another of your routes' names (different case, extra spaces) returns 409 `DUPLICATE_NAME`; changing only the case of its own name returns 200
-- [x] 2.7 `PUT` with a 120 km route, a blank name or a malformed id returns 400 `INVALID_REQUEST`; a well-formed but unknown id returns 404 `ROUTE_NOT_FOUND` for both `PUT` and `DELETE`
-- [x] 2.8 `DELETE` returns 204 and the route is gone from `GET`; a second `DELETE` of the same id returns 404
-- [x] 2.9 With a second account, `PUT` and `DELETE` on the first account's route id return 404, and the first account's route is unchanged
+- [x] 2.4 Signed out, `PUT` and `DELETE /api/saved-routes/<id>` both return 401 `UNAUTHENTICATED` — 03e2f67
+- [x] 2.5 Signed in (via `fetch` in the dashboard browser console), `PUT` with a new name, new points, no criteria and no notes returns 200 with the same `id` and `createdAt`; `GET` shows the replaced values with `criteria: null` and `notes: null` — 03e2f67
+- [x] 2.6 Renaming to another of your routes' names (different case, extra spaces) returns 409 `DUPLICATE_NAME`; changing only the case of its own name returns 200 — 03e2f67
+- [x] 2.7 `PUT` with a 120 km route, a blank name or a malformed id returns 400 `INVALID_REQUEST`; a well-formed but unknown id returns 404 `ROUTE_NOT_FOUND` for both `PUT` and `DELETE` — 03e2f67
+- [x] 2.8 `DELETE` returns 204 and the route is gone from `GET`; a second `DELETE` of the same id returns 404 — 03e2f67
+- [x] 2.9 With a second account, `PUT` and `DELETE` on the first account's route id return 404, and the first account's route is unchanged — 03e2f67
 
 ### Phase 3: Planner UI
 
 #### Automated
 
-- [ ] 3.1 Linting passes: `npm run lint`
-- [ ] 3.2 Production build passes: `npm run build`
-- [ ] 3.3 Route checks still pass: `npm run check:route`
-- [ ] 3.4 Saved-route checks still pass: `npm run check:saved-routes`
+- [x] 3.1 Linting passes: `npm run lint`
+- [x] 3.2 Production build passes: `npm run build`
+- [x] 3.3 Route checks still pass: `npm run check:route`
+- [x] 3.4 Saved-route checks still pass: `npm run check:saved-routes`
 
 #### Manual
 
-- [ ] 3.5 Tapping Edit moves the map to the route's points, fills the name and notes, and shows "Update route" and "Cancel"; changing the name and updating shows the new name in the list and after a page reload
-- [ ] 3.6 After editing, dragging a point and updating changes the stored points: reloading and tapping the route shows the new points and distance
-- [ ] 3.7 A route saved with criteria opens in edit mode with the checkbox ticked; updating ticked stores the form's new criteria, updating unticked removes them (no criteria line in the list); a route without criteria opens with the checkbox unticked
-- [ ] 3.8 Clearing the notes and updating removes the notes snippet from the list item
-- [ ] 3.9 Renaming to another route's name shows the duplicate message; an empty name, or points that are missing or outside 1–100 km, are refused with the usual messages; Cancel leaves the stored route unchanged
-- [ ] 3.10 While editing route A, tapping route B (or Edit on B) discards A's typed changes and loads B; "Find ride windows" does not leave edit mode
-- [ ] 3.11 Delete shows "Delete this route?" with Delete and Cancel for that item only; Cancel keeps the route; Delete removes it from the list and after a reload; the map points stay where they were; deleting the route being edited ends edit mode
-- [ ] 3.12 With the planner open in two tabs, delete route A in one tab, then Update or Delete A in the other: "This route no longer exists." appears and A leaves that list
-- [ ] 3.13 With two accounts, account B never sees or can change account A's routes through the UI
-- [ ] 3.14 At phone width (about 375 px) the Edit, Delete and confirm controls are usable without horizontal scroll, and the status text is readable
-- [ ] 3.15 No route coordinates appear in the page URL, in `localStorage`, or in the browser console output
+- [x] 3.5 Tapping Edit moves the map to the route's points, fills the name and notes, and shows "Update route" and "Cancel"; changing the name and updating shows the new name in the list and after a page reload
+- [x] 3.6 After editing, dragging a point and updating changes the stored points: reloading and tapping the route shows the new points and distance
+- [x] 3.7 A route saved with criteria opens in edit mode with the checkbox ticked; updating ticked stores the form's new criteria, updating unticked removes them (no criteria line in the list); a route without criteria opens with the checkbox unticked
+- [x] 3.8 Clearing the notes and updating removes the notes snippet from the list item
+- [x] 3.9 Renaming to another route's name shows the duplicate message; an empty name, or points that are missing or outside 1–100 km, are refused with the usual messages; Cancel leaves the stored route unchanged
+- [x] 3.10 While editing route A, tapping route B (or Edit on B) discards A's typed changes and loads B; "Find ride windows" does not leave edit mode
+- [x] 3.11 Delete shows "Delete this route?" with Delete and Cancel for that item only; Cancel keeps the route; Delete removes it from the list and after a reload; the map points stay where they were; deleting the route being edited ends edit mode
+- [x] 3.12 With the planner open in two tabs, delete route A in one tab, then Update or Delete A in the other: "This route no longer exists." appears and A leaves that list
+- [x] 3.13 With two accounts, account B never sees or can change account A's routes through the UI
+- [x] 3.14 At phone width (about 375 px) the Edit, Delete and confirm controls are usable without horizontal scroll, and the status text is readable
+- [x] 3.15 No route coordinates appear in the page URL, in `localStorage`, or in the browser console output

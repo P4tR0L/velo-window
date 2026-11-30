@@ -18,13 +18,14 @@ export type SavedRoutesListState =
   | { status: "ready" }
   | { status: "error"; code: SavedRouteErrorCode; retry: () => void };
 
-const CODED_ERROR_STATUSES = new Set([400, 401, 409, 503]);
+const CODED_ERROR_STATUSES = new Set([400, 401, 404, 409, 503]);
 
 const SAVED_ROUTE_ERROR_CODES: readonly string[] = [
   "UNAUTHENTICATED",
   "INVALID_REQUEST",
   "DUPLICATE_NAME",
   "LIMIT_REACHED",
+  "ROUTE_NOT_FOUND",
   "STORAGE_UNAVAILABLE",
 ];
 
@@ -36,7 +37,7 @@ function readSavedRouteErrorCode(data: unknown): SavedRouteErrorCode | null {
   return typeof code === "string" && SAVED_ROUTE_ERROR_CODES.includes(code) ? (code as SavedRouteErrorCode) : null;
 }
 
-/** Statuses 400, 401, 409 and 503 carry `error.code`. Anything else, including a non-JSON body, is storage. */
+/** Statuses 400, 401, 404, 409 and 503 carry `error.code`. Anything else, including a non-JSON body, is storage. */
 function codeFromErrorResponse(status: number, data: unknown): SavedRouteErrorCode {
   if (!CODED_ERROR_STATUSES.has(status)) return "STORAGE_UNAVAILABLE";
   return readSavedRouteErrorCode(data) ?? "STORAGE_UNAVAILABLE";
@@ -77,8 +78,32 @@ function saveRequestBody(input: SaveRouteInput): SaveRouteInput {
   };
 }
 
+function savedRouteUrl(id: string): string {
+  return `/api/saved-routes/${encodeURIComponent(id)}`;
+}
+
 /**
- * Owns the saved-route list and save requests.
+ * Applies a list payload without undoing saves, updates, or deletes that finished
+ * while that request was in flight. The caller clears the pending refs afterwards.
+ */
+function mergeListResponse(
+  listed: readonly SavedRoute[],
+  savedDuringLoad: readonly SavedRoute[],
+  updatedDuringLoad: ReadonlyMap<string, SavedRoute>,
+  removedDuringLoad: ReadonlySet<string>,
+): SavedRoute[] {
+  const listedIds = new Set(listed.map((route) => route.id));
+  const extras = savedDuringLoad
+    .filter((saved) => !listedIds.has(saved.id) && !removedDuringLoad.has(saved.id))
+    .map((saved) => updatedDuringLoad.get(saved.id) ?? saved);
+  const kept = listed
+    .filter((route) => !removedDuringLoad.has(route.id))
+    .map((route) => updatedDuringLoad.get(route.id) ?? route);
+  return [...extras, ...kept];
+}
+
+/**
+ * Owns the saved-route list and the save, update, and delete requests.
  * Route data stays in React state only: no localStorage, no URL, no console output.
  */
 export function useSavedRoutes() {
@@ -87,6 +112,10 @@ export function useSavedRoutes() {
   const latestList = useRef(0);
   /** Saves that completed while a list request was in flight, so a late list cannot drop them. */
   const pendingSaved = useRef<SavedRoute[]>([]);
+  /** Updates that completed while a list request was in flight, so a late list cannot restore the old row. */
+  const pendingUpdated = useRef<Map<string, SavedRoute>>(new Map());
+  /** Deletes that completed while a list request was in flight, so a late list cannot bring them back. */
+  const pendingRemoved = useRef<Set<string>>(new Set());
   const loadedOnce = useRef(false);
   const loadRef = useRef<(() => void) | null>(null);
 
@@ -102,11 +131,17 @@ export function useSavedRoutes() {
         if (!isCurrent()) return;
 
         if (response.ok && isSavedRoutesResponse(data)) {
-          const listedIds = new Set(data.routes.map((route) => route.id));
-          const extras = pendingSaved.current.filter((saved) => !listedIds.has(saved.id));
+          const merged = mergeListResponse(
+            data.routes,
+            pendingSaved.current,
+            pendingUpdated.current,
+            pendingRemoved.current,
+          );
           pendingSaved.current = [];
+          pendingUpdated.current = new Map();
+          pendingRemoved.current = new Set();
           loadedOnce.current = true;
-          setRoutes([...extras, ...data.routes]);
+          setRoutes(merged);
           setListState({ status: "ready" });
           return;
         }
@@ -165,5 +200,64 @@ export function useSavedRoutes() {
     }
   }, []);
 
-  return { listState, routes, save };
+  const rememberUpdate = useCallback((id: string, saved: SavedRoute) => {
+    pendingUpdated.current.set(id, saved);
+    pendingRemoved.current.delete(id);
+    pendingSaved.current = pendingSaved.current.map((route) => (route.id === id ? saved : route));
+    setRoutes((current) => current.map((route) => (route.id === id ? saved : route)));
+  }, []);
+
+  const rememberRemoval = useCallback((id: string) => {
+    pendingRemoved.current.add(id);
+    pendingUpdated.current.delete(id);
+    pendingSaved.current = pendingSaved.current.filter((route) => route.id !== id);
+    setRoutes((current) => current.filter((route) => route.id !== id));
+  }, []);
+
+  const update = useCallback(
+    async (id: string, input: SaveRouteInput): Promise<SaveOutcome> => {
+      try {
+        const response = await fetch(savedRouteUrl(id), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(saveRequestBody(input)),
+        });
+        const data: unknown = await response.json().catch(() => null);
+
+        if (response.status === 200 && isSavedRouteResponse(data) && data.route.id === id) {
+          rememberUpdate(id, data.route);
+          return { ok: true };
+        }
+
+        const code = codeFromErrorResponse(response.status, data);
+        if (code === "ROUTE_NOT_FOUND") rememberRemoval(id);
+        return { ok: false, code };
+      } catch {
+        return { ok: false, code: "STORAGE_UNAVAILABLE" };
+      }
+    },
+    [rememberRemoval, rememberUpdate],
+  );
+
+  const remove = useCallback(
+    async (id: string): Promise<SaveOutcome> => {
+      try {
+        const response = await fetch(savedRouteUrl(id), { method: "DELETE" });
+        if (response.status === 204) {
+          rememberRemoval(id);
+          return { ok: true };
+        }
+
+        const data: unknown = await response.json().catch(() => null);
+        const code = codeFromErrorResponse(response.status, data);
+        if (code === "ROUTE_NOT_FOUND") rememberRemoval(id);
+        return { ok: false, code };
+      } catch {
+        return { ok: false, code: "STORAGE_UNAVAILABLE" };
+      }
+    },
+    [rememberRemoval],
+  );
+
+  return { listState, routes, save, update, remove };
 }
