@@ -1,201 +1,160 @@
 ---
 project: Velo Window
-version: 2
+version: 3
 status: draft
 created: 2026-11-17
-updated: 2026-11-30
-prd_version: 2
-main_goal: speed
-top_blocker: decisions
-milestone_id: first-usable-ride-planner
-milestone_seq: 1
+updated: 2026-12-01
+prd_version: "—"
+main_goal: quality
+top_blocker: none
+milestone_id: usable-planner-layout
+milestone_seq: 2
 milestone_status: open
 ---
 
 # Roadmap: Velo Window
 
-> Derived from `context/foundation/prd.md` (v2) + auto-researched codebase baseline.
+> Derived from the user's milestone description + auto-researched codebase baseline (confirmed 2026-12-01).
 > Edit-in-place; the next milestone continues this file. Archive only when an independent roadmap replaces it.
 > Slices below are listed in dependency order. The "At a glance" table is the index.
 
 ## Milestone
 
-**M-01: First usable ride planner** — Status: open
+**M-02: Usable planner layout** — Status: open
 
-- **Intent:** A signed-in cyclist can define an out-and-back route on a map (start + turnaround), turn their personal limits into matching ride windows, get an AI wind-aware assessment of that route for each window, and keep a reusable library of saved routes — the full scope of PRD v2.
-- **Source materials:** `context/foundation/prd.md` (v2)
+- **Intent:** A cyclist can plan a ride on one dark page in a Material Design vibe, including on a phone. Opening the app lands on that page. Account screens use the same visual language. Saved routes live on the same page. The starter presentation is gone. No new ride-planning behavior is added.
+- **Source materials:** user description (anchors below). Verbatim: "I just want to have UI redesign - currently it is not really user friendly and it is based on default Astro Starter layout - not great UX." Confirmed scope: a product layout for the existing planner, sign-in, and saved routes, with the starter home included because it is the starter layout.
 - **Done when:** every S-NN below is `done`.
-- **Scope anchors:** FR-001 – FR-008, US-01, US-02.
+- **Scope anchors:**
+  - MS-01: Replace the default Astro starter layout with a product layout for Velo Window.
+  - MS-02: The ride planner is understandable and usable on that layout, including on a phone: place a start and turnaround, see matching windows, and read the assessment.
+  - MS-03: Home, account screens (sign-up and sign-in), and saved routes use that same layout.
+  - MS-04: The redesign adds no new ride-planning behavior.
 
 ## Vision recap
 
-Recreational cyclists lose the urge to ride while manually weighing wind, temperature and time of day across hourly forecasts, and no existing tool filters forecasts by a rider's own limits or pairs a window with advice for a route they actually intend to ride. Velo Window takes the cyclist's comfort envelope — maximum wind, minimum temperature, available time slots — plus a map-defined start → turnaround route, and turns finding a rideable window into a lookup, each window paired with an AI assessment of that route against wind and conditions. The durable asset the rider keeps is the **saved route**, not a weather snapshot. The core hypothesis is that personal envelope + intended route is the missing input: once the app has both, "go now" moments can be found for the rider instead of by them.
+A cyclist can already define an out-and-back route, find hours that match their own limits, read an assessment of that route, and keep the route for next time. They do that work in a layout that is still the default starter, and the result is hard to use. This milestone keeps those flows and makes them understandable on a layout built for Velo Window, including on a phone.
 
 ## North star
 
-**S-02: User gets an AI route assessment with riding-style tips for each matched window** — the smallest flow that meets the PRD's primary success criterion (a matching window _and_ an assessment the user accepts); with `main_goal: speed`, it comes immediately after its only prerequisite, `S-01`.
+**S-01: User can place a start and a turnaround, see the matching windows, and read the assessment on one dark Material page that is understandable on a phone** — with layout quality as the sequencing goal, this page proves the redesign. Account screens and the saved-route panel follow it.
 
-> "North star" here means the smallest end-to-end slice whose successful delivery would prove the core hypothesis. It is placed as early as its prerequisites allow, because everything else only matters if this works. Map start+turnaround (S-03) and route CRUD (S-04/S-05) make the assessment route-grounded and reusable; they extend the north star rather than replace it.
+> "North star" here means the smallest end-to-end slice whose successful delivery would prove the redesign works. It is placed as early as its prerequisites allow, because the other screens only matter if the planner is usable.
 
 ## At a glance
 
-| ID   | Change ID                 | Outcome (user can …)                                                                                    | Prerequisites | PRD refs                                                       | Status   |
-| ---- | ------------------------- | ------------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------- | -------- |
-| S-01 | ride-window-search        | enter ride criteria and see the matching weather windows, or a clear reason none match                | —             | US-01, FR-001, FR-002, NFR: freshness, NFR: mobile, NFR: location privacy, Guardrails | done |
-| S-02 | ai-ride-recommendation    | get an AI route assessment with riding-style tips for each matched window                             | S-01          | US-01, FR-003, NFR: response time, Guardrails                  | done |
-| S-03 | map-route-start-turnaround | define an out-and-back route by placing start and turnaround points on a map, used for weather + AI   | S-02          | US-01, FR-001, FR-002, FR-003, NFR: location privacy            | done |
-| S-04 | saved-routes-save-browse  | save a named route (start + turnaround, optional criteria/notes) and browse/select saved routes       | S-03          | US-02, FR-004, FR-005, NFR: location privacy                   | done |
-| S-05 | saved-routes-edit-delete  | edit a saved route's name, points, criteria, or notes, and delete a saved route                       | S-04          | US-02, FR-006, FR-007                                          | done |
-| S-06 | third-party-sign-in       | create an account and sign in with a third-party identity provider                                    | —             | FR-008                                                         | blocked  |
-
-The PRD's non-functional requirements are unnumbered, so they are cited by topic: `NFR: freshness` = weather data no older than 3 hours when shown; `NFR: response time` = search + assessment within 10 seconds; `NFR: mobile` = fully usable on a phone; `NFR: location privacy` = location/route points shared only for weather lookup and AI assessment, retained only when the user saves a route. `Guardrails` = PRD §Success Criteria → Guardrails (fresh data; no recommendation in dangerous conditions).
-
-## Streams
-
-Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below; this table is the proposed reading order across parallel tracks.
-
-| Stream | Theme                                           | Chain                             | Note                                                                                                                             |
-| ------ | ----------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| A      | Find a window and assess a map-defined route    | `S-01` → `S-02` → `S-03`          | North star is `S-02`; `S-03` grounds planning in start+turnaround on a map (PRD v2).                                             |
-| B      | Saved routes (CRUD)                             | `S-04` → `S-05`                   | Joins Stream A at `S-03`; durable entity is the route, not a weather log.                                                        |
-| C      | Sign-in options                                 | `S-06`                            | Standalone; can run at any point once its scope question is answered.                                                           |
+| ID   | Change ID                    | Outcome (user can …)                                                                                                      | Prerequisites | PRD refs       | Status  |
+| ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | ------- |
+| S-01 | planner-product-layout       | place a start and a turnaround, see the matching windows, and read the assessment on one dark Material page understandable on a phone | —             | MS-01, MS-02, MS-04 | ready |
+| S-02 | home-product-layout          | open the app directly on that one page, with the starter welcome gone                                                   | S-01          | MS-01, MS-03, MS-04 | proposed |
+| S-03 | account-product-layout       | create an account and sign in in the same dark Material style                                                            | S-01          | MS-01, MS-03, MS-04 | proposed |
+| S-04 | saved-routes-product-layout  | browse, select, edit, and delete saved routes on that same page                                                          | S-01          | MS-03, MS-04   | proposed |
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-11-17` (auto-researched + user-confirmed).
-This milestone adds no foundations on top of it.
+What's already in place in the codebase as of `2026-12-01` (auto-researched + user-confirmed).
+This milestone adds no foundations on top of it. The product frame arrives with S-01.
 
-- **Frontend:** partial — Astro + React islands + Tailwind + shadcn/ui wired (`astro.config.mjs`, `components.json`); only starter pages (welcome, dashboard placeholder, auth pages). No ride or weather UI.
-- **Backend / API:** partial — server-rendered Astro on Cloudflare Workers (`astro.config.mjs`); only the three auth endpoints (`src/pages/api/auth/`). No weather, AI, or window-matching logic; no input-validation library installed.
-- **Data:** partial — Supabase server client wired (`src/lib/supabase.ts`); no migrations, tables, row-level security policies, generated types, or shared entity types.
-- **Auth:** present — Supabase email+password sign-up / sign-in / sign-out (`src/pages/api/auth/`, `src/pages/auth/`); middleware protects `/dashboard` (`src/middleware.ts`). No third-party sign-in (only a disabled Apple stub in `supabase/config.toml`).
-- **Deploy / infra:** present — Cloudflare Workers (`wrangler.jsonc`); manual deploy and auto-deploy on push to `main` verified (`context/deployment/deploy-plan.md`). CI (`.github/workflows/ci.yml`) runs lint + build on `main` (trigger corrected from a non-existent `master` branch on 2026-11-17). No secrets declared yet for a weather source or an AI service.
-- **Observability:** partial — Cloudflare platform logs enabled (`wrangler.jsonc`); no app logger, no error tracking.
-- **Testing:** absent — no test runner installed. CI (`.github/workflows/ci.yml`) already runs lint + build on `main`. An automated test suite is parked (see Parked); each slice is checked by those existing CI steps plus the checks written into its plan. Line endings are pinned to LF (`.gitattributes`), so local lint on Windows matches CI.
+- **Frontend:** present — Astro, React islands, and Tailwind, per `tech-stack.md` (10x Astro Starter). The planner is a real screen (`src/pages/dashboard.astro`). The shell is still the starter: the layout title falls back to "10x Astro Starter" (`src/layouts/Layout.astro`), and the home page is the starter welcome (`src/pages/index.astro`).
+- **Backend / API:** present — Astro server routes on Cloudflare, per `tech-stack.md`. Ride-window search, saved routes, and email sign-in are already endpoints under `src/pages/api/`.
+- **Data:** present — Supabase Postgres, per `tech-stack.md`. Saved routes have migrations in `supabase/migrations/`.
+- **Auth:** present — Supabase email and password, per `tech-stack.md`. Middleware already protects the planner.
+- **Deploy / infra:** present — Cloudflare via `wrangler.jsonc`, GitHub Actions in `.github/workflows/ci.yml`. `tech-stack.md` names Cloudflare and GitHub Actions.
+- **Observability:** partial — Cloudflare platform logs are on in `wrangler.jsonc`. There is no app logger and no error tracker in `src/`.
 
 ## Foundations
 
-None in this milestone. Auth and deploy already exist (see Baseline). Everything else arrives with the first slice that needs it, so it is shaped by a working feature instead of guessed up front — the app's own layout and first product endpoint come with S-01, app logging and the weather/AI credentials with the first slice that calls those services (S-01, S-02), map UI with S-03, and the first data tables with S-04 (saved routes). The safety rules (dangerous windows are never offered; AI advice stays bounded by the window's forecast and the user-defined route) are part of S-01, S-02, and S-03, checked there, not by a separate test-runner foundation.
+None in this milestone. The interface stack, API, data, auth, and deploy are already present (see Baseline). The product frame is introduced in S-01, the first screen that needs it. Home, account, and saved routes reuse that frame. Platform logs stay as they are; this milestone does not add an error tracker.
 
 ## Slices
 
-### S-01: Ride window search
+### S-01: Planner on a product layout
 
-- **Outcome:** User can enter ride criteria (day of week, time window, minimum temperature, maximum wind, optional starting location) and see the matching weather windows — or a clear reason why none match.
-- **Change ID:** ride-window-search
-- **PRD refs:** US-01, FR-001, FR-002, NFR: freshness, NFR: mobile, NFR: location privacy, Guardrails
+- **Outcome:** User can place a start and a turnaround, see the matching windows, and read the assessment on one dark Material page that is understandable on a phone.
+- **Change ID:** planner-product-layout
+- **PRD refs:** MS-01, MS-02, MS-04
 - **Prerequisites:** —
-- **Parallel with:** S-06
+- **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - Resolved 2026-11-17: when the user gives no starting location, the weather search uses the device's current location, requested at search time and never stored; if permission is denied, the user types a place instead. — Owner: user. Block: no.
-  - What counts as dangerous weather regardless of the user's own limits — thunderstorms, heat above what temperature, gusts above what speed? Planning can propose defaults for you to confirm. — Owner: user. Block: no.
-- **Risk:** First slice because every other slice consumes its windows; it holds the core matching rule and the first outside data source, so an unavailable or stale forecast must produce a clear error rather than a confident wrong answer, and windows with dangerous conditions must never be offered.
-- **Status:** done
-- **Note (PRD v2):** Shipped against the earlier "optional starting location" criteria. S-03 replaces free-form / optional location with required map start + turnaround for the planning flow.
+  - Resolved 2026-12-01: the signed-in app is one page, dark theme, Material Design as the visual vibe. — Owner: user. Block: no.
+  - How the map, criteria, windows, and assessment stack on that one page, on a phone and on a wider screen? Planning proposes the stack. — Owner: planning. Block: no.
+- **Risk:** First because it proves the redesign and sets the one page the later slices join. The stack of regions is proposed in planning, inside the one-page dark Material direction.
+- **Status:** ready
 
-### S-02: AI ride recommendation
+### S-02: App opens on the one page
 
-- **Outcome:** User can get an AI route recommendation with riding-style tips for each matched window, grounded in that window's conditions.
-- **Change ID:** ai-ride-recommendation
-- **PRD refs:** US-01, FR-003, NFR: response time, Guardrails
+- **Outcome:** User can open the app directly on that one page, with the starter welcome gone.
+- **Change ID:** home-product-layout
+- **PRD refs:** MS-01, MS-03, MS-04
 - **Prerequisites:** S-01
-- **Parallel with:** S-06
-- **Blockers:** —
-- **Unknowns:**
-  - If the AI service is slow or unavailable, should the matched windows still show (without a recommendation), or should the search report an error? — Owner: user. Block: no.
-- **Risk:** Proves the core hypothesis, so it follows S-01 directly; the AI call can push search + recommendation past the response-time target, and its advice must stay bounded by the window's actual weather — never encouraging a ride the window search excluded.
-- **Status:** done
-- **Note (PRD v2):** Shipped as general route/style advice per window. S-03 reframes the AI output as an assessment of the user-defined start→turnaround route (wind-aware), not an invented path.
-
-### S-03: Map route — start and turnaround
-
-- **Outcome:** User can define an out-and-back route by placing start and turnaround points on a map; weather lookup uses the start point, and the AI assessment evaluates that route against each matched window (including wind direction relative to the route bearing).
-- **Change ID:** map-route-start-turnaround
-- **PRD refs:** US-01, FR-001, FR-002, FR-003, NFR: location privacy
-- **Prerequisites:** S-02
-- **Parallel with:** S-06
-- **Blockers:** —
-- **Unknowns:**
-  - Which map library / tile source fits Astro + Cloudflare (e.g. MapLibre, Leaflet) and stays within MVP effort? Planning can propose a default. — Owner: planning. Block: no.
-- **Risk:** First slice that makes the intended route concrete; without it, AI advice and later CRUD lack a durable geometry. Scope stays at two map points + bearing — no road-network routing, no GPX.
-- **Status:** done
-
-### S-04: Save and browse routes
-
-- **Outcome:** User can save a named route (start + turnaround, optional preferred criteria and notes) and browse/select saved routes when planning.
-- **Change ID:** saved-routes-save-browse
-- **PRD refs:** US-02, FR-004, FR-005, NFR: location privacy
-- **Prerequisites:** S-03
-- **Parallel with:** S-06
+- **Parallel with:** S-03, S-04
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** First slice that stores user data, so per-user storage and access rules arrive here; a saved route is the only place the app may keep route points (privacy NFR). Business value is reuse of the route, not archival of forecasts.
-- **Status:** done
+- **Risk:** Follows the planner so the entry point is the one page from S-01, not a second home screen.
+- **Status:** proposed
 
-### S-05: Edit and delete saved routes
+### S-03: Account screens on the product layout
 
-- **Outcome:** User can edit a saved route's name, map points, preferred criteria, or notes, and delete a saved route.
-- **Change ID:** saved-routes-edit-delete
-- **PRD refs:** US-02, FR-006, FR-007
-- **Prerequisites:** S-04
-- **Parallel with:** S-06
+- **Outcome:** User can create an account and sign in in the same dark Material style.
+- **Change ID:** account-product-layout
+- **PRD refs:** MS-01, MS-03, MS-04
+- **Prerequisites:** S-01
+- **Parallel with:** S-02, S-04
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** Lowest risk and last on the required chain because it only maintains routes S-04 creates; editing points must not leave orphaned or inconsistent stored coordinates.
-- **Status:** done
+- **Risk:** Sign-in stays a gate in front of the one page, in the same dark Material style, once that style exists on the planner.
+- **Status:** proposed
 
-### S-06: Third-party sign-in
+### S-04: Saved routes on the product layout
 
-- **Outcome:** User can create an account and sign in with a third-party identity provider, alongside the existing email+password sign-in.
-- **Change ID:** third-party-sign-in
-- **PRD refs:** FR-008
-- **Prerequisites:** —
-- **Parallel with:** S-01, S-02, S-03, S-04, S-05
+- **Outcome:** User can browse, select, edit, and delete saved routes on that same page.
+- **Change ID:** saved-routes-product-layout
+- **PRD refs:** MS-03, MS-04
+- **Prerequisites:** S-01
+- **Parallel with:** S-02, S-03
 - **Blockers:** —
-- **Unknowns:**
-  - Is third-party sign-in needed in this milestone, or does the existing email+password sign-in already satisfy FR-008 ("email+password or third-party identity provider")? If it isn't needed, this slice moves to Parked. — Owner: user. Block: yes.
-- **Risk:** Independent of the ride flow, so it can run at any point; under `main_goal: speed` it shouldn't take a slot from the required chain until you confirm it's wanted.
-- **Status:** blocked
+- **Unknowns:** —
+- **Risk:** The saved-route panel stays on the one planner page, so it follows S-01 rather than becoming its own screen. Browse, edit, and delete stay together because they are that same panel.
+- **Status:** proposed
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                  | Suggested issue title                                         | Ready for `/10x-plan` | Notes                                                                                          |
-| ---------- | -------------------------- | ------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------- |
-| S-01       | ride-window-search         | Search matching weather windows from ride criteria            | yes                   | Done / archived                                                                                |
-| S-02       | ai-ride-recommendation     | AI route assessment + riding-style tips per window            | no                    | Done / archived                                                                                |
-| S-03       | map-route-start-turnaround | Map start + turnaround route for weather and AI assessment    | yes                   | Unblocked (PRD v2); next slice to plan                                                         |
-| S-04       | saved-routes-save-browse   | Save named routes and browse/select them                      | no                    | Waits on S-03                                                                                  |
-| S-05       | saved-routes-edit-delete   | Edit and delete saved routes                                  | no                    | Waits on S-04                                                                                  |
-| S-06       | third-party-sign-in        | Sign in with a third-party identity provider                  | no                    | Blocked: confirm it's in scope (otherwise it moves to Parked)                                  |
+| Roadmap ID | Change ID                   | Suggested issue title                                              | Ready for `/10x-plan` | Notes                                              |
+| ---------- | --------------------------- | ------------------------------------------------------------------ | --------------------- | -------------------------------------------------- |
+| S-01       | planner-product-layout      | Restyle the ride planner into one dark Material page              | yes                   | Run `/10x-plan planner-product-layout`            |
+| S-02       | home-product-layout         | Open the app on that one page                                     | no                    | Waits on S-01                                     |
+| S-03       | account-product-layout      | Restyle sign-up and sign-in in the dark Material style            | no                    | Waits on S-01                                     |
+| S-04       | saved-routes-product-layout | Restyle saved routes on the one page                              | no                    | Waits on S-01                                     |
 
 ## Open Roadmap Questions
 
-The PRD lists no open questions; these remain from sequencing / reframing.
-
-1. **How will the success targets be measured — does accepting an assessment for a saved route count toward the 75% target, and is "returns the following week" read from re-using a saved route?** — Owner: user. Block: none (informs S-02, S-04).
-2. **Resolved 2026-11-30:** MVP route input is map start + turnaround only (no GPX); CRUD entity is the saved route. Former S-03 "written path vs map path" blocker is superseded.
+1. **Resolved 2026-12-01:** The signed-in app is one page. Visual direction is a dark theme in the vibe of Material Design. The stack of map, criteria, windows, and assessment on that page is proposed during planning of S-01. Block: none.
 
 ## Parked
 
+- **New ride-planning behavior** — Why parked: MS-04. This milestone changes layout only.
 - **Route sharing between users** — Why parked: PRD §Non-Goals (individual planning only).
-- **.gpx import** — Why parked: PRD §Non-Goals (post-MVP; map start + turnaround only for now).
-- **Road-level turn-by-turn routing** — Why parked: PRD §Non-Goals (bearing/assessment from two map points only).
+- **.gpx import** — Why parked: PRD §Non-Goals (post-MVP; map start + turnaround only).
+- **Road-level turn-by-turn routing** — Why parked: PRD §Non-Goals.
 - **Sport platform integrations** — Why parked: PRD §Non-Goals.
-- **Custom weather prediction model** — Why parked: PRD §Non-Goals (out of scope permanently; external weather data only).
-- **Real-time ride tracking or GPS logging** — Why parked: PRD §Non-Goals (the app plans rides, it doesn't track them).
+- **Custom weather prediction model** — Why parked: PRD §Non-Goals.
+- **Real-time ride tracking or GPS logging** — Why parked: PRD §Non-Goals.
 - **Offline-first guarantee** — Why parked: PRD §Non-Goals.
 - **Multi-sport support** — Why parked: PRD §Non-Goals (cycling only).
-- **Error tracking and alerting beyond the platform's built-in logs** — Why parked: `main_goal: speed`; platform logs plus the minimal app logging added with the first slice that calls outside services are enough to debug this milestone.
-- **Automated test runner** — Why parked: CI already runs lint and build on every push to `main`. A test suite is not required to ship this milestone; it returns when the project is ready to add automated tests. The safety rules stay in S-01–S-03.
+- **Third-party sign-in** — Why parked: closed with M-01 on 2026-12-01. Existing email and password sign-in already satisfies account access.
+- **Error tracking beyond platform logs** — Why parked: this milestone is the layout. Platform logs remain the check.
+- **Automated test runner** — Why parked: lint and build already run on every push. A test suite is not part of this layout milestone.
 
 ## Milestone History
 
-Append-only; carried forward verbatim into each successor milestone. No closed milestones yet.
+Append-only; carried forward verbatim into each successor milestone.
+
+- **M-01: First usable ride planner** (`first-usable-ride-planner`) — closed 2026-12-01. A signed-in cyclist can define an out-and-back route, find matching ride windows, get an AI wind-aware assessment, and keep a library of saved routes.
 
 ## Done
 
-Empty. `/10x-archive` appends an entry here — and flips that item's `Status` to `done` — when a change whose `Change ID` matches a roadmap item is archived.
+M-01 archives are listed below. Slice IDs restart at S-01 for M-02. `/10x-archive` appends an M-02 entry here — and flips that item's `Status` to `done` — when a change whose `Change ID` matches an M-02 item is archived.
 
 - **S-01: User can enter ride criteria (day of week, time window, minimum temperature, maximum wind, optional starting location) and see the matching weather windows — or a clear reason why none match.** — Archived 2026-11-17 → `context/archive/2026-11-17-ride-window-search/`. Lesson: —.
 - **S-02: User can get an AI route recommendation with riding-style tips for each matched window, grounded in that window's conditions.** — Archived 2026-11-19 → `context/archive/2026-11-19-ai-ride-recommendation/`. Lesson: —.
