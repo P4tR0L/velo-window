@@ -44,7 +44,7 @@ Recreational cyclists lose the urge to ride while manually weighing wind, temper
 | S-01 | ride-window-search        | enter ride criteria and see the matching weather windows, or a clear reason none match                | —             | US-01, FR-001, FR-002, NFR: freshness, NFR: mobile, NFR: location privacy, Guardrails | done |
 | S-02 | ai-ride-recommendation    | get an AI route assessment with riding-style tips for each matched window                             | S-01          | US-01, FR-003, NFR: response time, Guardrails                  | done |
 | S-03 | map-route-start-turnaround | define an out-and-back route by placing start and turnaround points on a map, used for weather + AI   | S-02          | US-01, FR-001, FR-002, FR-003, NFR: location privacy            | done |
-| S-04 | saved-routes-save-browse  | save a named route (start + turnaround, optional criteria/notes) and browse/select saved routes       | S-03          | US-02, FR-004, FR-005, NFR: location privacy                   | in-progress |
+| S-04 | saved-routes-save-browse  | save a named route (start + turnaround, optional criteria/notes) and browse/select saved routes       | S-03          | US-02, FR-004, FR-005, NFR: location privacy                   | done |
 | S-05 | saved-routes-edit-delete  | edit a saved route's name, points, criteria, or notes, and delete a saved route                       | S-04          | US-02, FR-006, FR-007                                          | proposed |
 | S-06 | third-party-sign-in       | create an account and sign in with a third-party identity provider                                    | —             | FR-008                                                         | blocked  |
 
@@ -131,7 +131,7 @@ None in this milestone. Auth and deploy already exist (see Baseline). Everything
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** First slice that stores user data, so per-user storage and access rules arrive here; a saved route is the only place the app may keep route points (privacy NFR). Business value is reuse of the route, not archival of forecasts.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-05: Edit and delete saved routes
 
@@ -200,3 +200,4 @@ Empty. `/10x-archive` appends an entry here — and flips that item's `Status` t
 - **S-01: User can enter ride criteria (day of week, time window, minimum temperature, maximum wind, optional starting location) and see the matching weather windows — or a clear reason why none match.** — Archived 2026-11-17 → `context/archive/2026-11-17-ride-window-search/`. Lesson: —.
 - **S-02: User can get an AI route recommendation with riding-style tips for each matched window, grounded in that window's conditions.** — Archived 2026-11-19 → `context/archive/2026-11-19-ai-ride-recommendation/`. Lesson: —.
 - **S-03: User can define an out-and-back route by placing start and turnaround points on a map; weather lookup uses the start point, and the AI assessment evaluates that route against each matched window (including wind direction relative to the route bearing).** — Archived 2026-11-30 → `context/archive/2026-11-30-map-route-start-turnaround/`. Lesson: —.
+- **S-04: User can save a named route (start + turnaround, optional preferred criteria and notes) and browse/select saved routes when planning.** — Archived 2026-11-30 → `context/archive/2026-11-30-saved-routes-save-browse/`. Lesson: —.

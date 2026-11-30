@@ -1,9 +1,10 @@
 ---
 change_id: saved-routes-save-browse
 title: Save and browse routes
-status: implemented
+status: archived
 created: 2026-11-30
 updated: 2026-11-30
+archived_at: 2026-11-30T20:00:51Z
 ---
 
 ## Notes
