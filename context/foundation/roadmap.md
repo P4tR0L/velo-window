@@ -45,7 +45,7 @@ Recreational cyclists lose the urge to ride while manually weighing wind, temper
 | S-02 | ai-ride-recommendation    | get an AI route assessment with riding-style tips for each matched window                             | S-01          | US-01, FR-003, NFR: response time, Guardrails                  | done |
 | S-03 | map-route-start-turnaround | define an out-and-back route by placing start and turnaround points on a map, used for weather + AI   | S-02          | US-01, FR-001, FR-002, FR-003, NFR: location privacy            | done |
 | S-04 | saved-routes-save-browse  | save a named route (start + turnaround, optional criteria/notes) and browse/select saved routes       | S-03          | US-02, FR-004, FR-005, NFR: location privacy                   | done |
-| S-05 | saved-routes-edit-delete  | edit a saved route's name, points, criteria, or notes, and delete a saved route                       | S-04          | US-02, FR-006, FR-007                                          | in-progress |
+| S-05 | saved-routes-edit-delete  | edit a saved route's name, points, criteria, or notes, and delete a saved route                       | S-04          | US-02, FR-006, FR-007                                          | done |
 | S-06 | third-party-sign-in       | create an account and sign in with a third-party identity provider                                    | —             | FR-008                                                         | blocked  |
 
 The PRD's non-functional requirements are unnumbered, so they are cited by topic: `NFR: freshness` = weather data no older than 3 hours when shown; `NFR: response time` = search + assessment within 10 seconds; `NFR: mobile` = fully usable on a phone; `NFR: location privacy` = location/route points shared only for weather lookup and AI assessment, retained only when the user saves a route. `Guardrails` = PRD §Success Criteria → Guardrails (fresh data; no recommendation in dangerous conditions).
@@ -143,7 +143,7 @@ None in this milestone. Auth and deploy already exist (see Baseline). Everything
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Lowest risk and last on the required chain because it only maintains routes S-04 creates; editing points must not leave orphaned or inconsistent stored coordinates.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-06: Third-party sign-in
 
@@ -201,3 +201,4 @@ Empty. `/10x-archive` appends an entry here — and flips that item's `Status` t
 - **S-02: User can get an AI route recommendation with riding-style tips for each matched window, grounded in that window's conditions.** — Archived 2026-11-19 → `context/archive/2026-11-19-ai-ride-recommendation/`. Lesson: —.
 - **S-03: User can define an out-and-back route by placing start and turnaround points on a map; weather lookup uses the start point, and the AI assessment evaluates that route against each matched window (including wind direction relative to the route bearing).** — Archived 2026-11-30 → `context/archive/2026-11-30-map-route-start-turnaround/`. Lesson: —.
 - **S-04: User can save a named route (start + turnaround, optional preferred criteria and notes) and browse/select saved routes when planning.** — Archived 2026-11-30 → `context/archive/2026-11-30-saved-routes-save-browse/`. Lesson: —.
+- **S-05: User can edit a saved route's name, map points, preferred criteria, or notes, and delete a saved route.** — Archived 2026-11-30 → `context/archive/2026-11-30-saved-routes-edit-delete/`. Lesson: —.
