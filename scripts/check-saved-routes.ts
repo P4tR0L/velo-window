@@ -16,6 +16,7 @@ import {
   savedRouteFromRow,
   type SavedRouteRow,
 } from "../src/lib/saved-routes/mapping.ts";
+import { savedRouteIdSchema } from "../src/lib/schemas/saved-route-id.ts";
 import { savedRouteRequestSchema } from "../src/lib/schemas/saved-route-request.ts";
 
 const ROUTE_ID = "6b0e3e2a-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
@@ -273,6 +274,33 @@ const cases: Case[] = [
     run: () => {
       assert.equal(isAtRouteLimit(19), false);
       assert.equal(isAtRouteLimit(20), true);
+    },
+  },
+  {
+    name: "id: v4 uuid accepted, empty, abc, path and trailing characters rejected",
+    run: () => {
+      assert.equal(savedRouteIdSchema.parse(ROUTE_ID), ROUTE_ID);
+
+      for (const bad of ["", "abc", "../x", `${ROUTE_ID}x`, `${ROUTE_ID} `]) {
+        assert.equal(savedRouteIdSchema.safeParse(bad).success, false, JSON.stringify(bad));
+      }
+    },
+  },
+  {
+    name: "update replaces every column",
+    run: () => {
+      const withNotes = rowFromRequest(
+        savedRouteRequestSchema.parse(validRequest({ notes: "riverside", criteria: CRITERIA })),
+      );
+      const without = rowFromRequest(savedRouteRequestSchema.parse(validRequest()));
+
+      assert.deepEqual([...Object.keys(withNotes)].sort(), [...Object.keys(without)].sort());
+      assert.equal(without.notes, null);
+      assert.equal(without.iso_weekday, null);
+      assert.equal(without.start_hour, null);
+      assert.equal(without.end_hour, null);
+      assert.equal(without.max_wind_kmh, null);
+      assert.equal(without.min_temp_c, null);
     },
   },
 ];

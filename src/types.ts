@@ -158,6 +158,7 @@ export type SavedRouteErrorCode =
   | "INVALID_REQUEST"
   | "DUPLICATE_NAME"
   | "LIMIT_REACHED"
+  | "ROUTE_NOT_FOUND"
   | "STORAGE_UNAVAILABLE";
 
 /** Error body for the saved-route API. Same shape as `ApiErrorBody`. */
