@@ -1,7 +1,7 @@
 ---
 change_id: saved-routes-edit-delete
 title: Edit and delete saved routes
-status: implementing
+status: implemented
 created: 2026-11-30
 updated: 2026-11-30
 ---

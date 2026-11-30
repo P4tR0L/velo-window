@@ -305,21 +305,21 @@ Teach `useSavedRoutes` to update and remove, then add Edit and Delete controls a
 
 #### Automated
 
-- [x] 3.1 Linting passes: `npm run lint`
-- [x] 3.2 Production build passes: `npm run build`
-- [x] 3.3 Route checks still pass: `npm run check:route`
-- [x] 3.4 Saved-route checks still pass: `npm run check:saved-routes`
+- [x] 3.1 Linting passes: `npm run lint` — 1363ace
+- [x] 3.2 Production build passes: `npm run build` — 1363ace
+- [x] 3.3 Route checks still pass: `npm run check:route` — 1363ace
+- [x] 3.4 Saved-route checks still pass: `npm run check:saved-routes` — 1363ace
 
 #### Manual
 
-- [x] 3.5 Tapping Edit moves the map to the route's points, fills the name and notes, and shows "Update route" and "Cancel"; changing the name and updating shows the new name in the list and after a page reload
-- [x] 3.6 After editing, dragging a point and updating changes the stored points: reloading and tapping the route shows the new points and distance
-- [x] 3.7 A route saved with criteria opens in edit mode with the checkbox ticked; updating ticked stores the form's new criteria, updating unticked removes them (no criteria line in the list); a route without criteria opens with the checkbox unticked
-- [x] 3.8 Clearing the notes and updating removes the notes snippet from the list item
-- [x] 3.9 Renaming to another route's name shows the duplicate message; an empty name, or points that are missing or outside 1–100 km, are refused with the usual messages; Cancel leaves the stored route unchanged
-- [x] 3.10 While editing route A, tapping route B (or Edit on B) discards A's typed changes and loads B; "Find ride windows" does not leave edit mode
-- [x] 3.11 Delete shows "Delete this route?" with Delete and Cancel for that item only; Cancel keeps the route; Delete removes it from the list and after a reload; the map points stay where they were; deleting the route being edited ends edit mode
-- [x] 3.12 With the planner open in two tabs, delete route A in one tab, then Update or Delete A in the other: "This route no longer exists." appears and A leaves that list
-- [x] 3.13 With two accounts, account B never sees or can change account A's routes through the UI
-- [x] 3.14 At phone width (about 375 px) the Edit, Delete and confirm controls are usable without horizontal scroll, and the status text is readable
-- [x] 3.15 No route coordinates appear in the page URL, in `localStorage`, or in the browser console output
+- [x] 3.5 Tapping Edit moves the map to the route's points, fills the name and notes, and shows "Update route" and "Cancel"; changing the name and updating shows the new name in the list and after a page reload — 1363ace
+- [x] 3.6 After editing, dragging a point and updating changes the stored points: reloading and tapping the route shows the new points and distance — 1363ace
+- [x] 3.7 A route saved with criteria opens in edit mode with the checkbox ticked; updating ticked stores the form's new criteria, updating unticked removes them (no criteria line in the list); a route without criteria opens with the checkbox unticked — 1363ace
+- [x] 3.8 Clearing the notes and updating removes the notes snippet from the list item — 1363ace
+- [x] 3.9 Renaming to another route's name shows the duplicate message; an empty name, or points that are missing or outside 1–100 km, are refused with the usual messages; Cancel leaves the stored route unchanged — 1363ace
+- [x] 3.10 While editing route A, tapping route B (or Edit on B) discards A's typed changes and loads B; "Find ride windows" does not leave edit mode — 1363ace
+- [x] 3.11 Delete shows "Delete this route?" with Delete and Cancel for that item only; Cancel keeps the route; Delete removes it from the list and after a reload; the map points stay where they were; deleting the route being edited ends edit mode — 1363ace
+- [x] 3.12 With the planner open in two tabs, delete route A in one tab, then Update or Delete A in the other: "This route no longer exists." appears and A leaves that list — 1363ace
+- [x] 3.13 With two accounts, account B never sees or can change account A's routes through the UI — 1363ace
+- [x] 3.14 At phone width (about 375 px) the Edit, Delete and confirm controls are usable without horizontal scroll, and the status text is readable — 1363ace
+- [x] 3.15 No route coordinates appear in the page URL, in `localStorage`, or in the browser console output — 1363ace
