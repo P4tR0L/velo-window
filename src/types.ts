@@ -87,6 +87,9 @@ export interface WindowSearchResult {
   noMatchReasons: NoMatchReason[];
 }
 
+/** Ride verdict shared by the server guard and the UI. */
+export type Verdict = "go" | "caution" | "no-go";
+
 /** AI advice for one ride window, grounded in that window's own forecast. */
 export interface WindowRecommendation {
   summary: string;

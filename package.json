@@ -11,6 +11,7 @@
     "lint:fix": "eslint . --fix",
     "check:windows": "node --experimental-strip-types scripts/check-window-matching.ts",
     "check:recommendations": "node --experimental-strip-types scripts/check-recommendations.ts",
+    "check:route": "node --experimental-strip-types scripts/check-route.ts",
     "format": "prettier --write ."
   },
   "dependencies": {
