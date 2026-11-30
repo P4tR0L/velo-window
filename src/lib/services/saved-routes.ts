@@ -19,6 +19,14 @@ type CreateSavedRouteCode = Extract<SavedRouteErrorCode, "LIMIT_REACHED" | "DUPL
 
 export type CreateSavedRouteResult = { ok: true; route: SavedRoute } | { ok: false; code: CreateSavedRouteCode };
 
+type UpdateSavedRouteCode = Extract<SavedRouteErrorCode, "ROUTE_NOT_FOUND" | "DUPLICATE_NAME" | "STORAGE_UNAVAILABLE">;
+
+export type UpdateSavedRouteResult = { ok: true; route: SavedRoute } | { ok: false; code: UpdateSavedRouteCode };
+
+type DeleteSavedRouteCode = Extract<SavedRouteErrorCode, "ROUTE_NOT_FOUND" | "STORAGE_UNAVAILABLE">;
+
+export type DeleteSavedRouteResult = { ok: true } | { ok: false; code: DeleteSavedRouteCode };
+
 /** Object types, not the interfaces: Supabase's schema check requires `Record<string, unknown>`. */
 type TableRow = { [K in keyof SavedRouteRow]: SavedRouteRow[K] };
 type TableInsert = { [K in keyof SavedRouteInsert]: SavedRouteInsert[K] };
@@ -87,4 +95,44 @@ export async function createSavedRoute(
     return { ok: false, code };
   }
   return { ok: true, route: savedRouteFromRow(inserted.data) };
+}
+
+/**
+ * Replace one route for the signed-in rider.
+ * No row and no error is `ROUTE_NOT_FOUND`. Unique violation `23505` is
+ * `DUPLICATE_NAME`. Any other database error is `STORAGE_UNAVAILABLE`.
+ */
+export async function updateSavedRoute(
+  client: SupabaseClient,
+  id: string,
+  request: SavedRouteRequest,
+): Promise<UpdateSavedRouteResult> {
+  const updated = await fromSavedRoutes(client).update(rowFromRequest(request)).eq("id", id).select("*");
+  const { data, error } = updated;
+  if (error !== null) {
+    const code: UpdateSavedRouteCode =
+      error.code === POSTGRES_UNIQUE_VIOLATION ? "DUPLICATE_NAME" : "STORAGE_UNAVAILABLE";
+    return { ok: false, code };
+  }
+  if (data.length === 0) {
+    return { ok: false, code: "ROUTE_NOT_FOUND" };
+  }
+  return { ok: true, route: savedRouteFromRow(data[0]) };
+}
+
+/**
+ * Delete one route for the signed-in rider.
+ * No deleted id and no error is `ROUTE_NOT_FOUND`. Any database error is
+ * `STORAGE_UNAVAILABLE`.
+ */
+export async function deleteSavedRoute(client: SupabaseClient, id: string): Promise<DeleteSavedRouteResult> {
+  const deleted = await fromSavedRoutes(client).delete().eq("id", id).select("id");
+  const { data, error } = deleted;
+  if (error !== null) {
+    return { ok: false, code: "STORAGE_UNAVAILABLE" };
+  }
+  if (data.length === 0) {
+    return { ok: false, code: "ROUTE_NOT_FOUND" };
+  }
+  return { ok: true };
 }

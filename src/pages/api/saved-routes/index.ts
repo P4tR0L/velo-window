@@ -1,31 +1,19 @@
 import type { APIRoute } from "astro";
 import { savedRouteRequestSchema } from "@/lib/schemas/saved-route-request";
+import {
+  DUPLICATE_NAME_MESSAGE,
+  errorResponse,
+  INVALID_REQUEST_MESSAGE,
+  json,
+  LIMIT_REACHED_MESSAGE,
+  STORAGE_UNAVAILABLE_MESSAGE,
+  UNAUTHENTICATED_MESSAGE,
+} from "@/lib/services/saved-routes-http";
 import { createSavedRoute, listSavedRoutes } from "@/lib/services/saved-routes";
 import { createClient } from "@/lib/supabase";
-import type { SavedRouteErrorBody, SavedRouteErrorCode, SavedRouteResponse, SavedRoutesResponse } from "@/types";
+import type { SavedRouteResponse, SavedRoutesResponse } from "@/types";
 
 export const prerender = false;
-
-const UNAUTHENTICATED_MESSAGE = "Sign in to save routes.";
-const STORAGE_UNAVAILABLE_MESSAGE = "Saved routes are unavailable right now. Try again in a moment.";
-const INVALID_REQUEST_MESSAGE = "The name and the route need checking.";
-const DUPLICATE_NAME_MESSAGE = "You already have a route with this name.";
-const LIMIT_REACHED_MESSAGE = "You've reached the limit of 20 saved routes.";
-
-function json(body: unknown, status: number): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json",
-      "Cache-Control": "no-store",
-    },
-  });
-}
-
-function errorResponse(status: number, code: SavedRouteErrorCode, message: string): Response {
-  const body: SavedRouteErrorBody = { error: { code, message } };
-  return json(body, status);
-}
 
 export const GET: APIRoute = async ({ request, locals, cookies }) => {
   if (!locals.user) {

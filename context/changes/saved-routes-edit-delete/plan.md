@@ -273,33 +273,33 @@ Teach `useSavedRoutes` to update and remove, then add Edit and Delete controls a
 
 #### Automated
 
-- [x] 1.1 Saved-route checks pass, including the new id and full-replace cases: `npm run check:saved-routes`
-- [x] 1.2 Linting passes: `npm run lint`
-- [x] 1.3 Production build passes: `npm run build`
-- [x] 1.4 The migration defines both policies: `rg "create policy saved_routes_(update|delete)_own" supabase/migrations`
+- [x] 1.1 Saved-route checks pass, including the new id and full-replace cases: `npm run check:saved-routes` — 581877a
+- [x] 1.2 Linting passes: `npm run lint` — 581877a
+- [x] 1.3 Production build passes: `npm run build` — 581877a
+- [x] 1.4 The migration defines both policies: `rg "create policy saved_routes_(update|delete)_own" supabase/migrations` — 581877a
 
 #### Manual
 
-- [x] 1.5 Migration applies to the hosted project (human step: `npx supabase db push`)
-- [x] 1.6 In the dashboard, `saved_routes` shows RLS enabled with exactly four policies (select, insert, update, delete), all for `authenticated`, and the update policy has both a `using` and a `with check` expression
-- [x] 1.7 A direct REST `PATCH` and `DELETE` on `<SUPABASE_URL>/rest/v1/saved_routes` with only the anon key and no user session change nothing or are refused
+- [x] 1.5 Migration applies to the hosted project (human step: `npx supabase db push`) — 581877a
+- [x] 1.6 In the dashboard, `saved_routes` shows RLS enabled with exactly four policies (select, insert, update, delete), all for `authenticated`, and the update policy has both a `using` and a `with check` expression — 581877a
+- [x] 1.7 A direct REST `PATCH` and `DELETE` on `<SUPABASE_URL>/rest/v1/saved_routes` with only the anon key and no user session change nothing or are refused — 581877a
 
 ### Phase 2: Update and delete API
 
 #### Automated
 
-- [ ] 2.1 Saved-route checks still pass: `npm run check:saved-routes`
-- [ ] 2.2 Linting passes: `npm run lint`
-- [ ] 2.3 Production build passes: `npm run build`
+- [x] 2.1 Saved-route checks still pass: `npm run check:saved-routes`
+- [x] 2.2 Linting passes: `npm run lint`
+- [x] 2.3 Production build passes: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Signed out, `PUT` and `DELETE /api/saved-routes/<id>` both return 401 `UNAUTHENTICATED`
-- [ ] 2.5 Signed in (via `fetch` in the dashboard browser console), `PUT` with a new name, new points, no criteria and no notes returns 200 with the same `id` and `createdAt`; `GET` shows the replaced values with `criteria: null` and `notes: null`
-- [ ] 2.6 Renaming to another of your routes' names (different case, extra spaces) returns 409 `DUPLICATE_NAME`; changing only the case of its own name returns 200
-- [ ] 2.7 `PUT` with a 120 km route, a blank name or a malformed id returns 400 `INVALID_REQUEST`; a well-formed but unknown id returns 404 `ROUTE_NOT_FOUND` for both `PUT` and `DELETE`
-- [ ] 2.8 `DELETE` returns 204 and the route is gone from `GET`; a second `DELETE` of the same id returns 404
-- [ ] 2.9 With a second account, `PUT` and `DELETE` on the first account's route id return 404, and the first account's route is unchanged
+- [x] 2.4 Signed out, `PUT` and `DELETE /api/saved-routes/<id>` both return 401 `UNAUTHENTICATED`
+- [x] 2.5 Signed in (via `fetch` in the dashboard browser console), `PUT` with a new name, new points, no criteria and no notes returns 200 with the same `id` and `createdAt`; `GET` shows the replaced values with `criteria: null` and `notes: null`
+- [x] 2.6 Renaming to another of your routes' names (different case, extra spaces) returns 409 `DUPLICATE_NAME`; changing only the case of its own name returns 200
+- [x] 2.7 `PUT` with a 120 km route, a blank name or a malformed id returns 400 `INVALID_REQUEST`; a well-formed but unknown id returns 404 `ROUTE_NOT_FOUND` for both `PUT` and `DELETE`
+- [x] 2.8 `DELETE` returns 204 and the route is gone from `GET`; a second `DELETE` of the same id returns 404
+- [x] 2.9 With a second account, `PUT` and `DELETE` on the first account's route id return 404, and the first account's route is unchanged
 
 ### Phase 3: Planner UI
 
