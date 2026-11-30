@@ -1,8 +1,9 @@
 ---
 project: "Velo Window"
-version: 1
+version: 2
 status: draft
 created: 2026-06-04
+updated: 2026-11-30
 context_type: greenfield
 product_type: web-app
 target_scale:
@@ -19,63 +20,76 @@ timeline_budget:
 
 A recreational cyclist wants to ride but faces decision paralysis: too many weather variables (wind speed, temperature, time-of-day) to manually weigh across hourly forecasts. By the time they've scrolled through weather apps and decided, the motivation is gone or the window has passed.
 
-Existing weather apps don't filter by personal cycling thresholds (wind tolerance, minimum temperature, available time slots), and no tool combines weather-window discovery with AI-driven route and style recommendations in a single flow. The insight: the cyclist's personal comfort envelope is the missing input — once you have it, finding "go now" moments becomes a lookup, not a research project.
+Existing weather apps don't filter by personal cycling thresholds (wind tolerance, minimum temperature, available time slots), and no tool combines weather-window discovery with a rider's intended route and AI-driven go/style advice in a single flow. The insight: the cyclist's personal comfort envelope plus a concrete out-and-back route (start and turnaround on a map) is the missing input — once you have both, finding "go now" moments becomes a lookup against that route's wind exposure, not a research project.
 
 ## User & Persona
 
 ### Primary persona
 
-**You** — a recreational cyclist who rides regularly but is discouraged by the effort of finding rideable weather windows. You have specific comfort thresholds (max wind speed, min temperature) and limited time slots on specific days of the week. You want the app to surface "go now" moments with route and style recommendations instead of making you hunt through hourly forecasts.
+**You** — a recreational cyclist who rides regularly but is discouraged by the effort of finding rideable weather windows. You have specific comfort thresholds (max wind speed, min temperature), limited time slots on specific days of the week, and usual out-and-back rides you want to reuse. You want the app to surface "go now" moments with wind-aware advice for your route instead of making you hunt through hourly forecasts.
 
 ## Success Criteria
 
 ### Primary
 
-- The app finds a valid weather window matching user-defined criteria (day, time slot, min temp, max wind, optional location) AND delivers an AI route/style recommendation that the user accepts. Target: 75% acceptance rate of proposed windows/routes.
+- The app finds a valid weather window matching user-defined criteria (day, time slot, min temp, max wind) for a map-defined start → turnaround route AND delivers an AI assessment (go / caution / no-go plus riding-style tips) that the user accepts. Target: 75% acceptance rate of proposed windows/assessments.
 
 ### Secondary
 
-- User returns and uses the app again the following week (repeat engagement as a proxy for value delivered).
+- User returns and uses a saved route again the following week (repeat engagement as a proxy for value delivered).
 
 ### Guardrails
 
 - Weather data must be accurate and fresh — a stale forecast leading to a bad recommendation is a safety failure.
-- AI must never recommend a route during dangerous conditions (storm, extreme wind beyond user threshold, extreme heat). If no safe window exists, say so explicitly rather than forcing a recommendation.
+- AI must never recommend riding during dangerous conditions (storm, extreme wind beyond user threshold, extreme heat). If no safe window exists, say so explicitly rather than forcing a recommendation.
 
 ## User Stories
 
-### US-01: User finds a rideable weather window and gets a route recommendation
+### US-01: User finds a rideable weather window for a map-defined route
 
-- **Given** a logged-in user with ride criteria set (day, time window, min temp, max wind, optional location)
+- **Given** a logged-in user with ride criteria set (day, time window, min temp, max wind) and a route defined by start and turnaround points on a map
 - **When** they request a weather window search
-- **Then** they see matching time slots with an AI-generated route recommendation and riding style tips for each
+- **Then** they see matching time slots with an AI assessment of that route against the window's conditions (including wind direction) and riding-style tips for each
 
 #### Acceptance Criteria
 
 - At least one matching window is shown if weather data contains a slot meeting all criteria
 - If no window matches, a clear message explains why (e.g., "wind exceeds 25 km/h in all slots on Thursday")
-- Route recommendation includes riding style tips appropriate to the conditions
-- If location is provided, recommendation includes a suggested route path
+- Each matched window includes an AI assessment of the user-defined route relative to wind and other conditions, plus riding-style tips
+- Assessment is grounded in the start → turnaround geometry the user set (not a free-invented route)
+
+### US-02: User manages saved routes
+
+- **Given** a logged-in user who has defined a route (start + turnaround, name, optional notes/criteria)
+- **When** they save, browse, edit, or delete routes
+- **Then** they can reuse those routes for later weather checks without re-picking map points each time
+
+#### Acceptance Criteria
+
+- User can save a named route with start and turnaround points
+- User can browse their saved routes and pick one for a new weather-window search
+- User can edit a saved route's name, points, notes, or preferred criteria
+- User can delete a saved route
 
 ## Functional Requirements
 
 ### Ride Planning
 
-- FR-001: User can set ride criteria (day of week, time window, min temperature, max wind speed, optional starting location). Priority: must-have
-  > Socrates: No counter-argument; stands as written.
-- FR-002: User can find weather windows matching their criteria via weather API lookup. Priority: must-have
+- FR-001: User can set ride criteria (day of week, time window, min temperature, max wind speed) and define an out-and-back route by placing start and turnaround points on a map. Priority: must-have
+  > Socrates: Counter-argument considered: "Map picking adds UI complexity vs optional start only." Resolution: kept; a durable start→turnaround route is what makes weather advice and CRUD valuable beyond a one-off forecast dump.
+- FR-002: User can find weather windows matching their criteria via weather API lookup (location derived from the route's start point). Priority: must-have
   > Socrates: Counter-argument considered: "Weather API is unreliable or rate-limited — the app becomes useless when the API is down." Resolution: kept; app must show clear error states when API is unavailable. Added as guardrail concern.
-- FR-003: User can receive an AI-generated route recommendation with riding style tips based on the matched weather window and conditions (and route path if location provided). Priority: must-have
-  > Socrates: Counter-argument considered: "AI hallucinates routes that don't exist or gives dangerous style advice." Resolution: kept; the existing guardrail (no recommendations during dangerous conditions) covers this. AI output must be bounded by the weather data it was given.
+- FR-003: User can receive an AI-generated assessment of their map-defined route against each matched weather window (wind direction relative to the route, go/caution/no-go framing) with riding-style tips. Priority: must-have
+  > Socrates: Counter-argument considered: "AI hallucinates roads or gives dangerous style advice." Resolution: kept; AI evaluates the user-supplied start→turnaround geometry and must stay bounded by the weather data; guardrail forbids recommendations in dangerous conditions. MVP does not invent a road-level path.
 
 ### Route Management
 
-- FR-004: User can save a chosen weather window + route + criteria as a ride log entry. Priority: must-have
-  > Socrates: Counter-argument considered: "Saved routes become stale instantly — weather changes." Resolution: kept; reframed as ride history/log (record of what was planned/ridden), not a future plan to reuse verbatim.
-- FR-005: User can browse saved rides as a compact ride log with associated criteria and AI recommendations. Priority: must-have
-  > Socrates: Counter-argument considered: "A long list of past routes with expired weather data is noise." Resolution: kept; framed as compact ride log — useful to see what criteria/conditions worked in the past, not a full route browser.
-- FR-006: User can edit a saved route's criteria or notes. Priority: must-have
-  > Socrates: Counter-argument considered: "Edit adds UI complexity rarely used — scope creep for MVP." Resolution: kept; user wants to tweak saved criteria without deleting and recreating.
+- FR-004: User can save a named route (start point, turnaround point, optional preferred criteria and notes) for reuse. Priority: must-have
+  > Socrates: Counter-argument considered: "Saved weather snapshots go stale instantly." Resolution: kept; the durable entity is the route geometry and preferences — weather is re-checked on demand, not stored as the product of record.
+- FR-005: User can browse saved routes and select one when planning a ride. Priority: must-have
+  > Socrates: Counter-argument considered: "A list of past forecast dumps is noise." Resolution: kept; the list is routes the rider intends to reuse, not expired weather snapshots.
+- FR-006: User can edit a saved route's name, map points, preferred criteria, or notes. Priority: must-have
+  > Socrates: Counter-argument considered: "Edit adds UI complexity rarely used — scope creep for MVP." Resolution: kept; riders tweak usual loops without deleting and recreating.
 - FR-007: User can delete a saved route. Priority: must-have
   > Socrates: No counter-argument; stands as written.
 
@@ -86,26 +100,26 @@ Existing weather apps don't filter by personal cycling thresholds (wind toleranc
 
 ## Non-Functional Requirements
 
-- Weather window search + AI recommendation delivered within 10 seconds of request.
+- Weather window search + AI assessment delivered within 10 seconds of request.
 - Weather data displayed to the user is no older than 3 hours at time of display.
-- User location data is not shared with third parties beyond what is strictly needed for weather lookup and route generation. No location history is retained beyond active sessions unless explicitly saved by the user.
+- User location and route-point data are not shared with third parties beyond what is strictly needed for weather lookup and AI assessment. Route points are retained only when the user explicitly saves a route; otherwise they are session-scoped.
 - The product is fully usable on mobile devices — the primary use case is checking before heading out on a phone.
 - The app is accessible during typical ride-planning hours (mornings, evenings, weekends) with no scheduled downtime during those periods.
 
 ## Business Logic
 
-The app matches a cyclist's personal comfort envelope (wind + temperature thresholds, time availability, location) against hourly weather forecasts and recommends the optimal ride window with tailored route and style guidance.
+The app matches a cyclist's personal comfort envelope (wind + temperature thresholds, time availability) against hourly weather forecasts for a user-defined out-and-back route (start and turnaround on a map), then assesses whether that route is sensible for each matched window given wind direction and other conditions.
 
 Inputs the rule consumes (user-facing):
 
 - Max acceptable wind speed (selected from predefined ranges)
 - Min acceptable temperature (selected from predefined ranges)
 - Day of week and time window (e.g., Thursday 15:00–17:00)
-- Optional starting location
+- Start point and turnaround point on a map (out-and-back)
 
-Output: a ranked set of rideable time windows within the user's criteria, each paired with an AI-generated route recommendation and riding style tips adapted to the specific conditions of that window (wind direction, temperature, precipitation probability).
+Output: a ranked set of rideable time windows within the user's criteria, each paired with an AI assessment of the defined route under that window's conditions (wind direction relative to the route bearing, temperature, precipitation probability) and riding-style tips.
 
-The user encounters this in the product flow as: set criteria → receive matched windows with recommendations → accept and save.
+The user encounters this in the product flow as: define or pick a saved route → set criteria → receive matched windows with route assessments → optionally save or update the route for next time.
 
 ## Access Control
 
@@ -114,13 +128,14 @@ Login with email + password or third-party identity provider authentication. Fla
 ## Non-Goals
 
 - **No route sharing between users** — social features are out of MVP scope; the app serves individual planning only.
-- **No .gpx import** — route import from external formats is a post-MVP feature.
+- **No .gpx import** — route import from external formats is a post-MVP feature; MVP routes are defined by map start + turnaround points only.
+- **No road-level turn-by-turn routing** — MVP uses the user-placed points and the bearing between them for wind-aware assessment; it does not compute a full road network path.
 - **No sport platform integrations** — no sync with external fitness ecosystems for MVP.
 - **No custom weather prediction model** — rely entirely on external weather data; building proprietary forecasting is out of scope permanently.
 - **No real-time ride tracking or GPS logging** — the app plans rides, it doesn't track them live.
-- **No offline-first guarantee** — the app requires internet to fetch weather and generate AI recommendations.
+- **No offline-first guarantee** — the app requires internet to fetch weather and generate AI assessments.
 - **No multi-sport support** — cycling only; no running, hiking, or other activities.
 
 ## Open Questions
 
-None — all discovery phases completed and quality cross-check accepted with no gaps.
+None — product reframed 2026-11-30: durable CRUD entity is the map-defined route; GPX remains post-MVP.

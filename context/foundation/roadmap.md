@@ -1,10 +1,10 @@
 ---
 project: Velo Window
-version: 1
+version: 2
 status: draft
 created: 2026-11-17
-updated: 2026-11-19
-prd_version: 1
+updated: 2026-11-30
+prd_version: 2
 main_goal: speed
 top_blocker: decisions
 milestone_id: first-usable-ride-planner
@@ -14,7 +14,7 @@ milestone_status: open
 
 # Roadmap: Velo Window
 
-> Derived from `context/foundation/prd.md` (v1) + auto-researched codebase baseline.
+> Derived from `context/foundation/prd.md` (v2) + auto-researched codebase baseline.
 > Edit-in-place; the next milestone continues this file. Archive only when an independent roadmap replaces it.
 > Slices below are listed in dependency order. The "At a glance" table is the index.
 
@@ -22,43 +22,43 @@ milestone_status: open
 
 **M-01: First usable ride planner** — Status: open
 
-- **Intent:** A signed-in cyclist can turn their personal limits into safe, matching ride windows, get an AI route recommendation for each, and keep a log of the rides they chose — the full scope of PRD v1.
-- **Source materials:** `context/foundation/prd.md` (v1)
+- **Intent:** A signed-in cyclist can define an out-and-back route on a map (start + turnaround), turn their personal limits into matching ride windows, get an AI wind-aware assessment of that route for each window, and keep a reusable library of saved routes — the full scope of PRD v2.
+- **Source materials:** `context/foundation/prd.md` (v2)
 - **Done when:** every S-NN below is `done`.
-- **Scope anchors:** FR-001 – FR-008, US-01.
+- **Scope anchors:** FR-001 – FR-008, US-01, US-02.
 
 ## Vision recap
 
-Recreational cyclists lose the urge to ride while manually weighing wind, temperature and time of day across hourly forecasts, and no existing tool filters forecasts by a rider's own limits or pairs a window with route and riding-style advice. Velo Window takes the cyclist's comfort envelope — their maximum wind, minimum temperature, available time slots and optional starting location — and turns finding a rideable window into a lookup, each window paired with an AI route recommendation. The core hypothesis (the one bet that, if wrong, makes the rest of the product pointless) is that this personal envelope is the missing input: once the app has it, "go now" moments can be found for the rider instead of by them.
+Recreational cyclists lose the urge to ride while manually weighing wind, temperature and time of day across hourly forecasts, and no existing tool filters forecasts by a rider's own limits or pairs a window with advice for a route they actually intend to ride. Velo Window takes the cyclist's comfort envelope — maximum wind, minimum temperature, available time slots — plus a map-defined start → turnaround route, and turns finding a rideable window into a lookup, each window paired with an AI assessment of that route against wind and conditions. The durable asset the rider keeps is the **saved route**, not a weather snapshot. The core hypothesis is that personal envelope + intended route is the missing input: once the app has both, "go now" moments can be found for the rider instead of by them.
 
 ## North star
 
-**S-02: User gets an AI route recommendation with riding-style tips for each matched window** — the smallest flow that meets the PRD's primary success criterion (a matching window _and_ a recommendation the user accepts); with `main_goal: speed`, it comes immediately after its only prerequisite, `S-01`.
+**S-02: User gets an AI route assessment with riding-style tips for each matched window** — the smallest flow that meets the PRD's primary success criterion (a matching window _and_ an assessment the user accepts); with `main_goal: speed`, it comes immediately after its only prerequisite, `S-01`.
 
-> "North star" here means the smallest end-to-end slice whose successful delivery would prove the core hypothesis. It is placed as early as its prerequisites allow, because everything else only matters if this works.
+> "North star" here means the smallest end-to-end slice whose successful delivery would prove the core hypothesis. It is placed as early as its prerequisites allow, because everything else only matters if this works. Map start+turnaround (S-03) and route CRUD (S-04/S-05) make the assessment route-grounded and reusable; they extend the north star rather than replace it.
 
 ## At a glance
 
-| ID   | Change ID              | Outcome (user can …)                                                                    | Prerequisites | PRD refs                                                       | Status   |
-| ---- | ---------------------- | --------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------- | -------- |
-| S-01 | ride-window-search     | enter ride criteria and see the matching weather windows, or a clear reason none match  | —             | US-01, FR-001, FR-002, NFR: freshness, NFR: mobile, NFR: location privacy, Guardrails | done |
-| S-02 | ai-ride-recommendation | get an AI route recommendation with riding-style tips for each matched window           | S-01          | US-01, FR-003, NFR: response time, Guardrails                  | done |
-| S-03 | route-path-from-start  | see a suggested route path from their starting location as part of the recommendation   | S-02          | US-01, FR-001, FR-003, NFR: location privacy                   | blocked  |
-| S-04 | ride-log-save-browse   | save a chosen window with its recommendation and criteria, and browse their ride log    | S-02          | FR-004, FR-005, NFR: location privacy                          | proposed |
-| S-05 | ride-log-edit-delete   | edit a saved ride's criteria or notes, and delete a saved ride                          | S-04          | FR-006, FR-007                                                 | proposed |
-| S-06 | third-party-sign-in    | create an account and sign in with a third-party identity provider                      | —             | FR-008                                                         | blocked  |
+| ID   | Change ID                 | Outcome (user can …)                                                                                    | Prerequisites | PRD refs                                                       | Status   |
+| ---- | ------------------------- | ------------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------- | -------- |
+| S-01 | ride-window-search        | enter ride criteria and see the matching weather windows, or a clear reason none match                | —             | US-01, FR-001, FR-002, NFR: freshness, NFR: mobile, NFR: location privacy, Guardrails | done |
+| S-02 | ai-ride-recommendation    | get an AI route assessment with riding-style tips for each matched window                             | S-01          | US-01, FR-003, NFR: response time, Guardrails                  | done |
+| S-03 | map-route-start-turnaround | define an out-and-back route by placing start and turnaround points on a map, used for weather + AI   | S-02          | US-01, FR-001, FR-002, FR-003, NFR: location privacy            | proposed |
+| S-04 | saved-routes-save-browse  | save a named route (start + turnaround, optional criteria/notes) and browse/select saved routes       | S-03          | US-02, FR-004, FR-005, NFR: location privacy                   | proposed |
+| S-05 | saved-routes-edit-delete  | edit a saved route's name, points, criteria, or notes, and delete a saved route                       | S-04          | US-02, FR-006, FR-007                                          | proposed |
+| S-06 | third-party-sign-in       | create an account and sign in with a third-party identity provider                                    | —             | FR-008                                                         | blocked  |
 
-The PRD's non-functional requirements are unnumbered, so they are cited by topic: `NFR: freshness` = weather data no older than 3 hours when shown; `NFR: response time` = search + recommendation within 10 seconds; `NFR: mobile` = fully usable on a phone; `NFR: location privacy` = location shared only for weather lookup and route generation, not retained unless the user saves it. `Guardrails` = PRD §Success Criteria → Guardrails (fresh data; no recommendation in dangerous conditions).
+The PRD's non-functional requirements are unnumbered, so they are cited by topic: `NFR: freshness` = weather data no older than 3 hours when shown; `NFR: response time` = search + assessment within 10 seconds; `NFR: mobile` = fully usable on a phone; `NFR: location privacy` = location/route points shared only for weather lookup and AI assessment, retained only when the user saves a route. `Guardrails` = PRD §Success Criteria → Guardrails (fresh data; no recommendation in dangerous conditions).
 
 ## Streams
 
 Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below; this table is the proposed reading order across parallel tracks.
 
-| Stream | Theme                                  | Chain                             | Note                                                                                                                             |
-| ------ | -------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| A      | Find a window and get a recommendation | `S-01` → `S-02` → `S-03`          | The required chain to the north star (`S-02`); `S-03` extends it once its question is answered.                                  |
-| B      | Ride log                               | `S-04` → `S-05`                   | Joins Stream A at `S-02`; can run alongside `S-03`.                                                                              |
-| C      | Sign-in options                        | `S-06`                            | Standalone; can run at any point once its scope question is answered.                                                           |
+| Stream | Theme                                           | Chain                             | Note                                                                                                                             |
+| ------ | ----------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| A      | Find a window and assess a map-defined route    | `S-01` → `S-02` → `S-03`          | North star is `S-02`; `S-03` grounds planning in start+turnaround on a map (PRD v2).                                             |
+| B      | Saved routes (CRUD)                             | `S-04` → `S-05`                   | Joins Stream A at `S-03`; durable entity is the route, not a weather log.                                                        |
+| C      | Sign-in options                                 | `S-06`                            | Standalone; can run at any point once its scope question is answered.                                                           |
 
 ## Baseline
 
@@ -75,7 +75,7 @@ This milestone adds no foundations on top of it.
 
 ## Foundations
 
-None in this milestone. Auth and deploy already exist (see Baseline). Everything else arrives with the first slice that needs it, so it is shaped by a working feature instead of guessed up front — the app's own layout and first product endpoint come with S-01, app logging and the weather/AI credentials with the first slice that calls those services (S-01, S-02), and the first data tables with S-04. The safety rules (dangerous windows are never offered; AI advice stays bounded by the window's forecast) are part of S-01 and S-02, checked there, not by a separate test-runner foundation.
+None in this milestone. Auth and deploy already exist (see Baseline). Everything else arrives with the first slice that needs it, so it is shaped by a working feature instead of guessed up front — the app's own layout and first product endpoint come with S-01, app logging and the weather/AI credentials with the first slice that calls those services (S-01, S-02), map UI with S-03, and the first data tables with S-04 (saved routes). The safety rules (dangerous windows are never offered; AI advice stays bounded by the window's forecast and the user-defined route) are part of S-01, S-02, and S-03, checked there, not by a separate test-runner foundation.
 
 ## Slices
 
@@ -92,6 +92,7 @@ None in this milestone. Auth and deploy already exist (see Baseline). Everything
   - What counts as dangerous weather regardless of the user's own limits — thunderstorms, heat above what temperature, gusts above what speed? Planning can propose defaults for you to confirm. — Owner: user. Block: no.
 - **Risk:** First slice because every other slice consumes its windows; it holds the core matching rule and the first outside data source, so an unavailable or stale forecast must produce a clear error rather than a confident wrong answer, and windows with dangerous conditions must never be offered.
 - **Status:** done
+- **Note (PRD v2):** Shipped against the earlier "optional starting location" criteria. S-03 replaces free-form / optional location with required map start + turnaround for the planning flow.
 
 ### S-02: AI ride recommendation
 
@@ -105,43 +106,43 @@ None in this milestone. Auth and deploy already exist (see Baseline). Everything
   - If the AI service is slow or unavailable, should the matched windows still show (without a recommendation), or should the search report an error? — Owner: user. Block: no.
 - **Risk:** Proves the core hypothesis, so it follows S-01 directly; the AI call can push search + recommendation past the response-time target, and its advice must stay bounded by the window's actual weather — never encouraging a ride the window search excluded.
 - **Status:** done
+- **Note (PRD v2):** Shipped as general route/style advice per window. S-03 reframes the AI output as an assessment of the user-defined start→turnaround route (wind-aware), not an invented path.
 
-### S-03: Route path from a starting location
+### S-03: Map route — start and turnaround
 
-- **Outcome:** User who gives a starting location can see a suggested route path from it as part of the recommendation.
-- **Change ID:** route-path-from-start
-- **PRD refs:** US-01, FR-001, FR-003, NFR: location privacy
+- **Outcome:** User can define an out-and-back route by placing start and turnaround points on a map; weather lookup uses the start point, and the AI assessment evaluates that route against each matched window (including wind direction relative to the route bearing).
+- **Change ID:** map-route-start-turnaround
+- **PRD refs:** US-01, FR-001, FR-002, FR-003, NFR: location privacy
 - **Prerequisites:** S-02
-- **Parallel with:** S-04, S-05, S-06
+- **Parallel with:** S-06
 - **Blockers:** —
 - **Unknowns:**
-  - What does a "suggested route path" look like in this milestone — a written route description from the starting point, or a road-level route on a map (which needs a map/routing data source)? — Owner: user. Block: yes.
-- **Risk:** Split from S-02 so its two separate risks can't delay the north star: an AI-described path can name roads that don't exist, and this is the only step that sends the user's starting location beyond the weather lookup.
-- **Status:** blocked
-
-### S-04: Save rides and browse the ride log
-
-- **Outcome:** User can save a chosen window with its recommendation and criteria as a ride log entry, and browse their ride log.
-- **Change ID:** ride-log-save-browse
-- **PRD refs:** FR-004, FR-005, NFR: location privacy
-- **Prerequisites:** S-02
-- **Parallel with:** S-03, S-06
-- **Blockers:** —
-- **Unknowns:** —
-- **Risk:** First slice that stores user data, so per-user storage and access rules arrive here rather than up front; a saved ride is the only place the app may keep a location (privacy NFR).
+  - Which map library / tile source fits Astro + Cloudflare (e.g. MapLibre, Leaflet) and stays within MVP effort? Planning can propose a default. — Owner: planning. Block: no.
+- **Risk:** First slice that makes the intended route concrete; without it, AI advice and later CRUD lack a durable geometry. Scope stays at two map points + bearing — no road-network routing, no GPX.
 - **Status:** proposed
 
-### S-05: Edit and delete saved rides
+### S-04: Save and browse routes
 
-- **Outcome:** User can edit a saved ride's criteria or notes, and delete a saved ride.
-- **Change ID:** ride-log-edit-delete
-- **PRD refs:** FR-006, FR-007
-- **Prerequisites:** S-04
-- **Parallel with:** S-03, S-06
+- **Outcome:** User can save a named route (start + turnaround, optional preferred criteria and notes) and browse/select saved routes when planning.
+- **Change ID:** saved-routes-save-browse
+- **PRD refs:** US-02, FR-004, FR-005, NFR: location privacy
+- **Prerequisites:** S-03
+- **Parallel with:** S-06
 - **Blockers:** —
-- **Unknowns:**
-  - When a saved ride's criteria are edited, should the app re-check the window and recommendation, or only update the stored record (the log shows what was planned)? — Owner: user. Block: no.
-- **Risk:** Lowest risk and last on the required chain because it only maintains records S-04 creates; the one trap is an edit leaving a log entry that contradicts the weather it was planned against.
+- **Unknowns:** —
+- **Risk:** First slice that stores user data, so per-user storage and access rules arrive here; a saved route is the only place the app may keep route points (privacy NFR). Business value is reuse of the route, not archival of forecasts.
+- **Status:** proposed
+
+### S-05: Edit and delete saved routes
+
+- **Outcome:** User can edit a saved route's name, map points, preferred criteria, or notes, and delete a saved route.
+- **Change ID:** saved-routes-edit-delete
+- **PRD refs:** US-02, FR-006, FR-007
+- **Prerequisites:** S-04
+- **Parallel with:** S-06
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Lowest risk and last on the required chain because it only maintains routes S-04 creates; editing points must not leave orphaned or inconsistent stored coordinates.
 - **Status:** proposed
 
 ### S-06: Third-party sign-in
@@ -159,32 +160,34 @@ None in this milestone. Auth and deploy already exist (see Baseline). Everything
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID              | Suggested issue title                                  | Ready for `/10x-plan` | Notes                                                                                          |
-| ---------- | ---------------------- | ------------------------------------------------------ | --------------------- | ---------------------------------------------------------------------------------------------- |
-| S-01       | ride-window-search     | Search matching weather windows from ride criteria     | yes                   | Run `/10x-plan ride-window-search`; weather location decided (device location, typed fallback) |
-| S-02       | ai-ride-recommendation | AI route recommendation + riding-style tips per window | no                    | North star; waits on S-01                                                                      |
-| S-03       | route-path-from-start  | Suggested route path from a starting location          | no                    | Blocked: decide what a route path looks like; waits on S-02                                    |
-| S-04       | ride-log-save-browse   | Save a planned ride and browse the ride log            | no                    | Waits on S-02                                                                                  |
-| S-05       | ride-log-edit-delete   | Edit and delete saved rides                            | no                    | Waits on S-04                                                                                  |
-| S-06       | third-party-sign-in    | Sign in with a third-party identity provider           | no                    | Blocked: confirm it's in scope (otherwise it moves to Parked)                                  |
+| Roadmap ID | Change ID                  | Suggested issue title                                         | Ready for `/10x-plan` | Notes                                                                                          |
+| ---------- | -------------------------- | ------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------- |
+| S-01       | ride-window-search         | Search matching weather windows from ride criteria            | yes                   | Done / archived                                                                                |
+| S-02       | ai-ride-recommendation     | AI route assessment + riding-style tips per window            | no                    | Done / archived                                                                                |
+| S-03       | map-route-start-turnaround | Map start + turnaround route for weather and AI assessment    | yes                   | Unblocked (PRD v2); next slice to plan                                                         |
+| S-04       | saved-routes-save-browse   | Save named routes and browse/select them                      | no                    | Waits on S-03                                                                                  |
+| S-05       | saved-routes-edit-delete   | Edit and delete saved routes                                  | no                    | Waits on S-04                                                                                  |
+| S-06       | third-party-sign-in        | Sign in with a third-party identity provider                  | no                    | Blocked: confirm it's in scope (otherwise it moves to Parked)                                  |
 
 ## Open Roadmap Questions
 
-The PRD lists no open questions; this one surfaced while sequencing.
+The PRD lists no open questions; these remain from sequencing / reframing.
 
-1. **How will the success targets be measured — does saving a ride count as accepting a proposed window/route (the 75% acceptance target), and is "returns the following week" read from ride-log activity?** — Owner: user. Block: none (informs S-02, S-04).
+1. **How will the success targets be measured — does accepting an assessment for a saved route count toward the 75% target, and is "returns the following week" read from re-using a saved route?** — Owner: user. Block: none (informs S-02, S-04).
+2. **Resolved 2026-11-30:** MVP route input is map start + turnaround only (no GPX); CRUD entity is the saved route. Former S-03 "written path vs map path" blocker is superseded.
 
 ## Parked
 
 - **Route sharing between users** — Why parked: PRD §Non-Goals (individual planning only).
-- **.gpx import** — Why parked: PRD §Non-Goals (post-MVP).
+- **.gpx import** — Why parked: PRD §Non-Goals (post-MVP; map start + turnaround only for now).
+- **Road-level turn-by-turn routing** — Why parked: PRD §Non-Goals (bearing/assessment from two map points only).
 - **Sport platform integrations** — Why parked: PRD §Non-Goals.
 - **Custom weather prediction model** — Why parked: PRD §Non-Goals (out of scope permanently; external weather data only).
 - **Real-time ride tracking or GPS logging** — Why parked: PRD §Non-Goals (the app plans rides, it doesn't track them).
 - **Offline-first guarantee** — Why parked: PRD §Non-Goals.
 - **Multi-sport support** — Why parked: PRD §Non-Goals (cycling only).
 - **Error tracking and alerting beyond the platform's built-in logs** — Why parked: `main_goal: speed`; platform logs plus the minimal app logging added with the first slice that calls outside services are enough to debug this milestone.
-- **Automated test runner** — Why parked: CI already runs lint and build on every push to `main`. A test suite is not required to ship this milestone; it returns when the project is ready to add automated tests. The safety rules stay in S-01 and S-02.
+- **Automated test runner** — Why parked: CI already runs lint and build on every push to `main`. A test suite is not required to ship this milestone; it returns when the project is ready to add automated tests. The safety rules stay in S-01–S-03.
 
 ## Milestone History
 
