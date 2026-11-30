@@ -313,17 +313,17 @@ Lift the planner's `criteria` and `route` state into `RideSearch`, let `RoutePic
 
 #### Automated
 
-- [x] 3.1 Linting passes: `npm run lint`
-- [x] 3.2 Production build passes: `npm run build`
-- [x] 3.3 Route checks still pass: `npm run check:route`
-- [x] 3.4 Saved-route checks still pass: `npm run check:saved-routes`
+- [x] 3.1 Linting passes: `npm run lint` — b11de8c
+- [x] 3.2 Production build passes: `npm run build` — b11de8c
+- [x] 3.3 Route checks still pass: `npm run check:route` — b11de8c
+- [x] 3.4 Saved-route checks still pass: `npm run check:saved-routes` — b11de8c
 
 #### Manual
 
-- [x] 3.5 Signed in, place a start and turnaround, enter a name, save: the route appears at the top of the list and still appears after a page reload
-- [x] 3.6 A route saved with the criteria checkbox restores the saved day, hours, wind and temperature when selected after the form's criteria were changed; a route saved without criteria leaves the form's criteria unchanged
-- [x] 3.7 Selecting a route moves the map to show both points, draws the line, marks the name as selected and does not start a search; pressing "Find ride windows" then searches with those points
-- [x] 3.8 Saving a duplicate name (different case, extra spaces) shows the duplicate message; saving without both points, or with a 0.5 km or 120 km route, is refused with a clear message; after 20 saved routes the 21st shows the limit message
-- [x] 3.9 With two accounts, routes saved by account A never appear for account B, and B's list is empty at first
-- [x] 3.10 At phone width (about 375 px) the list, save form and map are usable without horizontal scroll, and the status text is readable
-- [x] 3.11 No route coordinates appear in the page URL, in `localStorage`, or in the browser console output
+- [x] 3.5 Signed in, place a start and turnaround, enter a name, save: the route appears at the top of the list and still appears after a page reload — b11de8c
+- [x] 3.6 A route saved with the criteria checkbox restores the saved day, hours, wind and temperature when selected after the form's criteria were changed; a route saved without criteria leaves the form's criteria unchanged — b11de8c
+- [x] 3.7 Selecting a route moves the map to show both points, draws the line, marks the name as selected and does not start a search; pressing "Find ride windows" then searches with those points — b11de8c
+- [x] 3.8 Saving a duplicate name (different case, extra spaces) shows the duplicate message; saving without both points, or with a 0.5 km or 120 km route, is refused with a clear message; after 20 saved routes the 21st shows the limit message — b11de8c
+- [x] 3.9 With two accounts, routes saved by account A never appear for account B, and B's list is empty at first — b11de8c
+- [x] 3.10 At phone width (about 375 px) the list, save form and map are usable without horizontal scroll, and the status text is readable — b11de8c
+- [x] 3.11 No route coordinates appear in the page URL, in `localStorage`, or in the browser console output — b11de8c
