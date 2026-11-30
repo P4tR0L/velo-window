@@ -311,32 +311,32 @@ No stored data. The request contract changes (`location` replaced by `route`); t
 
 #### Automated
 
-- [x] 2.1 Route and schema checks pass: `npm run check:route`
-- [x] 2.2 Recommendation checks pass with the new fixtures: `npm run check:recommendations`
-- [x] 2.3 Window matching checks still pass: `npm run check:windows`
-- [x] 2.4 Linting passes: `npm run lint`
-- [x] 2.5 Production build succeeds: `npm run build`
+- [x] 2.1 Route and schema checks pass: `npm run check:route` — 6d50454
+- [x] 2.2 Recommendation checks pass with the new fixtures: `npm run check:recommendations` — 6d50454
+- [x] 2.3 Window matching checks still pass: `npm run check:windows` — 6d50454
+- [x] 2.4 Linting passes: `npm run lint` — 6d50454
+- [x] 2.5 Production build succeeds: `npm run build` — 6d50454
 
 #### Manual
 
-- [x] 2.6 A signed-in `fetch` to `/api/ride-windows/search` with a valid route returns windows whose recommendations carry a verdict, and the label shows distance and heading with no coordinates
-- [x] 2.7 Routes of 0.5 km and 150 km return `400 INVALID_REQUEST`
+- [x] 2.6 A signed-in `fetch` to `/api/ride-windows/search` with a valid route returns windows whose recommendations carry a verdict, and the label shows distance and heading with no coordinates — 6d50454
+- [x] 2.7 Routes of 0.5 km and 150 km return `400 INVALID_REQUEST` — 6d50454
 
 ### Phase 3: Map picker UI and results
 
 #### Automated
 
-- [ ] 3.1 Linting passes: `npm run lint`
-- [ ] 3.2 All checks pass: `npm run check:route`, `npm run check:windows`, `npm run check:recommendations`
-- [ ] 3.3 Production build succeeds: `npm run build`
-- [ ] 3.4 No leftover place or geocoding code: `rg "geocodePlace|PLACE_NOT_FOUND|LOCATION_DENIED|kind: \"place\"" src scripts` returns nothing
+- [x] 3.1 Linting passes: `npm run lint`
+- [x] 3.2 All checks pass: `npm run check:route`, `npm run check:windows`, `npm run check:recommendations`
+- [x] 3.3 Production build succeeds: `npm run build`
+- [x] 3.4 No leftover place or geocoding code: `rg "geocodePlace|PLACE_NOT_FOUND|LOCATION_DENIED|kind: \"place\"" src scripts` returns nothing
 
 #### Manual
 
-- [ ] 3.5 On a 390 px wide viewport the map renders with OpenStreetMap attribution; a hard refresh of `/dashboard` shows no SSR error and no console errors
-- [ ] 3.6 Tapping sets start then turnaround; dragging a marker updates the line, distance and heading; extra taps do nothing; "Clear route" resets
-- [ ] 3.7 Submitting with no points, with points under 1 km, and with points over 100 km shows the right inline message and sends no request
-- [ ] 3.8 "Use my location": allowing centres the map; denying shows the inline message and the map still works
-- [ ] 3.9 A search with a valid route shows windows with a verdict badge, summary, route advice and tips; a window the cap lowered shows the "lowered because of headwind" line
-- [ ] 3.10 The only third-party requests are OpenStreetMap tiles, the weather API and the AI service; no coordinates appear in the response, the page text, or any log output
-- [ ] 3.11 Unauthenticated visitors are still redirected away from `/dashboard`
+- [x] 3.5 On a 390 px wide viewport the map renders with OpenStreetMap attribution; a hard refresh of `/dashboard` shows no SSR error and no console errors
+- [x] 3.6 Tapping sets start then turnaround; dragging a marker updates the line, distance and heading; extra taps do nothing; "Clear route" resets
+- [x] 3.7 Submitting with no points, with points under 1 km, and with points over 100 km shows the right inline message and sends no request
+- [x] 3.8 "Use my location": allowing centres the map; denying shows the inline message and the map still works
+- [x] 3.9 A search with a valid route shows windows with a verdict badge, summary, route advice and tips; a window the cap lowered shows the "lowered because of headwind" line
+- [x] 3.10 The only third-party requests are OpenStreetMap tiles, the weather API and the AI service; no coordinates appear in the response, the page text, or any log output
+- [x] 3.11 Unauthenticated visitors are still redirected away from `/dashboard`

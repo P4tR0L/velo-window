@@ -5,9 +5,7 @@ import { RideSearchResults } from "@/components/ride-search/RideSearchResults";
 export default function RideSearch() {
   const { state, search } = useRideWindowSearch();
 
-  let busyLabel: string | null = null;
-  if (state.status === "locating") busyLabel = "Getting your location…";
-  else if (state.status === "loading") busyLabel = "Finding windows and recommendations…";
+  const busyLabel = state.status === "loading" ? "Finding windows and recommendations…" : null;
 
   return (
     <div className="space-y-6">

@@ -1,12 +1,33 @@
 import type { RideSearchState } from "@/components/hooks/useRideWindowSearch";
 import { formatFetchedAt, formatHour, formatTargetDate } from "@/components/ride-search/format";
 import { cn } from "@/lib/utils";
-import type { RecommendationStatus, RecommendedWindow, RideWindowSearchResponse } from "@/types";
+import type { RecommendationStatus, RecommendedWindow, RideWindowSearchResponse, Verdict } from "@/types";
 
 const RECOMMENDATION_NOTES: Record<Exclude<RecommendationStatus, "ok">, string> = {
   unavailable: "Recommendation unavailable right now. The weather above is still current.",
   "invalid-output": "We couldn't use the AI answer for this window. The weather above is still current.",
 };
+
+const VERDICT_LABEL: Record<Verdict, string> = {
+  go: "Go",
+  caution: "Caution",
+  "no-go": "No-go",
+};
+
+function VerdictBadge({ verdict }: { verdict: Verdict }) {
+  return (
+    <p
+      className={cn(
+        "inline-flex w-fit rounded-full px-2.5 py-0.5 text-sm font-semibold",
+        verdict === "go" && "bg-emerald-400/15 text-emerald-50",
+        verdict === "caution" && "bg-amber-400/20 text-amber-50",
+        verdict === "no-go" && "bg-red-400/15 text-red-50",
+      )}
+    >
+      {VERDICT_LABEL[verdict]}
+    </p>
+  );
+}
 
 function Recommendation({
   recommendation,
@@ -18,6 +39,10 @@ function Recommendation({
   if (recommendation) {
     return (
       <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-sm break-words text-blue-100/90">
+        <VerdictBadge verdict={recommendation.verdict} />
+        {recommendation.verdictAdjusted && (
+          <p className="text-xs text-amber-100/90">Verdict lowered because of headwind on one leg.</p>
+        )}
         <p className="font-medium text-white">{recommendation.summary}</p>
         <p>
           <span className="font-medium text-white">Route:</span> {recommendation.routeAdvice}

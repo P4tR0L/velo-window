@@ -3,7 +3,9 @@ import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { RideSearchInput } from "@/components/hooks/useRideWindowSearch";
 import { formatHour } from "@/components/ride-search/format";
+import { RoutePicker, type RoutePickerValue } from "@/components/ride-search/RoutePicker";
 import { DEFAULT_CRITERIA, MIN_TEMP_OPTIONS_C, WIND_LIMIT_OPTIONS_KMH } from "@/lib/ride-criteria";
+import { distanceKm, isLegLengthAllowed, MAX_LEG_KM, MIN_LEG_KM } from "@/lib/route/geometry";
 import { cn } from "@/lib/utils";
 import type { RideCriteria } from "@/types";
 
@@ -81,12 +83,18 @@ interface Props {
 
 export function RideSearchForm({ busyLabel, onSearch }: Props) {
   const [criteria, setCriteria] = useState<RideCriteria>(DEFAULT_CRITERIA);
-  const [place, setPlace] = useState("");
+  const [route, setRoute] = useState<RoutePickerValue>({ start: null, turnaround: null });
   const [rangeError, setRangeError] = useState<string | null>(null);
+  const [routeError, setRouteError] = useState<string | null>(null);
 
   function update<K extends keyof RideCriteria>(key: K, value: RideCriteria[K]) {
     setCriteria((prev) => ({ ...prev, [key]: value }));
     if (key === "startHour" || key === "endHour") setRangeError(null);
+  }
+
+  function handleRouteChange(next: RoutePickerValue) {
+    setRoute(next);
+    setRouteError(null);
   }
 
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
@@ -96,7 +104,18 @@ export function RideSearchForm({ busyLabel, onSearch }: Props) {
       return;
     }
     setRangeError(null);
-    onSearch({ criteria, place });
+
+    if (!route.start || !route.turnaround) {
+      setRouteError("Place a start and a turnaround point on the map.");
+      return;
+    }
+    if (!isLegLengthAllowed(distanceKm(route.start, route.turnaround))) {
+      setRouteError(`The one-way distance must be between ${MIN_LEG_KM} and ${MAX_LEG_KM} km.`);
+      return;
+    }
+
+    setRouteError(null);
+    onSearch({ criteria, route: { start: route.start, turnaround: route.turnaround } });
   }
 
   return (
@@ -155,28 +174,7 @@ export function RideSearchForm({ busyLabel, onSearch }: Props) {
         />
       </div>
 
-      <div className="min-w-0">
-        <label htmlFor="place" className="mb-1 block text-sm text-blue-100/80">
-          Place (optional)
-        </label>
-        <input
-          id="place"
-          name="place"
-          type="text"
-          value={place}
-          maxLength={100}
-          autoComplete="off"
-          placeholder="e.g. Kraków"
-          onChange={(e) => {
-            setPlace(e.target.value);
-          }}
-          aria-describedby="place-help"
-          className={cn(controlClass(), "placeholder-white/40")}
-        />
-        <p id="place-help" className="mt-1 text-xs text-blue-100/60">
-          Leave empty to use your current device location.
-        </p>
-      </div>
+      <RoutePicker value={route} onChange={handleRouteChange} error={routeError ?? undefined} />
 
       <Button
         type="submit"

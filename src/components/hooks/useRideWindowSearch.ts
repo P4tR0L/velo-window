@@ -1,15 +1,14 @@
 import { useCallback, useRef, useState } from "react";
+import type { RoutePoint } from "@/lib/route/geometry";
 import type { ApiErrorCode, RideCriteria, RideWindowSearchResponse, SearchErrorCode } from "@/types";
 
 export interface RideSearchInput {
   criteria: RideCriteria;
-  /** Place typed by the user; empty means "use the device location". */
-  place: string;
+  route: { start: RoutePoint; turnaround: RoutePoint };
 }
 
 export type RideSearchState =
   | { status: "idle" }
-  | { status: "locating" }
   | { status: "loading" }
   | { status: "success"; response: RideWindowSearchResponse }
   | { status: "error"; code: SearchErrorCode; message: string };
@@ -25,15 +24,6 @@ const API_ERROR_CODES: readonly string[] = [
   "INVALID_REQUEST",
   "WEATHER_UNAVAILABLE",
 ] satisfies ApiErrorCode[];
-
-/** Hard stop for the location lookup, covering browsers that never time out a pending prompt. */
-const LOCATION_DEADLINE_MS = 30_000;
-const LOCATION_TIMEOUT_MS = 10_000;
-
-interface Coordinates {
-  latitude: number;
-  longitude: number;
-}
 
 function errorState(code: SearchErrorCode): RideSearchState {
   return { status: "error", code, message: ERROR_MESSAGES[code] };
@@ -53,31 +43,7 @@ function isSearchResponse(data: unknown): data is RideWindowSearchResponse {
   );
 }
 
-/** Ask the browser for the current position. Rejects on denial, timeout or missing support. */
-function getDevicePosition(): Promise<Coordinates> {
-  return new Promise<Coordinates>((resolve, reject) => {
-    if (!("geolocation" in navigator)) {
-      reject(new Error("Geolocation is not supported."));
-      return;
-    }
-    const deadline = setTimeout(() => {
-      reject(new Error("Location request timed out."));
-    }, LOCATION_DEADLINE_MS);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        clearTimeout(deadline);
-        resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude });
-      },
-      (positionError) => {
-        clearTimeout(deadline);
-        reject(new Error(positionError.message));
-      },
-      { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: 0 },
-    );
-  });
-}
-
-/** Owns the search flow; coordinates only live in memory for the duration of one request. */
+/** Owns the search flow. The route lives only in memory and in the request body. */
 export function useRideWindowSearch() {
   const [state, setState] = useState<RideSearchState>({ status: "idle" });
   const latestSearch = useRef(0);
@@ -88,35 +54,13 @@ export function useRideWindowSearch() {
     const isCurrent = () => latestSearch.current === searchId;
 
     async function run() {
-      const place = input.place.trim();
-      let location: { kind: "place"; query: string } | ({ kind: "coords" } & Coordinates);
-
-      if (place) {
-        location = { kind: "place", query: place };
-      } else {
-        setState({ status: "locating" });
-        try {
-          location = { kind: "coords", ...(await getDevicePosition()) };
-        } catch {
-          if (isCurrent()) {
-            setState({
-              status: "error",
-              code: "INVALID_REQUEST",
-              message:
-                "We couldn't get your location. Type a place name above, or allow location access in your browser and try again.",
-            });
-          }
-          return;
-        }
-        if (!isCurrent()) return;
-      }
-
+      const { criteria, route } = input;
       setState({ status: "loading" });
       try {
         const response = await fetch("/api/ride-windows/search", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...input.criteria, location }),
+          body: JSON.stringify({ ...criteria, route }),
         });
         const data: unknown = await response.json().catch(() => null);
         if (!isCurrent()) return;
