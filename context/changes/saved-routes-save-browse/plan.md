@@ -281,33 +281,33 @@ Lift the planner's `criteria` and `route` state into `RideSearch`, let `RoutePic
 
 #### Automated
 
-- [x] 1.1 Saved-route checks pass: `npm run check:saved-routes`
-- [x] 1.2 Existing route checks still pass after the schema extraction: `npm run check:route`
-- [x] 1.3 Existing window and recommendation checks pass: `npm run check:windows; npm run check:recommendations`
-- [x] 1.4 Linting passes: `npm run lint`
-- [x] 1.5 Production build passes: `npm run build`
-- [x] 1.6 CI runs the new check: `rg "check:saved-routes" .github/workflows/ci.yml package.json`
+- [x] 1.1 Saved-route checks pass: `npm run check:saved-routes` — de68b0a
+- [x] 1.2 Existing route checks still pass after the schema extraction: `npm run check:route` — de68b0a
+- [x] 1.3 Existing window and recommendation checks pass: `npm run check:windows; npm run check:recommendations` — de68b0a
+- [x] 1.4 Linting passes: `npm run lint` — de68b0a
+- [x] 1.5 Production build passes: `npm run build` — de68b0a
+- [x] 1.6 CI runs the new check: `rg "check:saved-routes" .github/workflows/ci.yml package.json` — de68b0a
 
 #### Manual
 
-- [x] 1.7 Migration applies to the hosted project (human step: `npx supabase link --project-ref <ref>`, then `npx supabase db push`) and `saved_routes` appears in the dashboard Table Editor
-- [x] 1.8 In the dashboard, `saved_routes` shows RLS enabled with exactly two policies: select and insert, both for `authenticated`
-- [x] 1.9 A direct REST read with only the anon key and no user session (`GET <SUPABASE_URL>/rest/v1/saved_routes`) returns no rows or is refused
+- [x] 1.7 Migration applies to the hosted project (human step: `npx supabase link --project-ref <ref>`, then `npx supabase db push`) and `saved_routes` appears in the dashboard Table Editor — de68b0a
+- [x] 1.8 In the dashboard, `saved_routes` shows RLS enabled with exactly two policies: select and insert, both for `authenticated` — de68b0a
+- [x] 1.9 A direct REST read with only the anon key and no user session (`GET <SUPABASE_URL>/rest/v1/saved_routes`) returns no rows or is refused — de68b0a
 
 ### Phase 2: Saved-routes API
 
 #### Automated
 
-- [ ] 2.1 Saved-route checks still pass: `npm run check:saved-routes`
-- [ ] 2.2 Linting passes: `npm run lint`
-- [ ] 2.3 Production build passes: `npm run build`
+- [x] 2.1 Saved-route checks still pass: `npm run check:saved-routes`
+- [x] 2.2 Linting passes: `npm run lint`
+- [x] 2.3 Production build passes: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Signed out, `GET` and `POST /api/saved-routes` both return 401 with code `UNAUTHENTICATED`
-- [ ] 2.5 Signed in (call `fetch` from the dashboard's browser console), `POST` with a valid body returns 201 and the new route; `GET` lists it first
-- [ ] 2.6 Posting the same name again (different case or extra spaces) returns 409 `DUPLICATE_NAME`; a 21st distinct name returns 409 `LIMIT_REACHED`; a body with a 120 km route or a blank name returns 400 `INVALID_REQUEST`
-- [ ] 2.7 A second account's `GET` does not include the first account's routes
+- [x] 2.4 Signed out, `GET` and `POST /api/saved-routes` both return 401 with code `UNAUTHENTICATED`
+- [x] 2.5 Signed in (call `fetch` from the dashboard's browser console), `POST` with a valid body returns 201 and the new route; `GET` lists it first
+- [x] 2.6 Posting the same name again (different case or extra spaces) returns 409 `DUPLICATE_NAME`; a 21st distinct name returns 409 `LIMIT_REACHED`; a body with a 120 km route or a blank name returns 400 `INVALID_REQUEST`
+- [x] 2.7 A second account's `GET` does not include the first account's routes
 
 ### Phase 3: Planner UI
 
