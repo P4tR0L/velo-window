@@ -6,23 +6,26 @@ import type {
   RideWindow,
   RideWindowSearchResponse,
 } from "../../types.ts";
+import { compassPoint } from "../recommendation/compass.ts";
 import {
   DEFAULT_RECOMMENDATION_MODEL,
   RecommendationError,
   requestRecommendations,
 } from "../recommendation/openrouter.ts";
 import { buildRecommendationPrompt } from "../recommendation/prompt.ts";
+import { distanceKm, initialBearingDeg } from "../route/geometry.ts";
+import { applyServerVerdict } from "../route/verdict-guard.ts";
 import type { RideSearchRequest } from "../schemas/ride-search-request.ts";
 import { describeNoMatch } from "../weather/describe-no-match.ts";
 import { toLocalDateTime } from "../weather/local-time.ts";
 import { findRideWindows } from "../weather/match-windows.ts";
-import { fetchHourlySamples, geocodePlace } from "../weather/open-meteo.ts";
+import { fetchHourlySamples } from "../weather/open-meteo.ts";
 import { WeatherServiceError } from "../weather/weather-service-error.ts";
 
 export { WeatherServiceError } from "../weather/weather-service-error.ts";
 export type { WeatherServiceErrorCode } from "../weather/weather-service-error.ts";
 
-/** Shared deadline for the geocode and forecast calls, to stay within the 10 s requirement. */
+/** Deadline for the forecast call, to stay within the 10 s requirement. */
 const SEARCH_TIMEOUT_MS = 8000;
 
 /** Total budget, from the start of the search, within which the recommendation step must finish. */
@@ -31,10 +34,13 @@ const TOTAL_BUDGET_MS = 9000;
 /** The recommendation step is skipped when less than this is left of the total budget. */
 const MIN_RECOMMENDATION_MS = 2000;
 
-const DEVICE_LOCATION_LABEL = "Your current location";
-
 export interface SearchOptions {
   recommendation?: { apiKey?: string; model?: string };
+}
+
+interface RouteSummary {
+  distanceKm: number;
+  outboundBearingDeg: number;
 }
 
 interface RecommendationOutcome {
@@ -49,13 +55,15 @@ function nonEmpty(value: string | undefined): string | undefined {
 }
 
 /**
- * Add an AI recommendation to each matched window. Never throws and never changes the windows:
- * any failure leaves every `recommendation` null and reports a typed status. The prompt gets
- * only the matched windows and the criteria, never the location.
+ * Add an AI recommendation to each matched window. Never throws: any failure leaves every
+ * `recommendation` null and reports a typed status. After a successful parse, each verdict is
+ * the worse of the model's verdict and the server cap. The prompt gets the windows, the criteria
+ * and the route summary, never coordinates.
  */
 async function recommendForWindows(
   windows: RideWindow[],
   criteria: RideCriteria,
+  route: RouteSummary,
   startedAt: number,
   options: SearchOptions["recommendation"],
 ): Promise<RecommendationOutcome> {
@@ -74,12 +82,16 @@ async function recommendForWindows(
     const recommendations = await requestRecommendations({
       apiKey,
       model: nonEmpty(options?.model) ?? DEFAULT_RECOMMENDATION_MODEL,
-      prompt: buildRecommendationPrompt({ windows, criteria }),
+      prompt: buildRecommendationPrompt({ windows, criteria, route }),
       windowCount: windows.length,
       signal: AbortSignal.timeout(remainingMs),
     });
     return {
-      windows: windows.map((window, index) => ({ ...window, recommendation: recommendations[index] ?? null })),
+      windows: windows.map((window, index) => {
+        const ai = recommendations[index];
+        const capped = applyServerVerdict(ai.verdict, window.slots, route.outboundBearingDeg, criteria.maxWindKmh);
+        return { ...window, recommendation: { ...ai, ...capped } };
+      }),
       status: "ok",
     };
   } catch (error) {
@@ -87,7 +99,7 @@ async function recommendForWindows(
   }
 }
 
-/** Resolve the location, fetch the forecast and find ride windows for one search. */
+/** Fetch the forecast at the route start and find ride windows for one search. */
 export async function searchRideWindows(
   request: RideSearchRequest,
   options?: SearchOptions,
@@ -95,21 +107,12 @@ export async function searchRideWindows(
   const startedAt = Date.now();
   const signal = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
 
-  let latitude: number;
-  let longitude: number;
-  let label: string;
-  if (request.location.kind === "place") {
-    const place = await geocodePlace(request.location.query, signal);
-    if (!place) {
-      throw new WeatherServiceError("PLACE_NOT_FOUND", "No place matches that search.");
-    }
-    ({ latitude, longitude, label } = place);
-  } else {
-    ({ latitude, longitude } = request.location);
-    label = DEVICE_LOCATION_LABEL;
-  }
+  const { start, turnaround } = request.route;
+  const legKm = distanceKm(start, turnaround);
+  const outboundBearingDeg = initialBearingDeg(start, turnaround);
+  const route: RouteSummary = { distanceKm: legKm, outboundBearingDeg };
 
-  const forecast = await fetchHourlySamples(latitude, longitude, signal);
+  const forecast = await fetchHourlySamples(start.latitude, start.longitude, signal);
   const fetchedAt = new Date();
 
   let now: LocalNow;
@@ -132,10 +135,13 @@ export async function searchRideWindows(
     minTempC: request.minTempC,
   };
   const result = findRideWindows({ samples: forecast.samples, criteria, now });
-  const recommended = await recommendForWindows(result.windows, criteria, startedAt, options?.recommendation);
+  const recommended = await recommendForWindows(result.windows, criteria, route, startedAt, options?.recommendation);
 
   return {
-    location: { label, timezone: forecast.timezone },
+    location: {
+      label: `Out-and-back, ${legKm.toFixed(1)} km each way, heading ${compassPoint(outboundBearingDeg)}`,
+      timezone: forecast.timezone,
+    },
     fetchedAt: fetchedAt.toISOString(),
     targetDate: result.targetDate,
     windows: recommended.windows,

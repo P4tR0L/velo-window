@@ -95,6 +95,10 @@ export interface WindowRecommendation {
   summary: string;
   routeAdvice: string;
   styleTips: string[];
+  /** Model verdict, after the server cap has been applied. */
+  verdict: Verdict;
+  /** True when `verdict` is worse than the verdict the model returned. */
+  verdictAdjusted: boolean;
 }
 
 /** A ride window with its AI recommendation; `null` when none could be produced. */
@@ -118,10 +122,10 @@ export interface RideWindowSearchResponse {
   noMatchMessage: string | null;
 }
 
-export type ApiErrorCode = "UNAUTHENTICATED" | "INVALID_REQUEST" | "PLACE_NOT_FOUND" | "WEATHER_UNAVAILABLE";
+export type ApiErrorCode = "UNAUTHENTICATED" | "INVALID_REQUEST" | "WEATHER_UNAVAILABLE";
 
-/** Error codes the search UI can show: the API codes plus the client-only `LOCATION_DENIED`. */
-export type SearchErrorCode = ApiErrorCode | "LOCATION_DENIED";
+/** Error codes the search UI can show. Same set as the API codes. */
+export type SearchErrorCode = ApiErrorCode;
 
 export interface ApiErrorBody {
   error: { code: ApiErrorCode; message: string };

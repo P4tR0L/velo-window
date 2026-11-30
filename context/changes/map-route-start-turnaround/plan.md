@@ -299,28 +299,28 @@ No stored data. The request contract changes (`location` replaced by `route`); t
 
 #### Automated
 
-- [x] 1.1 Route checks pass: `npm run check:route`
-- [x] 1.2 Existing checks still pass: `npm run check:windows` and `npm run check:recommendations`
-- [x] 1.3 Linting passes: `npm run lint`
+- [x] 1.1 Route checks pass: `npm run check:route` — daaad03
+- [x] 1.2 Existing checks still pass: `npm run check:windows` and `npm run check:recommendations` — daaad03
+- [x] 1.3 Linting passes: `npm run lint` — daaad03
 
 #### Manual
 
-- [x] 1.4 Bearing and distance for two real point pairs agree with an independent calculator (within 1° and 0.5%)
+- [x] 1.4 Bearing and distance for two real point pairs agree with an independent calculator (within 1° and 0.5%) — daaad03
 
 ### Phase 2: Route-aware API and AI contract
 
 #### Automated
 
-- [ ] 2.1 Route and schema checks pass: `npm run check:route`
-- [ ] 2.2 Recommendation checks pass with the new fixtures: `npm run check:recommendations`
-- [ ] 2.3 Window matching checks still pass: `npm run check:windows`
-- [ ] 2.4 Linting passes: `npm run lint`
-- [ ] 2.5 Production build succeeds: `npm run build`
+- [x] 2.1 Route and schema checks pass: `npm run check:route`
+- [x] 2.2 Recommendation checks pass with the new fixtures: `npm run check:recommendations`
+- [x] 2.3 Window matching checks still pass: `npm run check:windows`
+- [x] 2.4 Linting passes: `npm run lint`
+- [x] 2.5 Production build succeeds: `npm run build`
 
 #### Manual
 
-- [ ] 2.6 A signed-in `fetch` to `/api/ride-windows/search` with a valid route returns windows whose recommendations carry a verdict, and the label shows distance and heading with no coordinates
-- [ ] 2.7 Routes of 0.5 km and 150 km return `400 INVALID_REQUEST`
+- [x] 2.6 A signed-in `fetch` to `/api/ride-windows/search` with a valid route returns windows whose recommendations carry a verdict, and the label shows distance and heading with no coordinates
+- [x] 2.7 Routes of 0.5 km and 150 km return `400 INVALID_REQUEST`
 
 ### Phase 3: Map picker UI and results
 

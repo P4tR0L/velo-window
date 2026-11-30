@@ -13,7 +13,14 @@ import {
   MAX_LEG_KM,
   MIN_LEG_KM,
 } from "../src/lib/route/geometry.ts";
-import { CAUTION_HEADWIND_SHARE, headwindKmh, verdictCap, worseVerdict } from "../src/lib/route/verdict-guard.ts";
+import {
+  applyServerVerdict,
+  CAUTION_HEADWIND_SHARE,
+  headwindKmh,
+  verdictCap,
+  worseVerdict,
+} from "../src/lib/route/verdict-guard.ts";
+import { rideSearchRequestSchema } from "../src/lib/schemas/ride-search-request.ts";
 import type { Verdict, WindowSlot } from "../src/types.ts";
 
 const THURSDAY = "2026-11-19";
@@ -35,6 +42,47 @@ function slot(overrides: Partial<WindowSlot> = {}): WindowSlot {
     precipProbability: 0,
     windDirectionDeg: 0,
     ...overrides,
+  };
+}
+
+/**
+ * A turnaround due east of the equator whose distance is within 0.0005 km of `targetKm`
+ * and on the same side of the 1-100 km bounds.
+ */
+function turnaroundNearKm(targetKm: number): { latitude: number; longitude: number } {
+  const start = point(0, 0);
+  const targetAllowed = isLegLengthAllowed(targetKm);
+  const lowKm = targetKm - 0.0005;
+  const highKm = targetKm + 0.0005;
+  let low = 0;
+  let high = 2;
+  let longitude = 0;
+  let km = 0;
+
+  for (let step = 0; step < 80; step++) {
+    longitude = (low + high) / 2;
+    km = distanceKm(start, point(0, longitude));
+    if (km >= lowKm && km <= highKm && isLegLengthAllowed(km) === targetAllowed) {
+      return point(0, longitude);
+    }
+    if (km < targetKm) low = longitude;
+    else high = longitude;
+  }
+
+  assert.fail(`could not build a ${targetKm} km leg (last distance ${km} km)`);
+}
+
+function requestBody(
+  start: { latitude: number; longitude: number },
+  turnaround: { latitude: number; longitude: number },
+) {
+  return {
+    isoWeekday: 4,
+    startHour: 8,
+    endHour: 18,
+    maxWindKmh: 25,
+    minTempC: 10,
+    route: { start, turnaround },
   };
 }
 
@@ -213,6 +261,65 @@ const cases: Case[] = [
       for (const [a, b, expected] of pairs) {
         assert.equal(worseVerdict(a, b), expected, `worse(${a}, ${b})`);
       }
+    },
+  },
+  {
+    name: "request schema: accepts 1 km and 100 km, rejects 0.99 km, 100.01 km and identical points",
+    run: () => {
+      for (const targetKm of [1, 100]) {
+        const turnaround = turnaroundNearKm(targetKm);
+        const km = distanceKm(point(0, 0), turnaround);
+        assert.ok(Math.abs(km - targetKm) <= 0.001, `${targetKm} km fixture was ${km}`);
+        assert.equal(
+          rideSearchRequestSchema.safeParse(requestBody(point(0, 0), turnaround)).success,
+          true,
+          `${targetKm} km`,
+        );
+      }
+      for (const targetKm of [0.99, 100.01]) {
+        const turnaround = turnaroundNearKm(targetKm);
+        const km = distanceKm(point(0, 0), turnaround);
+        assert.ok(Math.abs(km - targetKm) <= 0.001, `${targetKm} km fixture was ${km}`);
+        assert.equal(
+          rideSearchRequestSchema.safeParse(requestBody(point(0, 0), turnaround)).success,
+          false,
+          `${targetKm} km`,
+        );
+      }
+      const same = point(52.23, 21.01);
+      assert.equal(
+        rideSearchRequestSchema.safeParse(requestBody(same, point(same.latitude, same.longitude))).success,
+        false,
+      );
+    },
+  },
+  {
+    name: "applyServerVerdict: AI go is capped down, AI no-go is never improved, equal verdicts are not adjusted",
+    run: () => {
+      const cautionSlots = [slot({ windKmh: CAUTION_HEADWIND_SHARE * LIMIT_KMH, gustKmh: LIMIT_KMH })];
+      const cautioned = applyServerVerdict("go", cautionSlots, 0, LIMIT_KMH);
+      assert.equal(cautioned.verdict, "caution");
+      assert.equal(cautioned.verdictAdjusted, true);
+
+      const noGoSlots = [slot({ windKmh: 10, gustKmh: LIMIT_KMH + 0.01 })];
+      const blocked = applyServerVerdict("go", noGoSlots, 0, LIMIT_KMH);
+      assert.equal(blocked.verdict, "no-go");
+      assert.equal(blocked.verdictAdjusted, true);
+
+      const goSlots = [slot({ windKmh: 1, gustKmh: 1 })];
+      const kept = applyServerVerdict("no-go", goSlots, 0, LIMIT_KMH);
+      assert.equal(kept.verdict, "no-go");
+      assert.equal(kept.verdictAdjusted, false);
+
+      assert.deepEqual(applyServerVerdict("go", goSlots, 0, LIMIT_KMH), { verdict: "go", verdictAdjusted: false });
+      assert.deepEqual(applyServerVerdict("caution", cautionSlots, 0, LIMIT_KMH), {
+        verdict: "caution",
+        verdictAdjusted: false,
+      });
+      assert.deepEqual(applyServerVerdict("no-go", noGoSlots, 0, LIMIT_KMH), {
+        verdict: "no-go",
+        verdictAdjusted: false,
+      });
     },
   },
 ];

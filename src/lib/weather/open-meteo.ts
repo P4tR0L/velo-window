@@ -3,7 +3,6 @@ import type { HourlySample } from "../../types.ts";
 import { toLocalDateTime } from "./local-time.ts";
 import { WeatherServiceError } from "./weather-service-error.ts";
 
-export const GEOCODING_BASE_URL = "https://geocoding-api.open-meteo.com";
 export const FORECAST_BASE_URL = "https://api.open-meteo.com";
 
 const HOURLY_VARIABLES =
@@ -14,33 +13,11 @@ export interface AdapterOptions {
   baseUrl?: string;
 }
 
-export interface GeocodedPlace {
-  latitude: number;
-  longitude: number;
-  label: string;
-  timezone: string;
-}
-
 export interface HourlyForecast {
   /** IANA timezone of the forecast location, as returned by the provider. */
   timezone: string;
   samples: HourlySample[];
 }
-
-const geocodingResponseSchema = z.object({
-  results: z
-    .array(
-      z.object({
-        name: z.string(),
-        latitude: z.number(),
-        longitude: z.number(),
-        timezone: z.string(),
-        country: z.string().optional(),
-        admin1: z.string().optional(),
-      }),
-    )
-    .optional(),
-});
 
 const nullableNumbers = z.array(z.number().nullable());
 
@@ -87,46 +64,6 @@ async function getJson(url: URL, signal: AbortSignal): Promise<unknown> {
 
 function roundCoordinate(value: number): number {
   return Math.round(value * 100) / 100;
-}
-
-function buildLabel(parts: readonly (string | undefined)[]): string {
-  const unique: string[] = [];
-  for (const part of parts) {
-    const trimmed = part?.trim();
-    if (trimmed && !unique.includes(trimmed)) unique.push(trimmed);
-  }
-  return unique.join(", ");
-}
-
-/** Resolve a typed place name to one best match, or `null` when the provider has none. */
-export async function geocodePlace(
-  query: string,
-  signal: AbortSignal,
-  options?: AdapterOptions,
-): Promise<GeocodedPlace | null> {
-  let url: URL;
-  try {
-    url = new URL("/v1/search", options?.baseUrl ?? GEOCODING_BASE_URL);
-  } catch {
-    throw unavailable();
-  }
-  url.searchParams.set("name", query);
-  url.searchParams.set("count", "1");
-  url.searchParams.set("language", "en");
-  url.searchParams.set("format", "json");
-
-  const parsed = geocodingResponseSchema.safeParse(await getJson(url, signal));
-  if (!parsed.success) throw unavailable();
-
-  const match = parsed.data.results?.[0];
-  if (!match) return null;
-
-  return {
-    latitude: match.latitude,
-    longitude: match.longitude,
-    label: buildLabel([match.name, match.admin1, match.country]),
-    timezone: match.timezone,
-  };
 }
 
 /**

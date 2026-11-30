@@ -42,10 +42,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return json(result, 200);
   } catch (error) {
     if (error instanceof WeatherServiceError) {
-      if (error.code === "PLACE_NOT_FOUND") {
-        return errorResponse(404, "PLACE_NOT_FOUND", "We couldn't find that place.");
-      }
-      return errorResponse(502, "WEATHER_UNAVAILABLE", "Weather data is currently unavailable.");
+      return errorResponse(502, error.code, "Weather data is currently unavailable.");
     }
     return errorResponse(502, "WEATHER_UNAVAILABLE", "Weather data is currently unavailable.");
   }

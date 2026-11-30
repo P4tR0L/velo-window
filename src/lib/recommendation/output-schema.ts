@@ -24,7 +24,7 @@ export const RECOMMENDATION_JSON_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["windowIndex", "summary", "routeAdvice", "styleTips"],
+        required: ["windowIndex", "summary", "routeAdvice", "styleTips", "verdict"],
         properties: {
           windowIndex: { type: "integer", minimum: 0 },
           summary: { type: "string", minLength: 1, maxLength: RECOMMENDATION_LIMITS.summaryMaxLength },
@@ -35,6 +35,7 @@ export const RECOMMENDATION_JSON_SCHEMA = {
             maxItems: RECOMMENDATION_LIMITS.styleTipsMaxItems,
             items: { type: "string", minLength: 1, maxLength: RECOMMENDATION_LIMITS.styleTipMaxLength },
           },
+          verdict: { type: "string", enum: ["go", "caution", "no-go"] },
         },
       },
     },
@@ -49,6 +50,7 @@ const recommendationEntrySchema = z.strictObject({
     .array(z.string().trim().min(1).max(RECOMMENDATION_LIMITS.styleTipMaxLength))
     .min(RECOMMENDATION_LIMITS.styleTipsMinItems)
     .max(RECOMMENDATION_LIMITS.styleTipsMaxItems),
+  verdict: z.enum(["go", "caution", "no-go"]),
 });
 
 const recommendationAnswerSchema = z.strictObject({
@@ -77,9 +79,9 @@ export function parseRecommendations(content: string, windowCount: number): Wind
   if (recommendations.length !== windowCount) return null;
 
   const byIndex = new Map<number, WindowRecommendation>();
-  for (const { windowIndex, summary, routeAdvice, styleTips } of recommendations) {
+  for (const { windowIndex, summary, routeAdvice, styleTips, verdict } of recommendations) {
     if (windowIndex >= windowCount || byIndex.has(windowIndex)) return null;
-    byIndex.set(windowIndex, { summary, routeAdvice, styleTips });
+    byIndex.set(windowIndex, { summary, routeAdvice, styleTips, verdict, verdictAdjusted: false });
   }
 
   const ordered: WindowRecommendation[] = [];

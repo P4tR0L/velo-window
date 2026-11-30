@@ -29,6 +29,23 @@ export function headwindKmh(speedKmh: number, windFromDeg: number | null, travel
 }
 
 /**
+ * Signed outbound-leg wind component in km/h.
+ *
+ * Positive is a headwind, negative a tailwind, near zero a crosswind.
+ * `null` when the direction is unknown, so callers do not invent a number.
+ * Unlike {@link headwindKmh}, this is not the absolute worse-leg value used by the cap.
+ */
+export function outboundWindComponentKmh(
+  speedKmh: number,
+  windFromDeg: number | null,
+  travelBearingDeg: number,
+): number | null {
+  if (windFromDeg === null) return null;
+  const deltaRad = toRadians(wrapDegrees(windFromDeg - travelBearingDeg));
+  return speedKmh * Math.cos(deltaRad);
+}
+
+/**
  * Server cap for one window. Gust headwind strictly above `maxWindKmh` is `no-go`;
  * otherwise a sustained headwind of at least {@link CAUTION_HEADWIND_SHARE} of the limit
  * is `caution`; otherwise `go`. Both speeds use the outbound bearing.
@@ -50,4 +67,20 @@ export function verdictCap(slots: readonly WindowSlot[], outboundBearingDeg: num
 export function worseVerdict(a: Verdict, b: Verdict): Verdict {
   const rank: Record<Verdict, number> = { go: 0, caution: 1, "no-go": 2 };
   return rank[a] >= rank[b] ? a : b;
+}
+
+/**
+ * Combine the model's verdict with the server cap.
+ *
+ * The result is never better than the model's verdict. `verdictAdjusted` is true only when
+ * the cap lowered it.
+ */
+export function applyServerVerdict(
+  aiVerdict: Verdict,
+  slots: readonly WindowSlot[],
+  outboundBearingDeg: number,
+  maxWindKmh: number,
+): { verdict: Verdict; verdictAdjusted: boolean } {
+  const verdict = worseVerdict(aiVerdict, verdictCap(slots, outboundBearingDeg, maxWindKmh));
+  return { verdict, verdictAdjusted: verdict !== aiVerdict };
 }

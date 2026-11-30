@@ -17,16 +17,12 @@ export type RideSearchState =
 const ERROR_MESSAGES: Record<SearchErrorCode, string> = {
   UNAUTHENTICATED: "Your session has expired. Sign in again to search for ride windows.",
   INVALID_REQUEST: "Something is wrong with the search settings. Check them and try again.",
-  PLACE_NOT_FOUND: "We couldn't find that place. Check the spelling or try a nearby town.",
   WEATHER_UNAVAILABLE: "Weather data is unavailable right now, so we can't show windows. Try again in a moment.",
-  LOCATION_DENIED:
-    "We couldn't get your location. Type a place name above, or allow location access in your browser and try again.",
 };
 
 const API_ERROR_CODES: readonly string[] = [
   "UNAUTHENTICATED",
   "INVALID_REQUEST",
-  "PLACE_NOT_FOUND",
   "WEATHER_UNAVAILABLE",
 ] satisfies ApiErrorCode[];
 
@@ -102,7 +98,14 @@ export function useRideWindowSearch() {
         try {
           location = { kind: "coords", ...(await getDevicePosition()) };
         } catch {
-          if (isCurrent()) setState(errorState("LOCATION_DENIED"));
+          if (isCurrent()) {
+            setState({
+              status: "error",
+              code: "INVALID_REQUEST",
+              message:
+                "We couldn't get your location. Type a place name above, or allow location access in your browser and try again.",
+            });
+          }
           return;
         }
         if (!isCurrent()) return;

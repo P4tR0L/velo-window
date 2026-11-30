@@ -21,16 +21,32 @@ const THURSDAY = "2026-11-19";
 
 const CRITERIA: RideCriteria = { isoWeekday: 4, startHour: 8, endHour: 18, maxWindKmh: 25, minTempC: 10 };
 
-/** A search request with a place and coordinates; none of it may reach the prompt. */
-const PLACE_REQUEST: RideSearchRequest = {
+/** Distance and outbound bearing passed to the prompt. Coordinates stay out of this object. */
+const PROMPT_ROUTE = { distanceKm: 12.4, outboundBearingDeg: 0 };
+
+/** A place name that exists only in this fixture, never in the prompt input. */
+const FIXTURE_PLACE_NAME = "Wroclaw Stabłowice";
+
+/** A route whose coordinates and place name must not appear in the prompt. */
+const ROUTE_FIXTURE: RideSearchRequest = {
   ...CRITERIA,
-  location: { kind: "place", query: "Wroclaw Stabłowice" },
+  route: {
+    start: { latitude: 51.107883, longitude: 17.038538 },
+    turnaround: { latitude: 51.207883, longitude: 17.148538 },
+  },
 };
-const COORDS_REQUEST: RideSearchRequest = {
-  ...CRITERIA,
-  location: { kind: "coords", latitude: 51.107883, longitude: 17.038538 },
-};
-const LOCATION_FIXTURE_TEXTS = ["Wroclaw", "Stabłowice", "Your current location", "51.10", "17.03"];
+const LOCATION_FIXTURE_TEXTS = [
+  "Wroclaw",
+  "Stabłowice",
+  FIXTURE_PLACE_NAME,
+  "Your current location",
+  String(ROUTE_FIXTURE.route.start.latitude),
+  String(ROUTE_FIXTURE.route.start.longitude),
+  String(ROUTE_FIXTURE.route.turnaround.latitude),
+  String(ROUTE_FIXTURE.route.turnaround.longitude),
+  "51.10",
+  "17.03",
+];
 
 function slot(hour: number, overrides: Partial<WindowSlot> = {}): WindowSlot {
   return {
@@ -52,7 +68,7 @@ function windowOf(startHour: number, endHour: number, overrides: Partial<WindowS
 }
 
 function promptFor(windows: readonly RideWindow[]) {
-  return buildRecommendationPrompt({ windows, criteria: CRITERIA });
+  return buildRecommendationPrompt({ windows, criteria: CRITERIA, route: PROMPT_ROUTE });
 }
 
 function entry(windowIndex: number, overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -61,6 +77,7 @@ function entry(windowIndex: number, overrides: Record<string, unknown> = {}): Re
     summary: "Mild and fairly calm, good for a steady ride.",
     routeAdvice: "Start into the wind and finish with it behind you.",
     styleTips: ["Keep a steady cadence.", "Layer up for the cooler start."],
+    verdict: "go",
     ...overrides,
   };
 }
@@ -169,17 +186,20 @@ const cases: Case[] = [
     run: () => {
       const { user } = promptFor([windowOf(15, 16, { windDirectionDeg: null, precipProbability: null })]);
       assert.match(user, /wind direction unknown/);
+      assert.match(user, /outbound wind component unknown/);
       assert.match(user, /rain probability n\/a/);
       assert.doesNotMatch(user, /wind from/);
+      assert.doesNotMatch(user, /outbound headwind|outbound tailwind|outbound crosswind/);
     },
   },
   {
     name: "prompt, no location: no place names, coordinates or latitude/longitude wording",
     run: () => {
-      // The search requests exist only to prove none of their location data can leak: the
-      // builder accepts windows and criteria and has no place or coordinate input.
-      assert.equal(PLACE_REQUEST.location.kind, "place");
-      assert.equal(COORDS_REQUEST.location.kind, "coords");
+      // The fixture exists only to prove none of its place name or coordinates can leak: the
+      // builder accepts windows, criteria and a distance/bearing summary, not this request.
+      assert.equal(ROUTE_FIXTURE.route.start.latitude, 51.107883);
+      assert.equal(ROUTE_FIXTURE.route.turnaround.longitude, 17.148538);
+      assert.ok(FIXTURE_PLACE_NAME.includes("Wroclaw"));
 
       const { system, user } = promptFor([windowOf(9, 11), windowOf(14, 16, { windDirectionDeg: null })]);
       for (const text of [system, user]) {
@@ -217,16 +237,44 @@ const cases: Case[] = [
     },
   },
   {
-    name: "system guardrails: supplied windows only, no invented roads or places, no location mention",
+    name: "system guardrails: supplied windows only, straight out-and-back, no places or location",
     run: () => {
       const { system } = promptFor([windowOf(9, 10)]);
       assert.match(system, /Advise only for the supplied windows and hours/);
       assert.match(system, /Never suggest riding at other hours/);
       assert.match(system, /conditions beyond the supplied numbers/);
-      assert.match(system, /Never name places, roads, trails or routes you cannot know/);
+      assert.match(system, /Never name places, roads or the user's location/);
+      assert.match(system, /straight out-and-back between two points; do not invent roads/);
+      assert.doesNotMatch(system, /cannot know/);
       assert.match(system, /Never mention or guess the user's location/);
       assert.match(system, /direction the wind comes from/);
+      assert.match(system, /verdict is go when the window is comfortable/);
+      assert.match(system, /caution when a leg has a notable headwind or gusts/);
+      assert.match(system, /no-go when the ride is not advisable/);
       assert.match(system, /JSON only/);
+    },
+  },
+  {
+    name: "prompt, route facts: one-way distance, both headings, and per-slot headwind, tailwind and crosswind",
+    run: () => {
+      const { user } = promptFor([
+        {
+          date: THURSDAY,
+          startHour: 9,
+          endHour: 12,
+          slots: [
+            slot(9, { windKmh: 18, windDirectionDeg: 0 }),
+            slot(10, { windKmh: 18, windDirectionDeg: 180 }),
+            slot(11, { windKmh: 18, windDirectionDeg: 90 }),
+          ],
+        },
+      ]);
+      assert.match(user, /12\.4 km each way/);
+      assert.match(user, /Outbound heading 0\.0° \(N\)/);
+      assert.match(user, /return heading 180\.0° \(S\)/);
+      assert.match(user, /outbound headwind 18 km\/h/);
+      assert.match(user, /outbound tailwind 18 km\/h/);
+      assert.match(user, /outbound crosswind/);
     },
   },
   {
@@ -242,7 +290,16 @@ const cases: Case[] = [
       assert.equal(result[0].summary, "First window.");
       assert.equal(result[1].summary, "Second window.", "text is trimmed");
       assert.deepEqual(result[1].styleTips, ["tip a", "tip b"]);
-      assert.deepEqual(Object.keys(result[0]).sort(), ["routeAdvice", "styleTips", "summary"]);
+      assert.equal(result[0].verdict, "go");
+      assert.equal(result[0].verdictAdjusted, false);
+      assert.equal(result[1].verdictAdjusted, false);
+      assert.deepEqual(Object.keys(result[0]).sort(), [
+        "routeAdvice",
+        "styleTips",
+        "summary",
+        "verdict",
+        "verdictAdjusted",
+      ]);
     },
   },
   {
@@ -281,10 +338,22 @@ const cases: Case[] = [
   {
     name: "output, rejection: missing field",
     run: () => {
-      for (const field of ["windowIndex", "summary", "routeAdvice", "styleTips"]) {
+      for (const field of ["windowIndex", "summary", "routeAdvice", "styleTips", "verdict"]) {
         const { [field]: _removed, ...incomplete } = entry(0);
         assert.equal(parseRecommendations(answer([incomplete]), 1), null, `missing ${field}`);
       }
+    },
+  },
+  {
+    name: "output, verdict: go, caution and no-go are accepted; an unknown value is rejected",
+    run: () => {
+      for (const verdict of ["go", "caution", "no-go"] as const) {
+        const result = parseRecommendations(answer([entry(0, { verdict })]), 1);
+        assert.ok(result);
+        assert.equal(result[0].verdict, verdict);
+        assert.equal(result[0].verdictAdjusted, false);
+      }
+      assert.equal(parseRecommendations(answer([entry(0, { verdict: "maybe" })]), 1), null, "unknown verdict");
     },
   },
   {
@@ -386,7 +455,9 @@ const cases: Case[] = [
       const items = schema.properties.recommendations.items;
       assert.equal(items.type, "object");
       assert.equal(items.additionalProperties, false);
-      assert.deepEqual([...items.required].sort(), ["routeAdvice", "styleTips", "summary", "windowIndex"]);
+      assert.deepEqual([...items.required].sort(), ["routeAdvice", "styleTips", "summary", "verdict", "windowIndex"]);
+      assert.equal(items.properties.verdict.type, "string");
+      assert.deepEqual([...items.properties.verdict.enum], ["go", "caution", "no-go"]);
       assert.deepEqual(Object.keys(items.properties).sort(), [...items.required].sort());
 
       // Every object in the schema, found by walking it, is closed.
