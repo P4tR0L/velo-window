@@ -298,32 +298,32 @@ Lift the planner's `criteria` and `route` state into `RideSearch`, let `RoutePic
 
 #### Automated
 
-- [x] 2.1 Saved-route checks still pass: `npm run check:saved-routes`
-- [x] 2.2 Linting passes: `npm run lint`
-- [x] 2.3 Production build passes: `npm run build`
+- [x] 2.1 Saved-route checks still pass: `npm run check:saved-routes` — a912fc5
+- [x] 2.2 Linting passes: `npm run lint` — a912fc5
+- [x] 2.3 Production build passes: `npm run build` — a912fc5
 
 #### Manual
 
-- [x] 2.4 Signed out, `GET` and `POST /api/saved-routes` both return 401 with code `UNAUTHENTICATED`
-- [x] 2.5 Signed in (call `fetch` from the dashboard's browser console), `POST` with a valid body returns 201 and the new route; `GET` lists it first
-- [x] 2.6 Posting the same name again (different case or extra spaces) returns 409 `DUPLICATE_NAME`; a 21st distinct name returns 409 `LIMIT_REACHED`; a body with a 120 km route or a blank name returns 400 `INVALID_REQUEST`
-- [x] 2.7 A second account's `GET` does not include the first account's routes
+- [x] 2.4 Signed out, `GET` and `POST /api/saved-routes` both return 401 with code `UNAUTHENTICATED` — a912fc5
+- [x] 2.5 Signed in (call `fetch` from the dashboard's browser console), `POST` with a valid body returns 201 and the new route; `GET` lists it first — a912fc5
+- [x] 2.6 Posting the same name again (different case or extra spaces) returns 409 `DUPLICATE_NAME`; a 21st distinct name returns 409 `LIMIT_REACHED`; a body with a 120 km route or a blank name returns 400 `INVALID_REQUEST` — a912fc5
+- [x] 2.7 A second account's `GET` does not include the first account's routes — a912fc5
 
 ### Phase 3: Planner UI
 
 #### Automated
 
-- [ ] 3.1 Linting passes: `npm run lint`
-- [ ] 3.2 Production build passes: `npm run build`
-- [ ] 3.3 Route checks still pass: `npm run check:route`
-- [ ] 3.4 Saved-route checks still pass: `npm run check:saved-routes`
+- [x] 3.1 Linting passes: `npm run lint`
+- [x] 3.2 Production build passes: `npm run build`
+- [x] 3.3 Route checks still pass: `npm run check:route`
+- [x] 3.4 Saved-route checks still pass: `npm run check:saved-routes`
 
 #### Manual
 
-- [ ] 3.5 Signed in, place a start and turnaround, enter a name, save: the route appears at the top of the list and still appears after a page reload
-- [ ] 3.6 A route saved with the criteria checkbox restores the saved day, hours, wind and temperature when selected after the form's criteria were changed; a route saved without criteria leaves the form's criteria unchanged
-- [ ] 3.7 Selecting a route moves the map to show both points, draws the line, marks the name as selected and does not start a search; pressing "Find ride windows" then searches with those points
-- [ ] 3.8 Saving a duplicate name (different case, extra spaces) shows the duplicate message; saving without both points, or with a 0.5 km or 120 km route, is refused with a clear message; after 20 saved routes the 21st shows the limit message
-- [ ] 3.9 With two accounts, routes saved by account A never appear for account B, and B's list is empty at first
-- [ ] 3.10 At phone width (about 375 px) the list, save form and map are usable without horizontal scroll, and the status text is readable
-- [ ] 3.11 No route coordinates appear in the page URL, in `localStorage`, or in the browser console output
+- [x] 3.5 Signed in, place a start and turnaround, enter a name, save: the route appears at the top of the list and still appears after a page reload
+- [x] 3.6 A route saved with the criteria checkbox restores the saved day, hours, wind and temperature when selected after the form's criteria were changed; a route saved without criteria leaves the form's criteria unchanged
+- [x] 3.7 Selecting a route moves the map to show both points, draws the line, marks the name as selected and does not start a search; pressing "Find ride windows" then searches with those points
+- [x] 3.8 Saving a duplicate name (different case, extra spaces) shows the duplicate message; saving without both points, or with a 0.5 km or 120 km route, is refused with a clear message; after 20 saved routes the 21st shows the limit message
+- [x] 3.9 With two accounts, routes saved by account A never appear for account B, and B's list is empty at first
+- [x] 3.10 At phone width (about 375 px) the list, save form and map are usable without horizontal scroll, and the status text is readable
+- [x] 3.11 No route coordinates appear in the page URL, in `localStorage`, or in the browser console output

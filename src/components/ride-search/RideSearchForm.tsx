@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import type { RideSearchInput } from "@/components/hooks/useRideWindowSearch";
 import { formatHour } from "@/components/ride-search/format";
 import { RoutePicker, type RoutePickerValue } from "@/components/ride-search/RoutePicker";
-import { DEFAULT_CRITERIA, MIN_TEMP_OPTIONS_C, WIND_LIMIT_OPTIONS_KMH } from "@/lib/ride-criteria";
-import { distanceKm, isLegLengthAllowed, MAX_LEG_KM, MIN_LEG_KM } from "@/lib/route/geometry";
+import { MIN_TEMP_OPTIONS_C, WIND_LIMIT_OPTIONS_KMH } from "@/lib/ride-criteria";
+import { routeProblem } from "@/lib/route/validate-route";
 import { cn } from "@/lib/utils";
 import type { RideCriteria } from "@/types";
 
@@ -33,6 +33,17 @@ const controlBase =
 
 function controlClass(hasError?: boolean) {
   return cn(controlBase, hasError ? "border-red-400/60 focus:ring-red-400" : "border-white/20 focus:ring-purple-400");
+}
+
+/** Tied to the fit request that was current when the rider submitted, so a loaded route hides a stale message. */
+interface FitTaggedError {
+  fitRequest: number;
+  message: string;
+}
+
+function messageForFit(error: FitTaggedError | null, fitRequest: number): string | null {
+  if (error?.fitRequest !== fitRequest) return null;
+  return error.message;
 }
 
 interface SelectFieldProps {
@@ -79,40 +90,51 @@ function SelectField({ id, label, value, options, onChange, error }: SelectField
 interface Props {
   busyLabel: string | null;
   onSearch: (input: RideSearchInput) => void;
+  criteria: RideCriteria;
+  onCriteriaChange: (criteria: RideCriteria) => void;
+  route: RoutePickerValue;
+  onRouteChange: (route: RoutePickerValue) => void;
+  fitRequest: number;
 }
 
-export function RideSearchForm({ busyLabel, onSearch }: Props) {
-  const [criteria, setCriteria] = useState<RideCriteria>(DEFAULT_CRITERIA);
-  const [route, setRoute] = useState<RoutePickerValue>({ start: null, turnaround: null });
-  const [rangeError, setRangeError] = useState<string | null>(null);
-  const [routeError, setRouteError] = useState<string | null>(null);
+export function RideSearchForm({
+  busyLabel,
+  onSearch,
+  criteria,
+  onCriteriaChange,
+  route,
+  onRouteChange,
+  fitRequest,
+}: Props) {
+  const [rangeError, setRangeError] = useState<FitTaggedError | null>(null);
+  const [routeError, setRouteError] = useState<FitTaggedError | null>(null);
+  const shownRangeError = messageForFit(rangeError, fitRequest);
+  const shownRouteError = messageForFit(routeError, fitRequest);
 
   function update<K extends keyof RideCriteria>(key: K, value: RideCriteria[K]) {
-    setCriteria((prev) => ({ ...prev, [key]: value }));
+    onCriteriaChange({ ...criteria, [key]: value });
     if (key === "startHour" || key === "endHour") setRangeError(null);
   }
 
   function handleRouteChange(next: RoutePickerValue) {
-    setRoute(next);
+    onRouteChange(next);
     setRouteError(null);
   }
 
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (criteria.endHour <= criteria.startHour) {
-      setRangeError("End hour must be later than the start hour.");
+      setRangeError({ fitRequest, message: "End hour must be later than the start hour." });
       return;
     }
     setRangeError(null);
 
-    if (!route.start || !route.turnaround) {
-      setRouteError("Place a start and a turnaround point on the map.");
+    const problem = routeProblem(route);
+    if (problem !== null) {
+      setRouteError({ fitRequest, message: problem });
       return;
     }
-    if (!isLegLengthAllowed(distanceKm(route.start, route.turnaround))) {
-      setRouteError(`The one-way distance must be between ${MIN_LEG_KM} and ${MAX_LEG_KM} km.`);
-      return;
-    }
+    if (route.start === null || route.turnaround === null) return;
 
     setRouteError(null);
     onSearch({ criteria, route: { start: route.start, turnaround: route.turnaround } });
@@ -148,7 +170,7 @@ export function RideSearchForm({ busyLabel, onSearch }: Props) {
           onChange={(v) => {
             update("endHour", v);
           }}
-          error={rangeError ?? undefined}
+          error={shownRangeError ?? undefined}
         />
       </div>
       <p className="-mt-2 text-xs text-blue-100/60">Times are local to the searched place.</p>
@@ -174,7 +196,12 @@ export function RideSearchForm({ busyLabel, onSearch }: Props) {
         />
       </div>
 
-      <RoutePicker value={route} onChange={handleRouteChange} error={routeError ?? undefined} />
+      <RoutePicker
+        value={route}
+        onChange={handleRouteChange}
+        error={shownRouteError ?? undefined}
+        fitRequest={fitRequest}
+      />
 
       <Button
         type="submit"

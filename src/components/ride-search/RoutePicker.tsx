@@ -13,6 +13,8 @@ interface RoutePickerProps {
   value: RoutePickerValue;
   onChange: (value: RoutePickerValue) => void;
   error?: string;
+  /** Changes when a saved route should be framed. The same value does not move the map. */
+  fitRequest?: number;
 }
 
 type LeafletLib = typeof import("leaflet");
@@ -28,6 +30,9 @@ const POLAND_CENTER: [number, number] = [52.07, 19.48];
 const POLAND_ZOOM = 6;
 /** Closer zoom after "Use my location" so the rider can place points. */
 const LOCATE_ZOOM = 13;
+/** Saved-route fit. The cap keeps a 1 km leg wider than a street corner. */
+const FIT_PADDING: [number, number] = [32, 32];
+const FIT_MAX_ZOOM = 14;
 
 const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -67,6 +72,15 @@ function clearOverlays(overlays: Overlays) {
 function isMarkerClick(event: LeafletMouseEvent): boolean {
   const target = event.originalEvent.target;
   return target instanceof Element && target.closest(".leaflet-marker-icon") !== null;
+}
+
+function fitRoute(leaflet: LeafletLib, map: LeafletMap, value: RoutePickerValue) {
+  if (!value.start || !value.turnaround) return;
+  const bounds = leaflet.latLngBounds(
+    [value.start.latitude, value.start.longitude],
+    [value.turnaround.latitude, value.turnaround.longitude],
+  );
+  map.fitBounds(bounds, { padding: FIT_PADDING, maxZoom: FIT_MAX_ZOOM });
 }
 
 function routeStatusText(value: RoutePickerValue): string {
@@ -157,7 +171,7 @@ function addMarker(
  * Start and turnaround picker. Leaflet and its CSS load only after mount, so the server
  * runtime never evaluates them. Markers use divIcon and need no image assets.
  */
-export function RoutePicker({ value, onChange, error }: RoutePickerProps) {
+export function RoutePicker({ value, onChange, error, fitRequest }: RoutePickerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const leafletRef = useRef<LeafletLib | null>(null);
@@ -167,6 +181,8 @@ export function RoutePicker({ value, onChange, error }: RoutePickerProps) {
   const aliveRef = useRef(true);
   const locateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingCenterRef = useRef<[number, number] | null>(null);
+  const pendingFitRef = useRef<number | null>(null);
+  const appliedFitRef = useRef<number | null>(null);
   const [locating, setLocating] = useState(false);
   const [locateMessage, setLocateMessage] = useState<string | null>(null);
 
@@ -174,6 +190,26 @@ export function RoutePicker({ value, onChange, error }: RoutePickerProps) {
     valueRef.current = value;
     onChangeRef.current = onChange;
   });
+
+  useEffect(() => {
+    if (fitRequest === undefined || appliedFitRef.current === fitRequest) return;
+    const current = valueRef.current;
+    // An empty route is not a fit. Mark it consumed so a later point placement does not move the map.
+    if (!current.start || !current.turnaround) {
+      pendingFitRef.current = null;
+      appliedFitRef.current = fitRequest;
+      return;
+    }
+    const map = mapRef.current;
+    const leaflet = leafletRef.current;
+    if (!map || !leaflet) {
+      pendingFitRef.current = fitRequest;
+      return;
+    }
+    pendingFitRef.current = null;
+    appliedFitRef.current = fitRequest;
+    fitRoute(leaflet, map, current);
+  }, [fitRequest]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -228,6 +264,12 @@ export function RoutePicker({ value, onChange, error }: RoutePickerProps) {
         drawRoute(leaflet, created, valueRef.current, overlaysRef.current, (next) => {
           onChangeRef.current(next);
         });
+        const pendingFit = pendingFitRef.current;
+        if (pendingFit !== null && appliedFitRef.current !== pendingFit) {
+          pendingFitRef.current = null;
+          appliedFitRef.current = pendingFit;
+          fitRoute(leaflet, created, valueRef.current);
+        }
       } catch {
         // Leave the empty frame in place; the form stays usable without the map.
       }
