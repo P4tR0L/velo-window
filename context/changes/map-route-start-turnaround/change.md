@@ -1,7 +1,7 @@
 ---
 change_id: map-route-start-turnaround
 title: Map route — start and turnaround
-status: implementing
+status: implemented
 created: 2026-11-30
 updated: 2026-11-30
 ---

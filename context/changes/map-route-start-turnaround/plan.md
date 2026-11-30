@@ -326,17 +326,17 @@ No stored data. The request contract changes (`location` replaced by `route`); t
 
 #### Automated
 
-- [x] 3.1 Linting passes: `npm run lint`
-- [x] 3.2 All checks pass: `npm run check:route`, `npm run check:windows`, `npm run check:recommendations`
-- [x] 3.3 Production build succeeds: `npm run build`
-- [x] 3.4 No leftover place or geocoding code: `rg "geocodePlace|PLACE_NOT_FOUND|LOCATION_DENIED|kind: \"place\"" src scripts` returns nothing
+- [x] 3.1 Linting passes: `npm run lint` — f09ca32
+- [x] 3.2 All checks pass: `npm run check:route`, `npm run check:windows`, `npm run check:recommendations` — f09ca32
+- [x] 3.3 Production build succeeds: `npm run build` — f09ca32
+- [x] 3.4 No leftover place or geocoding code: `rg "geocodePlace|PLACE_NOT_FOUND|LOCATION_DENIED|kind: \"place\"" src scripts` returns nothing — f09ca32
 
 #### Manual
 
-- [x] 3.5 On a 390 px wide viewport the map renders with OpenStreetMap attribution; a hard refresh of `/dashboard` shows no SSR error and no console errors
-- [x] 3.6 Tapping sets start then turnaround; dragging a marker updates the line, distance and heading; extra taps do nothing; "Clear route" resets
-- [x] 3.7 Submitting with no points, with points under 1 km, and with points over 100 km shows the right inline message and sends no request
-- [x] 3.8 "Use my location": allowing centres the map; denying shows the inline message and the map still works
-- [x] 3.9 A search with a valid route shows windows with a verdict badge, summary, route advice and tips; a window the cap lowered shows the "lowered because of headwind" line
-- [x] 3.10 The only third-party requests are OpenStreetMap tiles, the weather API and the AI service; no coordinates appear in the response, the page text, or any log output
-- [x] 3.11 Unauthenticated visitors are still redirected away from `/dashboard`
+- [x] 3.5 On a 390 px wide viewport the map renders with OpenStreetMap attribution; a hard refresh of `/dashboard` shows no SSR error and no console errors — f09ca32
+- [x] 3.6 Tapping sets start then turnaround; dragging a marker updates the line, distance and heading; extra taps do nothing; "Clear route" resets — f09ca32
+- [x] 3.7 Submitting with no points, with points under 1 km, and with points over 100 km shows the right inline message and sends no request — f09ca32
+- [x] 3.8 "Use my location": allowing centres the map; denying shows the inline message and the map still works — f09ca32
+- [x] 3.9 A search with a valid route shows windows with a verdict badge, summary, route advice and tips; a window the cap lowered shows the "lowered because of headwind" line — f09ca32
+- [x] 3.10 The only third-party requests are OpenStreetMap tiles, the weather API and the AI service; no coordinates appear in the response, the page text, or any log output — f09ca32
+- [x] 3.11 Unauthenticated visitors are still redirected away from `/dashboard` — f09ca32
