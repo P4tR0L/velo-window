@@ -1,5 +1,5 @@
 /**
- * Shared entities and DTOs for ride window search.
+ * Shared entities and DTOs for ride window search and saved routes.
  *
  * Pure type-only module: keep it free of runtime code and non-relative imports so the
  * matcher and its check script can run directly under `node --experimental-strip-types`.
@@ -129,4 +129,38 @@ export type SearchErrorCode = ApiErrorCode;
 
 export interface ApiErrorBody {
   error: { code: ApiErrorCode; message: string };
+}
+
+/** A rider's saved route, as returned by the API. Points use the same latitude/longitude shape as `RoutePoint`. */
+export interface SavedRoute {
+  id: string;
+  name: string;
+  notes: string | null;
+  route: {
+    start: { latitude: number; longitude: number };
+    turnaround: { latitude: number; longitude: number };
+  };
+  criteria: RideCriteria | null;
+  /** ISO-8601 timestamp. */
+  createdAt: string;
+}
+
+export interface SavedRoutesResponse {
+  routes: SavedRoute[];
+}
+
+export interface SavedRouteResponse {
+  route: SavedRoute;
+}
+
+export type SavedRouteErrorCode =
+  | "UNAUTHENTICATED"
+  | "INVALID_REQUEST"
+  | "DUPLICATE_NAME"
+  | "LIMIT_REACHED"
+  | "STORAGE_UNAVAILABLE";
+
+/** Error body for the saved-route API. Same shape as `ApiErrorBody`. */
+export interface SavedRouteErrorBody {
+  error: { code: SavedRouteErrorCode; message: string };
 }

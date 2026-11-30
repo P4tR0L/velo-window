@@ -12,6 +12,7 @@
     "check:windows": "node --experimental-strip-types scripts/check-window-matching.ts",
     "check:recommendations": "node --experimental-strip-types scripts/check-recommendations.ts",
     "check:route": "node --experimental-strip-types scripts/check-route.ts",
+    "check:saved-routes": "node --experimental-strip-types scripts/check-saved-routes.ts",
     "format": "prettier --write ."
   },
   "dependencies": {

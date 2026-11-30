@@ -21,6 +21,7 @@ jobs:
       - run: npm run check:windows
       - run: npm run check:recommendations
       - run: npm run check:route
+      - run: npm run check:saved-routes
       - run: npm run build
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
