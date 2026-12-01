@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { LeafletMouseEvent, Map as LeafletMap, Marker, Polyline } from "leaflet";
+import { actionButtonClass, fieldLabelClass } from "@/components/ui/field-styles";
 import { compassPoint } from "@/lib/recommendation/compass";
 import { distanceKm, initialBearingDeg, type RoutePoint } from "@/lib/route/geometry";
 import { cn } from "@/lib/utils";
@@ -44,13 +45,17 @@ const LOCATION_TIMEOUT_MS = 10_000;
 const LOCATION_UNAVAILABLE_MESSAGE =
   "We couldn't get your location. Allow location access in your browser, or place the points on the map.";
 
+/**
+ * Leaflet paints these as SVG/CSS colors on light map tiles. Start uses the light
+ * primary so it stays distinct from the deep turnaround; the line is the violet seed,
+ * dark enough to read on the map.
+ */
 const MARKER_FILL = {
-  Start: "#7c3aed",
-  Turnaround: "#0284c7",
+  Start: "#d0bcff",
+  Turnaround: "#381e72",
 } as const;
 
-const actionButtonClass =
-  "h-11 rounded-lg border border-white/20 bg-white/10 px-3 text-sm text-white transition-colors hover:bg-white/15 focus:ring-2 focus:ring-purple-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
+const ROUTE_LINE_COLOR = "#6750a4";
 
 function toRoutePoint(latLng: { lat: number; lng: number }): RoutePoint {
   return { latitude: latLng.lat, longitude: latLng.lng };
@@ -109,7 +114,7 @@ function drawRoute(
           [value.start.latitude, value.start.longitude],
           [value.turnaround.latitude, value.turnaround.longitude],
         ],
-        { color: "#6d28d9", weight: 4, opacity: 0.9, dashArray: "8 8", interactive: false },
+        { color: ROUTE_LINE_COLOR, weight: 4, opacity: 0.9, dashArray: "8 8", interactive: false },
       )
       .addTo(map);
   }
@@ -345,7 +350,7 @@ export function RoutePicker({ value, onChange, error, fitRequest }: RoutePickerP
 
   return (
     <div className="min-w-0">
-      <p id="route-label" className="mb-1 block text-sm text-blue-100/80">
+      <p id="route-label" className={fieldLabelClass}>
         Route
       </p>
       <div
@@ -353,8 +358,8 @@ export function RoutePicker({ value, onChange, error, fitRequest }: RoutePickerP
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "route-error" : undefined}
         className={cn(
-          "relative isolate h-72 w-full overflow-hidden rounded-lg border bg-slate-900/40 [&>div]:h-full [&>div]:w-full",
-          error ? "border-red-400/60" : "border-white/20",
+          "bg-surface-container-high relative isolate h-72 w-full overflow-hidden rounded-lg border sm:h-96 lg:h-[28rem] [&>div]:h-full [&>div]:w-full",
+          error ? "border-destructive" : "border-outline",
         )}
       >
         {/* Leaflet adds its own classes here. This node has no className so a re-render cannot strip them. */}
@@ -375,16 +380,16 @@ export function RoutePicker({ value, onChange, error, fitRequest }: RoutePickerP
           Clear route
         </button>
       </div>
-      <p aria-live="polite" className="mt-1 text-xs break-words text-blue-100/80">
+      <p aria-live="polite" className="text-on-surface-variant mt-1 text-xs break-words">
         {routeStatusText(value)}
       </p>
       {locateMessage && (
-        <p id="route-locate-error" role="alert" className="mt-1 text-xs break-words text-red-300">
+        <p id="route-locate-error" role="alert" className="text-destructive mt-1 text-xs break-words">
           {locateMessage}
         </p>
       )}
       {error && (
-        <p id="route-error" className="mt-1 text-xs break-words text-red-300">
+        <p id="route-error" className="text-destructive mt-1 text-xs break-words">
           {error}
         </p>
       )}

@@ -7,6 +7,8 @@ import type { RoutePickerValue } from "@/components/ride-search/RoutePicker";
 import { DEFAULT_CRITERIA } from "@/lib/ride-criteria";
 import type { RideCriteria, SavedRoute } from "@/types";
 
+const panelClass = "min-w-0 rounded-2xl bg-surface-container p-4 sm:p-6";
+
 export default function RideSearch() {
   const { state, search } = useRideWindowSearch();
   const [criteria, setCriteria] = useState<RideCriteria>(DEFAULT_CRITERIA);
@@ -22,18 +24,26 @@ export default function RideSearch() {
   }
 
   return (
-    <div className="space-y-6">
-      <SavedRoutesPanel route={route} criteria={criteria} onSelect={handleSelectSaved} />
-      <RideSearchForm
-        busyLabel={busyLabel}
-        criteria={criteria}
-        fitRequest={fitRequest}
-        onCriteriaChange={setCriteria}
-        onRouteChange={setRoute}
-        onSearch={search}
-        route={route}
-      />
-      <RideSearchResults state={state} />
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      <div className={panelClass}>
+        <RideSearchForm
+          busyLabel={busyLabel}
+          criteria={criteria}
+          fitRequest={fitRequest}
+          onCriteriaChange={setCriteria}
+          onRouteChange={setRoute}
+          onSearch={search}
+          route={route}
+        />
+      </div>
+      <div className="grid min-w-0 grid-cols-1 gap-6">
+        <div className={panelClass}>
+          <RideSearchResults state={state} />
+        </div>
+        <div className={panelClass}>
+          <SavedRoutesPanel route={route} criteria={criteria} onSelect={handleSelectSaved} />
+        </div>
+      </div>
     </div>
   );
 }

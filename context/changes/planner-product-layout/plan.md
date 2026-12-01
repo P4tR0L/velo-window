@@ -279,31 +279,31 @@ None. No data, API or schema change. `Topbar.astro` stays until S-02 removes `We
 
 #### Automated
 
-- [x] 1.1 Linting passes: `npm run lint`
-- [x] 1.2 Production build passes: `npm run build`
-- [x] 1.3 The font dependency is declared in the manifest and the lockfile: `rg "fontsource-variable/roboto" package.json package-lock.json`
+- [x] 1.1 Linting passes: `npm run lint` — 99fedb2
+- [x] 1.2 Production build passes: `npm run build` — 99fedb2
+- [x] 1.3 The font dependency is declared in the manifest and the lockfile: `rg "fontsource-variable/roboto" package.json package-lock.json` — 99fedb2
 
 #### Manual
 
-- [x] 1.4 Signed in at `/dashboard`: dark background, "Velo Window" app bar with email and "Sign out", Roboto text; the browser tab title still reads "Ride planner"
-- [x] 1.5 At 375 px the app bar fits on one line, the email is hidden, "Sign out" is reachable and its tap target is at least 44 px
-- [x] 1.6 Signed out: `/auth/signin` and `/auth/signup` still render and submit with no layout break on the new dark body, and the home page still renders
+- [x] 1.4 Signed in at `/dashboard`: dark background, "Velo Window" app bar with email and "Sign out", Roboto text; the browser tab title still reads "Ride planner" — 99fedb2
+- [x] 1.5 At 375 px the app bar fits on one line, the email is hidden, "Sign out" is reachable and its tap target is at least 44 px — 99fedb2
+- [x] 1.6 Signed out: `/auth/signin` and `/auth/signup` still render and submit with no layout break on the new dark body, and the home page still renders — 99fedb2
 
 ### Phase 2: Planner page layout
 
 #### Automated
 
-- [ ] 2.1 Linting passes: `npm run lint`
-- [ ] 2.2 Production build passes: `npm run build`
-- [ ] 2.3 No starter-palette utilities remain in the planner form, map, saved panel or page: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|bg-slate-900" src/components/ride-search src/pages/dashboard.astro` returns no matches (the results component is covered in Phase 3)
+- [x] 2.1 Linting passes: `npm run lint`
+- [x] 2.2 Production build passes: `npm run build`
+- [x] 2.3 No starter-palette utilities remain in the planner form, map, saved panel or page: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|bg-slate-900" src/components/ride-search src/pages/dashboard.astro` returns no matches (the results component is covered in Phase 3)
 
 #### Manual
 
-- [ ] 2.4 At 1280 px the map, criteria and "Find ride windows" are in the left pane; the results area and then saved routes are in the right pane
-- [ ] 2.5 At 375 px the page is one column in this order: map, criteria, search button, results, saved routes; the button stays pinned to the bottom of the screen while the form is on screen, then settles into normal flow after the form
-- [ ] 2.6 With a field focused on a phone-sized viewport (and on a real phone if available), the pinned button does not hide the focused field or the on-screen keyboard's target field
-- [ ] 2.7 No regression: place a start and a turnaround, drag a marker, "Use my location", "Clear route", run a search, load a saved route, and save, edit and delete a saved route all behave as before
-- [ ] 2.8 Selects, inputs and buttons are readable on the dark surface, focus rings are visible, and Tab order follows the visual order
+- [x] 2.4 At 1280 px the map, criteria and "Find ride windows" are in the left pane; the results area and then saved routes are in the right pane
+- [x] 2.5 At 375 px the page is one column in this order: map, criteria, search button, results, saved routes; the button stays pinned to the bottom of the screen while the form is on screen, then settles into normal flow after the form
+- [x] 2.6 With a field focused on a phone-sized viewport (and on a real phone if available), the pinned button does not hide the focused field or the on-screen keyboard's target field
+- [x] 2.7 No regression: place a start and a turnaround, drag a marker, "Use my location", "Clear route", run a search, load a saved route, and save, edit and delete a saved route all behave as before
+- [x] 2.8 Selects, inputs and buttons are readable on the dark surface, focus rings are visible, and Tab order follows the visual order
 
 ### Phase 3: Verdict-first results and phone reveal
 

@@ -3,6 +3,7 @@ import { useSavedRoutes } from "@/components/hooks/useSavedRoutes";
 import { formatHour } from "@/components/ride-search/format";
 import type { RoutePickerValue } from "@/components/ride-search/RoutePicker";
 import { Button } from "@/components/ui/button";
+import { actionButtonClass, controlClass, fieldLabelClass } from "@/components/ui/field-styles";
 import { compassPoint } from "@/lib/recommendation/compass";
 import { distanceKm, initialBearingDeg, type RoutePoint } from "@/lib/route/geometry";
 import { routeProblem } from "@/lib/route/validate-route";
@@ -27,16 +28,6 @@ const SAVE_ERROR_TEXT: Record<Exclude<SavedRouteErrorCode, "UNAUTHENTICATED" | "
   STORAGE_UNAVAILABLE: "Saved routes are unavailable right now. Try again in a moment.",
   INVALID_REQUEST: "Check the name and the route, then try again.",
 };
-
-const controlBase =
-  "h-11 w-full min-w-0 rounded-lg border bg-white/10 px-3 text-base text-white transition-colors focus:ring-2 focus:outline-none";
-
-const actionButtonClass =
-  "h-11 rounded-lg border border-white/20 bg-white/10 px-3 text-sm text-white transition-colors hover:bg-white/15 focus:ring-2 focus:ring-purple-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
-
-function controlClass(hasError?: boolean) {
-  return cn(controlBase, hasError ? "border-red-400/60 focus:ring-red-400" : "border-white/20 focus:ring-purple-400");
-}
 
 function nearlyEqual(a: RoutePoint, b: RoutePoint): boolean {
   return Math.abs(a.latitude - b.latitude) <= POINT_EPSILON && Math.abs(a.longitude - b.longitude) <= POINT_EPSILON;
@@ -100,7 +91,7 @@ function newestFirst(routes: readonly SavedRoute[]): SavedRoute[] {
 
 function SignInError() {
   return (
-    <p role="alert" className="text-xs break-words text-red-300">
+    <p role="alert" className="text-destructive text-xs break-words">
       {SIGN_IN_LEAD}{" "}
       <a href="/auth/signin" className="underline">
         Go to sign in
@@ -114,7 +105,7 @@ function SavedRouteErrorMessage({ code }: { code: SavedRouteErrorCode }) {
   if (code === "UNAUTHENTICATED") return <SignInError />;
   const text = code === "ROUTE_NOT_FOUND" ? ROUTE_GONE_TEXT : SAVE_ERROR_TEXT[code];
   return (
-    <p role="alert" className="text-xs break-words text-red-300">
+    <p role="alert" className="text-destructive text-xs break-words">
       {text}
     </p>
   );
@@ -310,14 +301,14 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
 
   return (
     <section className="min-w-0 space-y-4" aria-labelledby="saved-routes-heading">
-      <h2 id="saved-routes-heading" className="text-base font-semibold text-white">
+      <h2 id="saved-routes-heading" className="text-on-surface text-base font-semibold">
         Saved routes
       </h2>
 
       <div className="min-w-0 space-y-2">
         <div aria-live="polite" className="space-y-2">
-          {removedNotice && <p className="text-xs break-words text-red-300">{ROUTE_GONE_TEXT}</p>}
-          {listState.status === "loading" && <p className="text-sm text-blue-100/80">Loading saved routes…</p>}
+          {removedNotice && <p className="text-destructive text-xs break-words">{ROUTE_GONE_TEXT}</p>}
+          {listState.status === "loading" && <p className="text-on-surface-variant text-sm">Loading saved routes…</p>}
           {listState.status === "error" && (
             <div className="space-y-2">
               <SavedRouteErrorMessage code={listState.code} />
@@ -327,7 +318,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
             </div>
           )}
           {listState.status === "ready" && orderedRoutes.length === 0 && (
-            <p className="text-sm break-words text-blue-100/80">
+            <p className="text-on-surface-variant text-sm break-words">
               No saved routes yet. Place a start and a turnaround on the map, name the route below, and save it.
             </p>
           )}
@@ -349,27 +340,29 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
                     }}
                     aria-pressed={selected}
                     className={cn(
-                      "min-h-11 w-full min-w-0 rounded-lg border px-3 py-2 text-left transition-colors focus:ring-2 focus:ring-purple-400 focus:outline-none",
+                      "focus:ring-ring min-h-11 w-full min-w-0 rounded-lg border px-3 py-2 text-left transition-colors focus:ring-2 focus:outline-none",
                       selected
-                        ? "border-purple-400/80 bg-purple-500/15"
-                        : "border-white/20 bg-white/10 hover:bg-white/15",
+                        ? "border-primary-container bg-primary-container"
+                        : "border-outline-variant hover:bg-surface-container-high bg-transparent",
                     )}
                   >
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className="min-w-0 font-medium break-words text-white">{savedRoute.name}</span>
-                      {selected && <span className="shrink-0 text-xs font-medium text-purple-200">Selected</span>}
+                      <span className="text-on-surface min-w-0 font-medium break-words">{savedRoute.name}</span>
+                      {selected && (
+                        <span className="text-on-primary-container shrink-0 text-xs font-medium">Selected</span>
+                      )}
                     </span>
-                    <span className="mt-0.5 block text-xs break-words text-blue-100/80">
+                    <span className="text-on-surface-variant mt-0.5 block text-xs break-words">
                       {routeLine(savedRoute.route.start, savedRoute.route.turnaround)}
                     </span>
                     {savedRoute.criteria !== null && (
-                      <span className="mt-0.5 block text-xs break-words text-blue-100/70">
+                      <span className="text-on-surface-variant mt-0.5 block text-xs break-words">
                         {criteriaSummary(savedRoute.criteria)}
                       </span>
                     )}
                     {snippet.length > 0 && (
                       <span
-                        className="mt-0.5 block truncate text-xs text-blue-100/60"
+                        className="text-on-surface-variant mt-0.5 block truncate text-xs"
                         title={savedRoute.notes ?? undefined}
                       >
                         {snippet}
@@ -378,7 +371,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
                   </button>
                   {confirming ? (
                     <div className="space-y-2">
-                      <p className="text-sm break-words text-blue-100/80">Delete this route?</p>
+                      <p className="text-on-surface-variant text-sm break-words">Delete this route?</p>
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
@@ -434,9 +427,9 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        {editingRoute && <p className="text-sm break-words text-blue-100/80">Editing {editingRoute.name}</p>}
+        {editingRoute && <p className="text-on-surface-variant text-sm break-words">Editing {editingRoute.name}</p>}
         <div className="min-w-0">
-          <label htmlFor="saved-route-name" className="mb-1 block text-sm text-blue-100/80">
+          <label htmlFor="saved-route-name" className={fieldLabelClass}>
             Name
           </label>
           <input
@@ -455,14 +448,14 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
             className={controlClass(Boolean(shownNameError))}
           />
           {shownNameError && (
-            <p id="saved-route-name-error" className="mt-1 text-xs break-words text-red-300">
+            <p id="saved-route-name-error" className="text-destructive mt-1 text-xs break-words">
               {shownNameError}
             </p>
           )}
         </div>
 
         <div className="min-w-0">
-          <label htmlFor="saved-route-notes" className="mb-1 block text-sm text-blue-100/80">
+          <label htmlFor="saved-route-notes" className={fieldLabelClass}>
             Notes (optional)
           </label>
           <textarea
@@ -480,7 +473,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
             className={cn(controlClass(Boolean(shownNotesError)), "h-auto min-h-24 py-2")}
           />
           {shownNotesError && (
-            <p id="saved-route-notes-error" className="mt-1 text-xs break-words text-red-300">
+            <p id="saved-route-notes-error" className="text-destructive mt-1 text-xs break-words">
               {shownNotesError}
             </p>
           )}
@@ -488,7 +481,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
 
         <label
           htmlFor="save-criteria"
-          className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 text-sm text-blue-100/80"
+          className="text-on-surface-variant flex min-h-11 min-w-0 cursor-pointer items-center gap-3 text-sm"
         >
           <input
             id="save-criteria"
@@ -499,17 +492,17 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
               setIncludeCriteria(event.target.checked);
               clearStatus();
             }}
-            className="size-4 shrink-0 accent-purple-500"
+            className="accent-primary size-4 shrink-0"
           />
           <span className="min-w-0 break-words">{editingId === null ? CRITERIA_LABEL : CRITERIA_LABEL_EDIT}</span>
         </label>
 
         <div aria-live="polite" className="space-y-1">
-          <p className="text-xs break-words text-blue-100/80">{currentRouteLine(route)}</p>
-          {saved && <p className="text-xs text-blue-100/80">Saved</p>}
-          {updated && <p className="text-xs text-blue-100/80">Updated</p>}
+          <p className="text-on-surface-variant text-xs break-words">{currentRouteLine(route)}</p>
+          {saved && <p className="text-on-surface-variant text-xs">Saved</p>}
+          {updated && <p className="text-on-surface-variant text-xs">Updated</p>}
           {shownRouteError && (
-            <p role="alert" className="text-xs break-words text-red-300">
+            <p role="alert" className="text-destructive text-xs break-words">
               {shownRouteError}
             </p>
           )}
@@ -521,7 +514,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
             type="submit"
             disabled={saving || formLocked}
             aria-busy={saving || undefined}
-            className="h-11 w-full rounded-lg bg-purple-600 px-4 font-medium text-white transition-colors hover:bg-purple-500"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 h-11 w-full rounded-full px-4 font-medium"
           >
             {submitLabel}
           </Button>

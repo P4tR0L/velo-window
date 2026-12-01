@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { controlClass, fieldLabelClass } from "@/components/ui/field-styles";
 import type { RideSearchInput } from "@/components/hooks/useRideWindowSearch";
 import { formatHour } from "@/components/ride-search/format";
 import { RoutePicker, type RoutePickerValue } from "@/components/ride-search/RoutePicker";
@@ -28,13 +29,6 @@ const END_HOUR_OPTIONS: Option[] = Array.from({ length: 24 }, (_, index) => ({
 const WIND_OPTIONS: Option[] = WIND_LIMIT_OPTIONS_KMH.map((value) => ({ value, label: `${value} km/h` }));
 const TEMP_OPTIONS: Option[] = MIN_TEMP_OPTIONS_C.map((value) => ({ value, label: `${value} °C` }));
 
-const controlBase =
-  "h-11 w-full min-w-0 rounded-lg border bg-white/10 px-3 text-base text-white transition-colors focus:ring-2 focus:outline-none";
-
-function controlClass(hasError?: boolean) {
-  return cn(controlBase, hasError ? "border-red-400/60 focus:ring-red-400" : "border-white/20 focus:ring-purple-400");
-}
-
 /** Tied to the fit request that was current when the rider submitted, so a loaded route hides a stale message. */
 interface FitTaggedError {
   fitRequest: number;
@@ -58,7 +52,7 @@ interface SelectFieldProps {
 function SelectField({ id, label, value, options, onChange, error }: SelectFieldProps) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1 block text-sm text-blue-100/80">
+      <label htmlFor={id} className={fieldLabelClass}>
         {label}
       </label>
       <select
@@ -70,16 +64,16 @@ function SelectField({ id, label, value, options, onChange, error }: SelectField
         }}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={cn(controlClass(Boolean(error)), "scheme-dark")}
+        className={cn(controlClass(Boolean(error)), "scroll-mb-24")}
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value} className="bg-slate-900 text-white">
+          <option key={option.value} value={option.value} className="bg-surface-container text-on-surface">
             {option.label}
           </option>
         ))}
       </select>
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-xs break-words text-red-300">
+        <p id={`${id}-error`} className="text-destructive mt-1 text-xs break-words">
           {error}
         </p>
       )}
@@ -142,6 +136,13 @@ export function RideSearchForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <RoutePicker
+        value={route}
+        onChange={handleRouteChange}
+        error={shownRouteError ?? undefined}
+        fitRequest={fitRequest}
+      />
+
       <SelectField
         id="weekday"
         label="Day of the week"
@@ -173,7 +174,7 @@ export function RideSearchForm({
           error={shownRangeError ?? undefined}
         />
       </div>
-      <p className="-mt-2 text-xs text-blue-100/60">Times are local to the searched place.</p>
+      <p className="text-on-surface-variant -mt-2 text-xs">Times are local to the searched place.</p>
 
       <div className="grid grid-cols-2 gap-3">
         <SelectField
@@ -196,30 +197,25 @@ export function RideSearchForm({
         />
       </div>
 
-      <RoutePicker
-        value={route}
-        onChange={handleRouteChange}
-        error={shownRouteError ?? undefined}
-        fitRequest={fitRequest}
-      />
-
-      <Button
-        type="submit"
-        disabled={busyLabel !== null}
-        className="h-11 w-full rounded-lg bg-purple-600 px-4 font-medium text-white transition-colors hover:bg-purple-500"
-      >
-        {busyLabel ? (
-          <span className="flex items-center gap-2">
-            <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-            {busyLabel}
-          </span>
-        ) : (
-          <span className="flex items-center gap-2">
-            <Search className="size-4" />
-            Find ride windows
-          </span>
-        )}
-      </Button>
+      <div className="border-outline bg-surface sticky bottom-0 border-t pt-3 pb-[env(safe-area-inset-bottom)] lg:static lg:border-t-0 lg:bg-transparent lg:pt-0 lg:pb-0">
+        <Button
+          type="submit"
+          disabled={busyLabel !== null}
+          className="bg-primary text-primary-foreground hover:bg-primary/90 h-11 w-full rounded-full px-4 font-medium"
+        >
+          {busyLabel ? (
+            <span className="flex items-center gap-2">
+              <span className="border-primary-foreground/30 border-t-primary-foreground size-4 animate-spin rounded-full border-2" />
+              {busyLabel}
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Search className="size-4" />
+              Find ride windows
+            </span>
+          )}
+        </Button>
+      </div>
     </form>
   );
 }
