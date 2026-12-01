@@ -45,7 +45,7 @@ A cyclist can already define an out-and-back route, find hours that match their 
 
 | ID   | Change ID                    | Outcome (user can …)                                                                                                      | Prerequisites | PRD refs       | Status  |
 | ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | ------- |
-| S-01 | planner-product-layout       | place a start and a turnaround, see the matching windows, and read the assessment on one dark Material page understandable on a phone | —             | MS-01, MS-02, MS-04 | in-progress |
+| S-01 | planner-product-layout       | place a start and a turnaround, see the matching windows, and read the assessment on one dark Material page understandable on a phone | —             | MS-01, MS-02, MS-04 | done |
 | S-02 | home-product-layout          | open the app directly on that one page, with the starter welcome gone                                                   | S-01          | MS-01, MS-03, MS-04 | proposed |
 | S-03 | account-product-layout       | create an account and sign in in the same dark Material style                                                            | S-01          | MS-01, MS-03, MS-04 | proposed |
 | S-04 | saved-routes-product-layout  | browse, select, edit, and delete saved routes on that same page                                                          | S-01          | MS-03, MS-04   | proposed |
@@ -80,7 +80,7 @@ None in this milestone. The interface stack, API, data, auth, and deploy are alr
   - Resolved 2026-12-01: the signed-in app is one page, dark theme, Material Design as the visual vibe. — Owner: user. Block: no.
   - How the map, criteria, windows, and assessment stack on that one page, on a phone and on a wider screen? Planning proposes the stack. — Owner: planning. Block: no.
 - **Risk:** First because it proves the redesign and sets the one page the later slices join. The stack of regions is proposed in planning, inside the one-page dark Material direction.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-02: App opens on the one page
 
@@ -161,3 +161,4 @@ M-01 archives are listed below. Slice IDs restart at S-01 for M-02. `/10x-archiv
 - **S-03: User can define an out-and-back route by placing start and turnaround points on a map; weather lookup uses the start point, and the AI assessment evaluates that route against each matched window (including wind direction relative to the route bearing).** — Archived 2026-11-30 → `context/archive/2026-11-30-map-route-start-turnaround/`. Lesson: —.
 - **S-04: User can save a named route (start + turnaround, optional preferred criteria and notes) and browse/select saved routes when planning.** — Archived 2026-11-30 → `context/archive/2026-11-30-saved-routes-save-browse/`. Lesson: —.
 - **S-05: User can edit a saved route's name, map points, preferred criteria, or notes, and delete a saved route.** — Archived 2026-11-30 → `context/archive/2026-11-30-saved-routes-edit-delete/`. Lesson: —.
+- **S-01: User can place a start and a turnaround, see the matching windows, and read the assessment on one dark Material page that is understandable on a phone.** — Archived 2026-12-01 → `context/archive/2026-12-01-planner-product-layout/`. Lesson: —.
