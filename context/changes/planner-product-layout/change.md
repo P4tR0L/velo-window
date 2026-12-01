@@ -1,7 +1,7 @@
 ---
 change_id: planner-product-layout
 title: Planner on a product layout
-status: implementing
+status: implemented
 created: 2026-12-01
 updated: 2026-12-01
 ---
