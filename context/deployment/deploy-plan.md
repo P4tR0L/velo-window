@@ -163,7 +163,7 @@ npx wrangler deploy
 npx wrangler deployments list
 ```
 
-Then open the printed `https://velo-window.<subdomain>.workers.dev` URL. Expect: homepage renders; `/dashboard` redirects to `/auth/signin`; signup/signin now work against Supabase. (After signup, confirm the email per Supabase's flow / `/auth/confirm-email`.)
+Then open the printed `https://velo-window.<subdomain>.workers.dev` URL. Expect: `/` redirects to `/auth/signin` when signed out; signup/signin now work against Supabase. (After signup, confirm the email per Supabase's flow / `/auth/confirm-email`.)
 
 1. **Optional smoke-tail** to watch live runtime logs while clicking through:
 

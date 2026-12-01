@@ -189,29 +189,29 @@ None for data. `/dashboard` bookmarks stop working by choice. Supabase auth redi
 
 #### Automated
 
-- [x] 1.1 Linting passes: `npm run lint`
-- [x] 1.2 Production build passes: `npm run build`
-- [x] 1.3 The old planner page is gone: `Test-Path src/pages/dashboard.astro` returns `False`
+- [x] 1.1 Linting passes: `npm run lint` — db37fcd
+- [x] 1.2 Production build passes: `npm run build` — db37fcd
+- [x] 1.3 The old planner page is gone: `Test-Path src/pages/dashboard.astro` returns `False` — db37fcd
 
 #### Manual
 
-- [x] 1.4 Signed in, opening `/` shows the "Velo Window" app bar and the planner; the tab title reads "Ride planner"; the wordmark link goes to `/`
-- [x] 1.5 Signed out, opening `/` redirects to `/auth/signin`; `/auth/signin`, `/auth/signup` and `/auth/confirm-email` still load without a redirect loop
-- [x] 1.6 Signing in from `/auth/signin` lands on the planner at `/`; "Sign out" ends on the sign-in page
-- [x] 1.7 `/dashboard` returns a 404 both signed in and signed out
-- [x] 1.8 Planner regression check at 375 px and 1280 px: place a start and a turnaround, run a search, read the results; saved routes still load, save, edit and delete
+- [x] 1.4 Signed in, opening `/` shows the "Velo Window" app bar and the planner; the tab title reads "Ride planner"; the wordmark link goes to `/` — db37fcd
+- [x] 1.5 Signed out, opening `/` redirects to `/auth/signin`; `/auth/signin`, `/auth/signup` and `/auth/confirm-email` still load without a redirect loop — db37fcd
+- [x] 1.6 Signing in from `/auth/signin` lands on the planner at `/`; "Sign out" ends on the sign-in page — db37fcd
+- [x] 1.7 `/dashboard` returns a 404 both signed in and signed out — db37fcd
+- [x] 1.8 Planner regression check at 375 px and 1280 px: place a start and a turnaround, run a search, read the results; saved routes still load, save, edit and delete — db37fcd
 
 ### Phase 2: Remove the starter welcome and fix references
 
 #### Automated
 
-- [ ] 2.1 Linting passes: `npm run lint`
-- [ ] 2.2 Production build passes: `npm run build`
-- [ ] 2.3 No starter welcome or top bar remains: ``rg "Welcome|Topbar|10x Astro Starter" src`` returns no matches
-- [ ] 2.4 No route or file references to the removed page remain: `rg "dashboard\.astro|[^m]/dashboard" src README.md AGENTS.md context/deployment/deploy-plan.md` returns no matches
+- [x] 2.1 Linting passes: `npm run lint`
+- [x] 2.2 Production build passes: `npm run build`
+- [x] 2.3 No starter welcome or top bar remains: ``rg "Welcome|Topbar|10x Astro Starter" src`` returns no matches
+- [x] 2.4 No route or file references to the removed page remain: `rg "dashboard\.astro|[^m]/dashboard" src README.md AGENTS.md context/deployment/deploy-plan.md` returns no matches
 
 #### Manual
 
-- [ ] 2.5 Signed out, `/` redirects to sign-in; signed in, `/` shows the planner (quick re-check after the deletions)
-- [ ] 2.6 Sign-in, sign-up and sign-out flows still work end to end
-- [ ] 2.7 The Supabase-dashboard wording in README and the deploy plan is untouched
+- [x] 2.5 Signed out, `/` redirects to sign-in; signed in, `/` shows the planner (quick re-check after the deletions)
+- [x] 2.6 Sign-in, sign-up and sign-out flows still work end to end
+- [x] 2.7 The Supabase-dashboard wording in README and the deploy plan is untouched
