@@ -1,0 +1,40 @@
+---
+import { cn } from "@/lib/utils";
+
+const { user } = Astro.locals;
+
+const actionClass = cn(
+  "inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-primary",
+  "transition-colors hover:bg-surface-container-high",
+  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+);
+---
+
+<header class="border-outline-variant bg-surface text-on-surface border-b">
+  <div class="flex min-h-16 flex-nowrap items-center justify-between gap-3 px-4">
+    <a href={user ? "/dashboard" : "/"} class:list={[cn(actionClass, "text-on-surface px-2 text-base")]}>
+      Velo Window
+    </a>
+    {
+      user ? (
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="text-on-surface-variant hidden min-w-0 truncate text-sm sm:block">{user.email}</span>
+          <form method="POST" action="/api/auth/signout" class="flex shrink-0">
+            <button type="submit" class:list={[actionClass]}>
+              Sign out
+            </button>
+          </form>
+        </div>
+      ) : (
+        <div class="flex shrink-0 items-center gap-1">
+          <a href="/auth/signin" class:list={[actionClass]}>
+            Sign in
+          </a>
+          <a href="/auth/signup" class:list={[actionClass]}>
+            Sign up
+          </a>
+        </div>
+      )
+    }
+  </div>
+</header>

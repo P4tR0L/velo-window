@@ -45,7 +45,7 @@ A cyclist can already define an out-and-back route, find hours that match their 
 
 | ID   | Change ID                    | Outcome (user can …)                                                                                                      | Prerequisites | PRD refs       | Status  |
 | ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | ------- |
-| S-01 | planner-product-layout       | place a start and a turnaround, see the matching windows, and read the assessment on one dark Material page understandable on a phone | —             | MS-01, MS-02, MS-04 | ready |
+| S-01 | planner-product-layout       | place a start and a turnaround, see the matching windows, and read the assessment on one dark Material page understandable on a phone | —             | MS-01, MS-02, MS-04 | in-progress |
 | S-02 | home-product-layout          | open the app directly on that one page, with the starter welcome gone                                                   | S-01          | MS-01, MS-03, MS-04 | proposed |
 | S-03 | account-product-layout       | create an account and sign in in the same dark Material style                                                            | S-01          | MS-01, MS-03, MS-04 | proposed |
 | S-04 | saved-routes-product-layout  | browse, select, edit, and delete saved routes on that same page                                                          | S-01          | MS-03, MS-04   | proposed |
@@ -80,7 +80,7 @@ None in this milestone. The interface stack, API, data, auth, and deploy are alr
   - Resolved 2026-12-01: the signed-in app is one page, dark theme, Material Design as the visual vibe. — Owner: user. Block: no.
   - How the map, criteria, windows, and assessment stack on that one page, on a phone and on a wider screen? Planning proposes the stack. — Owner: planning. Block: no.
 - **Risk:** First because it proves the redesign and sets the one page the later slices join. The stack of regions is proposed in planning, inside the one-page dark Material direction.
-- **Status:** ready
+- **Status:** in-progress
 
 ### S-02: App opens on the one page
 
