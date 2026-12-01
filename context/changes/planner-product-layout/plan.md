@@ -293,30 +293,30 @@ None. No data, API or schema change. `Topbar.astro` stays until S-02 removes `We
 
 #### Automated
 
-- [x] 2.1 Linting passes: `npm run lint`
-- [x] 2.2 Production build passes: `npm run build`
-- [x] 2.3 No starter-palette utilities remain in the planner form, map, saved panel or page: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|bg-slate-900" src/components/ride-search src/pages/dashboard.astro` returns no matches (the results component is covered in Phase 3)
+- [x] 2.1 Linting passes: `npm run lint` — 3b76407
+- [x] 2.2 Production build passes: `npm run build` — 3b76407
+- [x] 2.3 No starter-palette utilities remain in the planner form, map, saved panel or page: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|bg-slate-900" src/components/ride-search src/pages/dashboard.astro` returns no matches (the results component is covered in Phase 3) — 3b76407
 
 #### Manual
 
-- [x] 2.4 At 1280 px the map, criteria and "Find ride windows" are in the left pane; the results area and then saved routes are in the right pane
-- [x] 2.5 At 375 px the page is one column in this order: map, criteria, search button, results, saved routes; the button stays pinned to the bottom of the screen while the form is on screen, then settles into normal flow after the form
-- [x] 2.6 With a field focused on a phone-sized viewport (and on a real phone if available), the pinned button does not hide the focused field or the on-screen keyboard's target field
-- [x] 2.7 No regression: place a start and a turnaround, drag a marker, "Use my location", "Clear route", run a search, load a saved route, and save, edit and delete a saved route all behave as before
-- [x] 2.8 Selects, inputs and buttons are readable on the dark surface, focus rings are visible, and Tab order follows the visual order
+- [x] 2.4 At 1280 px the map, criteria and "Find ride windows" are in the left pane; the results area and then saved routes are in the right pane — 3b76407
+- [x] 2.5 At 375 px the page is one column in this order: map, criteria, search button, results, saved routes; the button stays pinned to the bottom of the screen while the form is on screen, then settles into normal flow after the form — 3b76407
+- [x] 2.6 With a field focused on a phone-sized viewport (and on a real phone if available), the pinned button does not hide the focused field or the on-screen keyboard's target field — 3b76407
+- [x] 2.7 No regression: place a start and a turnaround, drag a marker, "Use my location", "Clear route", run a search, load a saved route, and save, edit and delete a saved route all behave as before — 3b76407
+- [x] 2.8 Selects, inputs and buttons are readable on the dark surface, focus rings are visible, and Tab order follows the visual order — 3b76407
 
 ### Phase 3: Verdict-first results and phone reveal
 
 #### Automated
 
-- [ ] 3.1 Linting passes: `npm run lint`
-- [ ] 3.2 Production build passes: `npm run build`
-- [ ] 3.3 No starter-palette or hardcoded verdict colors remain anywhere in the planner components: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|bg-slate-900|emerald-400|amber-400|red-400" src/components/ride-search src/pages/dashboard.astro` returns no matches
+- [x] 3.1 Linting passes: `npm run lint`
+- [x] 3.2 Production build passes: `npm run build`
+- [x] 3.3 No starter-palette or hardcoded verdict colors remain anywhere in the planner components: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|bg-slate-900|emerald-400|amber-400|red-400" src/components/ride-search src/pages/dashboard.astro` returns no matches
 
 #### Manual
 
-- [ ] 3.4 A matched window shows: time range, verdict chip and summary first; then route advice and tips; then the hourly table last; copy is identical to before
-- [ ] 3.5 Go, Caution, No-go, "verdict lowered", "recommendation unavailable", no-match, weather-unavailable and signed-out-session states are each legible on the dark surface (body text meets WCAG AA contrast, checked in browser devtools)
-- [ ] 3.6 At 375 px, tapping "Find ride windows" shows the results after the search finishes by scrolling them into view, for both a success and an error; nothing scrolls on first load or while loading; with reduced motion enabled the scroll jumps without animation
-- [ ] 3.7 At 1280 px nothing scrolls on search, and the right pane shows the idle placeholder before the first search; at 375 px no placeholder is shown
-- [ ] 3.8 Final pass at 375, 768 and 1280 px: no horizontal scroll, the whole flow works by keyboard alone, and nothing overlaps the map
+- [x] 3.4 A matched window shows: time range, verdict chip and summary first; then route advice and tips; then the hourly table last; copy is identical to before
+- [x] 3.5 Go, Caution, No-go, "verdict lowered", "recommendation unavailable", no-match, weather-unavailable and signed-out-session states are each legible on the dark surface (body text meets WCAG AA contrast, checked in browser devtools)
+- [x] 3.6 At 375 px, tapping "Find ride windows" shows the results after the search finishes by scrolling them into view, for both a success and an error; nothing scrolls on first load or while loading; with reduced motion enabled the scroll jumps without animation
+- [x] 3.7 At 1280 px nothing scrolls on search, and the right pane shows the idle placeholder before the first search; at 375 px no placeholder is shown
+- [x] 3.8 Final pass at 375, 768 and 1280 px: no horizontal scroll, the whole flow works by keyboard alone, and nothing overlaps the map

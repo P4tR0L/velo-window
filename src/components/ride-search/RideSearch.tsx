@@ -1,16 +1,20 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRideWindowSearch } from "@/components/hooks/useRideWindowSearch";
+import { useScrollToResults } from "@/components/hooks/useScrollToResults";
 import { RideSearchForm } from "@/components/ride-search/RideSearchForm";
 import { RideSearchResults } from "@/components/ride-search/RideSearchResults";
 import { SavedRoutesPanel } from "@/components/ride-search/SavedRoutesPanel";
 import type { RoutePickerValue } from "@/components/ride-search/RoutePicker";
 import { DEFAULT_CRITERIA } from "@/lib/ride-criteria";
+import { cn } from "@/lib/utils";
 import type { RideCriteria, SavedRoute } from "@/types";
 
 const panelClass = "min-w-0 rounded-2xl bg-surface-container p-4 sm:p-6";
 
 export default function RideSearch() {
   const { state, search } = useRideWindowSearch();
+  const resultsRef = useRef<HTMLDivElement>(null);
+  useScrollToResults(state, resultsRef);
   const [criteria, setCriteria] = useState<RideCriteria>(DEFAULT_CRITERIA);
   const [route, setRoute] = useState<RoutePickerValue>({ start: null, turnaround: null });
   const [fitRequest, setFitRequest] = useState(0);
@@ -37,7 +41,7 @@ export default function RideSearch() {
         />
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-6">
-        <div className={panelClass}>
+        <div ref={resultsRef} className={cn(panelClass, "scroll-mt-6", state.status === "idle" && "hidden lg:block")}>
           <RideSearchResults state={state} />
         </div>
         <div className={panelClass}>
