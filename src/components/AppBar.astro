@@ -12,9 +12,7 @@ const actionClass = cn(
 
 <header class="border-outline-variant bg-surface text-on-surface border-b">
   <div class="flex min-h-16 flex-nowrap items-center justify-between gap-3 px-4">
-    <a href={user ? "/dashboard" : "/"} class:list={[cn(actionClass, "text-on-surface px-2 text-base")]}>
-      Velo Window
-    </a>
+    <a href="/" class:list={[cn(actionClass, "text-on-surface px-2 text-base")]}> Velo Window </a>
     {
       user ? (
         <div class="flex min-w-0 items-center gap-2">
