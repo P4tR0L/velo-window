@@ -205,13 +205,13 @@ None for data. `/dashboard` bookmarks stop working by choice. Supabase auth redi
 
 #### Automated
 
-- [x] 2.1 Linting passes: `npm run lint`
-- [x] 2.2 Production build passes: `npm run build`
-- [x] 2.3 No starter welcome or top bar remains: ``rg "Welcome|Topbar|10x Astro Starter" src`` returns no matches
-- [x] 2.4 No route or file references to the removed page remain: `rg "dashboard\.astro|[^m]/dashboard" src README.md AGENTS.md context/deployment/deploy-plan.md` returns no matches
+- [x] 2.1 Linting passes: `npm run lint` — 1a65106
+- [x] 2.2 Production build passes: `npm run build` — 1a65106
+- [x] 2.3 No starter welcome or top bar remains: ``rg "Welcome|Topbar|10x Astro Starter" src`` returns no matches — 1a65106
+- [x] 2.4 No route or file references to the removed page remain: `rg "dashboard\.astro|[^m]/dashboard" src README.md AGENTS.md context/deployment/deploy-plan.md` returns no matches — 1a65106
 
 #### Manual
 
-- [x] 2.5 Signed out, `/` redirects to sign-in; signed in, `/` shows the planner (quick re-check after the deletions)
-- [x] 2.6 Sign-in, sign-up and sign-out flows still work end to end
-- [x] 2.7 The Supabase-dashboard wording in README and the deploy plan is untouched
+- [x] 2.5 Signed out, `/` redirects to sign-in; signed in, `/` shows the planner (quick re-check after the deletions) — 1a65106
+- [x] 2.6 Sign-in, sign-up and sign-out flows still work end to end — 1a65106
+- [x] 2.7 The Supabase-dashboard wording in README and the deploy plan is untouched — 1a65106

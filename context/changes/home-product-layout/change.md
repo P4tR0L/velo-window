@@ -1,7 +1,7 @@
 ---
 change_id: home-product-layout
 title: App opens on the one page
-status: implementing
+status: implemented
 created: 2026-12-01
 updated: 2026-12-01
 ---
