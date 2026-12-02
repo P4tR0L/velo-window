@@ -1,7 +1,7 @@
 ---
 change_id: saved-routes-product-layout
 title: Saved routes on the product layout
-status: implementing
+status: implemented
 created: 2026-12-02
 updated: 2026-12-02
 ---

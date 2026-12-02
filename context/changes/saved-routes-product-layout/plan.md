@@ -261,20 +261,20 @@ None. No data, API or schema change.
 
 #### Automated
 
-- [x] 2.1 Linting passes: `npm run lint`
-- [x] 2.2 Production build passes: `npm run build`
-- [x] 2.3 Saved-route contract checks still pass: `npm run check:saved-routes`
-- [x] 2.4 The removed inline success states are gone: `rg "setSaved|setUpdated|setRemovedNotice|removedNotice" src/components/ride-search` returns no matches
-- [x] 2.5 No starter-palette utilities remain: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|emerald-[0-9]|amber-[0-9]|bg-slate-900" src/components` returns no matches
-- [x] 2.6 `useScrollToResults` and the panel both use the shared helper: `rg "scrollIntoViewBelowLg" src/components` shows the definition, `useScrollToResults.ts` and `RideSearch.tsx`
+- [x] 2.1 Linting passes: `npm run lint` — a9546cb
+- [x] 2.2 Production build passes: `npm run build` — a9546cb
+- [x] 2.3 Saved-route contract checks still pass: `npm run check:saved-routes` — a9546cb
+- [x] 2.4 The removed inline success states are gone: `rg "setSaved|setUpdated|setRemovedNotice|removedNotice" src/components/ride-search` returns no matches — a9546cb
+- [x] 2.5 No starter-palette utilities remain: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|emerald-[0-9]|amber-[0-9]|bg-slate-900" src/components` returns no matches — a9546cb
+- [x] 2.6 `useScrollToResults` and the panel both use the shared helper: `rg "scrollIntoViewBelowLg" src/components` shows the definition, `useScrollToResults.ts` and `RideSearch.tsx` — a9546cb
 
 #### Manual
 
-- [x] 2.7 Saving a route shows the snackbar "Saved"; updating shows "Updated"; deleting shows "Route deleted"; each disappears after about 5 seconds, stays while hovered or focused, and "Dismiss" closes it; a second action replaces the first message
-- [x] 2.8 Deleting or updating a route that was already deleted in another tab shows "This route no longer exists." in the snackbar and removes the item as before
-- [x] 2.9 Validation errors, the duplicate-name and limit errors, the delete failure, the sign-in prompt and the list "Try again" still appear inline and do not use the snackbar
-- [x] 2.10 A screen reader announces the snackbar text once when it appears (or the accessibility tree shows the live region updating)
-- [x] 2.11 At 375 px, tapping a route row scrolls the map panel to the top of the screen (instantly with reduced motion on), the route is loaded on the map and the row shows "Selected"; tapping Edit does not scroll; at 1280 px nothing scrolls on tap
-- [x] 2.12 At 375 px the snackbar sits above the bottom edge (and above the safe area), does not overflow horizontally and does not hide the form field being edited; when the "Find ride windows" button is pinned in view the snackbar may cover it briefly and the button stays reachable after it dismisses
-- [x] 2.13 No regression: place points, drag a marker, run a search, and save, load, edit and delete routes at 375 and 1280 px
-- [x] 2.14 Final pass at 375, 768 and 1280 px: no horizontal scroll, the whole panel works by keyboard alone, text contrast meets WCAG AA
+- [x] 2.7 Saving a route shows the snackbar "Saved"; updating shows "Updated"; deleting shows "Route deleted"; each disappears after about 5 seconds, stays while hovered or focused, and "Dismiss" closes it; a second action replaces the first message — a9546cb
+- [x] 2.8 Deleting or updating a route that was already deleted in another tab shows "This route no longer exists." in the snackbar and removes the item as before — a9546cb
+- [x] 2.9 Validation errors, the duplicate-name and limit errors, the delete failure, the sign-in prompt and the list "Try again" still appear inline and do not use the snackbar — a9546cb
+- [x] 2.10 A screen reader announces the snackbar text once when it appears (or the accessibility tree shows the live region updating) — a9546cb
+- [x] 2.11 At 375 px, tapping a route row scrolls the map panel to the top of the screen (instantly with reduced motion on), the route is loaded on the map and the row shows "Selected"; tapping Edit does not scroll; at 1280 px nothing scrolls on tap — a9546cb
+- [x] 2.12 At 375 px the snackbar sits above the bottom edge (and above the safe area), does not overflow horizontally and does not hide the form field being edited; when the "Find ride windows" button is pinned in view the snackbar may cover it briefly and the button stays reachable after it dismisses — a9546cb
+- [x] 2.13 No regression: place points, drag a marker, run a search, and save, load, edit and delete routes at 375 and 1280 px — a9546cb
+- [x] 2.14 Final pass at 375, 768 and 1280 px: no horizontal scroll, the whole panel works by keyboard alone, text contrast meets WCAG AA — a9546cb
