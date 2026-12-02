@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { scrollIntoViewBelowLg } from "@/components/hooks/scrollIntoViewBelowLg";
 import { useRideWindowSearch } from "@/components/hooks/useRideWindowSearch";
 import { useScrollToResults } from "@/components/hooks/useScrollToResults";
 import { RideSearchForm } from "@/components/ride-search/RideSearchForm";
@@ -14,6 +15,7 @@ const panelClass = "min-w-0 rounded-2xl bg-surface-container p-4 sm:p-6";
 export default function RideSearch() {
   const { state, search } = useRideWindowSearch();
   const resultsRef = useRef<HTMLDivElement>(null);
+  const formPanelRef = useRef<HTMLDivElement>(null);
   useScrollToResults(state, resultsRef);
   const [criteria, setCriteria] = useState<RideCriteria>(DEFAULT_CRITERIA);
   const [route, setRoute] = useState<RoutePickerValue>({ start: null, turnaround: null });
@@ -29,7 +31,7 @@ export default function RideSearch() {
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-      <div className={panelClass}>
+      <div ref={formPanelRef} className={cn(panelClass, "scroll-mt-6")}>
         <RideSearchForm
           busyLabel={busyLabel}
           criteria={criteria}
@@ -45,7 +47,14 @@ export default function RideSearch() {
           <RideSearchResults state={state} />
         </div>
         <div className={panelClass}>
-          <SavedRoutesPanel route={route} criteria={criteria} onSelect={handleSelectSaved} />
+          <SavedRoutesPanel
+            route={route}
+            criteria={criteria}
+            onSelect={handleSelectSaved}
+            onReveal={() => {
+              scrollIntoViewBelowLg(formPanelRef.current);
+            }}
+          />
         </div>
       </div>
     </div>

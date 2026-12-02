@@ -1,8 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { scrollIntoViewBelowLg } from "@/components/hooks/scrollIntoViewBelowLg";
 import type { RideSearchState } from "@/components/hooks/useRideWindowSearch";
-
-const BELOW_LG_QUERY = "(max-width: 1023px)";
-const REDUCE_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /**
  * Scrolls the results wrapper into view when a search finishes on a phone.
@@ -16,9 +14,6 @@ export function useScrollToResults(state: RideSearchState, resultsRef: RefObject
     previousStatus.current = state.status;
     if (previous === state.status) return;
     if (state.status !== "success" && state.status !== "error") return;
-    if (!window.matchMedia(BELOW_LG_QUERY).matches) return;
-
-    const behavior = window.matchMedia(REDUCE_MOTION_QUERY).matches ? "auto" : "smooth";
-    resultsRef.current?.scrollIntoView({ block: "start", behavior });
+    scrollIntoViewBelowLg(resultsRef.current);
   }, [resultsRef, state.status]);
 }

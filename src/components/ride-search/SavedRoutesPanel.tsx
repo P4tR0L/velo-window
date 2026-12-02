@@ -5,6 +5,7 @@ import { formatHour } from "@/components/ride-search/format";
 import type { RoutePickerValue } from "@/components/ride-search/RoutePicker";
 import { Button } from "@/components/ui/button";
 import { actionButtonClass, controlClass, fieldLabelClass, iconButtonClass } from "@/components/ui/field-styles";
+import { Snackbar, type SnackbarNotice } from "@/components/ui/Snackbar";
 import { compassPoint } from "@/lib/recommendation/compass";
 import { distanceKm, initialBearingDeg, type RoutePoint } from "@/lib/route/geometry";
 import { routeProblem } from "@/lib/route/validate-route";
@@ -18,6 +19,9 @@ const NOTES_SNIPPET_LENGTH = 80;
 const PLACE_POINTS_LINE = "Place a start and a turnaround on the map first";
 const SIGN_IN_LEAD = "Sign in to save routes.";
 const ROUTE_GONE_TEXT = "This route no longer exists.";
+const SAVED_NOTICE = "Saved";
+const UPDATED_NOTICE = "Updated";
+const DELETED_NOTICE = "Route deleted";
 const CRITERIA_LABEL = "Also save my current ride criteria";
 const CRITERIA_LABEL_EDIT = "Also save my current ride criteria. Untick to remove the saved criteria.";
 
@@ -118,9 +122,10 @@ interface Props {
   route: RoutePickerValue;
   criteria: RideCriteria;
   onSelect: (route: SavedRoute) => void;
+  onReveal: () => void;
 }
 
-export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
+export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props) {
   const { listState, routes, save, update, remove } = useSavedRoutes();
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
@@ -129,14 +134,12 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
   const [notesChecked, setNotesChecked] = useState(false);
   const [routeChecked, setRouteChecked] = useState(false);
   const [serverCode, setServerCode] = useState<SavedRouteErrorCode | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [updated, setUpdated] = useState(false);
+  const [notice, setNotice] = useState<SnackbarNotice | null>(null);
   const [saving, setSaving] = useState(false);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [deleteCode, setDeleteCode] = useState<{ id: string; code: SavedRouteErrorCode } | null>(null);
-  const [removedNotice, setRemovedNotice] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const savingRef = useRef(false);
   const removingRef = useRef(false);
@@ -164,11 +167,12 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
   if (editingId !== null) submitLabel = "Update route";
   if (saving) submitLabel = editingId !== null ? "Updating…" : "Saving…";
 
+  function showNotice(text: string) {
+    setNotice((current) => ({ key: (current?.key ?? 0) + 1, text }));
+  }
+
   function clearStatus() {
     setServerCode(null);
-    setSaved(false);
-    setUpdated(false);
-    setRemovedNotice(false);
   }
 
   function resetEntry() {
@@ -178,8 +182,6 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
     setNameChecked(false);
     setNotesChecked(false);
     setRouteChecked(false);
-    setSaved(false);
-    setUpdated(false);
     setServerCode(null);
   }
 
@@ -187,7 +189,6 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
     editingIdRef.current = null;
     setEditingId(null);
     resetEntry();
-    setRemovedNotice(false);
   }
 
   function handleCancelEdit() {
@@ -218,7 +219,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
   function handleLoad(savedRoute: SavedRoute) {
     setChosenId(savedRoute.id);
     onSelect(savedRoute);
-    setRemovedNotice(false);
+    onReveal();
     if (editingId !== null && editingId !== savedRoute.id) {
       pendingFocus.current = { id: editingId, target: "edit" };
       leaveEdit();
@@ -230,7 +231,6 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
     setEditingId(savedRoute.id);
     setConfirmingId(null);
     setDeleteCode(null);
-    setRemovedNotice(false);
     setName(savedRoute.name);
     setNotes(savedRoute.notes ?? "");
     setIncludeCriteria(savedRoute.criteria !== null);
@@ -238,8 +238,6 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
     setNotesChecked(false);
     setRouteChecked(false);
     setServerCode(null);
-    setSaved(false);
-    setUpdated(false);
     setChosenId(savedRoute.id);
     onSelect(savedRoute);
   }
@@ -270,14 +268,14 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
           if (editingIdRef.current === id) leaveEdit();
           setConfirmingId(null);
           setDeleteCode(null);
-          setRemovedNotice(false);
+          showNotice(DELETED_NOTICE);
           return;
         }
         if (outcome.code === "ROUTE_NOT_FOUND") {
           if (editingIdRef.current === id) leaveEdit();
           setConfirmingId(null);
           setDeleteCode(null);
-          setRemovedNotice(true);
+          showNotice(ROUTE_GONE_TEXT);
           return;
         }
         setDeleteCode({ id, code: outcome.code });
@@ -295,8 +293,6 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
 
     const submittedEditId = editingId;
     setServerCode(null);
-    setSaved(false);
-    setUpdated(false);
     setNameChecked(true);
     setNotesChecked(true);
     setRouteChecked(true);
@@ -323,17 +319,17 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
         if (outcome.ok) {
           if (submittedEditId === null) {
             resetEntry();
-            setSaved(true);
+            showNotice(SAVED_NOTICE);
           } else {
             pendingFocus.current = { id: submittedEditId, target: "edit" };
             leaveEdit();
-            setUpdated(true);
+            showNotice(UPDATED_NOTICE);
           }
           return;
         }
         if (submittedEditId !== null && outcome.code === "ROUTE_NOT_FOUND") {
           leaveEdit();
-          setServerCode(outcome.code);
+          showNotice(ROUTE_GONE_TEXT);
           return;
         }
         setServerCode(outcome.code);
@@ -418,8 +414,6 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
 
       <div aria-live="polite" className="space-y-1">
         <p className="text-on-surface-variant text-xs break-words">{currentRouteLine(route)}</p>
-        {saved && <p className="text-on-surface-variant text-xs">Saved</p>}
-        {updated && <p className="text-on-surface-variant text-xs">Updated</p>}
         {shownRouteError && (
           <p role="alert" className="text-destructive text-xs break-words">
             {shownRouteError}
@@ -466,7 +460,6 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
 
       <div className="min-w-0 space-y-2">
         <div aria-live="polite" className="space-y-2">
-          {removedNotice && <p className="text-destructive text-xs break-words">{ROUTE_GONE_TEXT}</p>}
           {listState.status === "loading" && <p className="text-on-surface-variant text-sm">Loading saved routes…</p>}
           {listState.status === "error" && (
             <div className="space-y-2">
@@ -598,6 +591,12 @@ export function SavedRoutesPanel({ route, criteria, onSelect }: Props) {
           </ul>
         )}
       </div>
+      <Snackbar
+        notice={notice}
+        onDismiss={() => {
+          setNotice(null);
+        }}
+      />
     </section>
   );
 }

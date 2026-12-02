@@ -240,41 +240,41 @@ None. No data, API or schema change.
 
 #### Automated
 
-- [x] 1.1 Linting passes: `npm run lint`
-- [x] 1.2 Production build passes: `npm run build`
-- [x] 1.3 Saved-route contract checks still pass: `npm run check:saved-routes`
-- [x] 1.4 No starter-palette utilities in the panel or the shared styles: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|emerald-[0-9]|amber-[0-9]|bg-slate-900" src/components/ride-search src/components/ui` returns no matches
-- [x] 1.5 The shared icon style exists and is used: `rg "iconButtonClass" src/components` shows the definition and the panel
+- [x] 1.1 Linting passes: `npm run lint` — 2961bed
+- [x] 1.2 Production build passes: `npm run build` — 2961bed
+- [x] 1.3 Saved-route contract checks still pass: `npm run check:saved-routes` — 2961bed
+- [x] 1.4 No starter-palette utilities in the panel or the shared styles: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|emerald-[0-9]|amber-[0-9]|bg-slate-900" src/components/ride-search src/components/ui` returns no matches — 2961bed
+- [x] 1.5 The shared icon style exists and is used: `rg "iconButtonClass" src/components` shows the definition and the panel — 2961bed
 
 #### Manual
 
-- [x] 1.6 At 1280 px and 375 px the panel shows, in order: heading, "Save current route" form, then the compact rows; nothing scrolls horizontally and long names truncate or wrap without pushing the icon buttons off the row
-- [x] 1.7 A route with criteria and notes is still readable in its row (route line, criteria line, notes snippet); a route is roughly half as tall as before
-- [x] 1.8 Edit (pencil) opens the form directly under that route titled "Editing <name>" with "Update route" and "Cancel", the top form is hidden, and the route is loaded on the map; updating, cancelling, editing another route and deleting the edited route all behave as before
-- [x] 1.9 Closing the inline form (Update, Cancel) puts keyboard focus on that route's Edit button; Tab order inside the panel is heading, save form, then each route's row, Edit, Delete (and the inline form after its row)
-- [x] 1.10 Delete (trash) opens the tonal confirm with focus on Cancel; Cancel returns focus to the Delete button; confirming deletes the route and it stays gone after a reload; a failed delete still shows its error inline
-- [x] 1.11 With zero routes the empty-list text reads "...name the route above, and save it."; with a list load error, "Try again" still works
-- [x] 1.12 Saving a new route and a duplicate-name, 21st-route and sign-out error all behave as before, with their messages inline
-- [x] 1.13 Icon buttons' names are announced with the route name (screen reader or accessibility tree), focus rings are visible, and body text meets WCAG AA contrast
+- [x] 1.6 At 1280 px and 375 px the panel shows, in order: heading, "Save current route" form, then the compact rows; nothing scrolls horizontally and long names truncate or wrap without pushing the icon buttons off the row — 2961bed
+- [x] 1.7 A route with criteria and notes is still readable in its row (route line, criteria line, notes snippet); a route is roughly half as tall as before — 2961bed
+- [x] 1.8 Edit (pencil) opens the form directly under that route titled "Editing <name>" with "Update route" and "Cancel", the top form is hidden, and the route is loaded on the map; updating, cancelling, editing another route and deleting the edited route all behave as before — 2961bed
+- [x] 1.9 Closing the inline form (Update, Cancel) puts keyboard focus on that route's Edit button; Tab order inside the panel is heading, save form, then each route's row, Edit, Delete (and the inline form after its row) — 2961bed
+- [x] 1.10 Delete (trash) opens the tonal confirm with focus on Cancel; Cancel returns focus to the Delete button; confirming deletes the route and it stays gone after a reload; a failed delete still shows its error inline — 2961bed
+- [x] 1.11 With zero routes the empty-list text reads "...name the route above, and save it."; with a list load error, "Try again" still works — 2961bed
+- [x] 1.12 Saving a new route and a duplicate-name, 21st-route and sign-out error all behave as before, with their messages inline — 2961bed
+- [x] 1.13 Icon buttons' names are announced with the route name (screen reader or accessibility tree), focus rings are visible, and body text meets WCAG AA contrast — 2961bed
 
 ### Phase 2: Snackbar feedback and phone map reveal
 
 #### Automated
 
-- [ ] 2.1 Linting passes: `npm run lint`
-- [ ] 2.2 Production build passes: `npm run build`
-- [ ] 2.3 Saved-route contract checks still pass: `npm run check:saved-routes`
-- [ ] 2.4 The removed inline success states are gone: `rg "setSaved|setUpdated|setRemovedNotice|removedNotice" src/components/ride-search` returns no matches
-- [ ] 2.5 No starter-palette utilities remain: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|emerald-[0-9]|amber-[0-9]|bg-slate-900" src/components` returns no matches
-- [ ] 2.6 `useScrollToResults` and the panel both use the shared helper: `rg "scrollIntoViewBelowLg" src/components` shows the definition, `useScrollToResults.ts` and `RideSearch.tsx`
+- [x] 2.1 Linting passes: `npm run lint`
+- [x] 2.2 Production build passes: `npm run build`
+- [x] 2.3 Saved-route contract checks still pass: `npm run check:saved-routes`
+- [x] 2.4 The removed inline success states are gone: `rg "setSaved|setUpdated|setRemovedNotice|removedNotice" src/components/ride-search` returns no matches
+- [x] 2.5 No starter-palette utilities remain: `rg "bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|emerald-[0-9]|amber-[0-9]|bg-slate-900" src/components` returns no matches
+- [x] 2.6 `useScrollToResults` and the panel both use the shared helper: `rg "scrollIntoViewBelowLg" src/components` shows the definition, `useScrollToResults.ts` and `RideSearch.tsx`
 
 #### Manual
 
-- [ ] 2.7 Saving a route shows the snackbar "Saved"; updating shows "Updated"; deleting shows "Route deleted"; each disappears after about 5 seconds, stays while hovered or focused, and "Dismiss" closes it; a second action replaces the first message
-- [ ] 2.8 Deleting or updating a route that was already deleted in another tab shows "This route no longer exists." in the snackbar and removes the item as before
-- [ ] 2.9 Validation errors, the duplicate-name and limit errors, the delete failure, the sign-in prompt and the list "Try again" still appear inline and do not use the snackbar
-- [ ] 2.10 A screen reader announces the snackbar text once when it appears (or the accessibility tree shows the live region updating)
-- [ ] 2.11 At 375 px, tapping a route row scrolls the map panel to the top of the screen (instantly with reduced motion on), the route is loaded on the map and the row shows "Selected"; tapping Edit does not scroll; at 1280 px nothing scrolls on tap
-- [ ] 2.12 At 375 px the snackbar sits above the bottom edge (and above the safe area), does not overflow horizontally and does not hide the form field being edited; when the "Find ride windows" button is pinned in view the snackbar may cover it briefly and the button stays reachable after it dismisses
-- [ ] 2.13 No regression: place points, drag a marker, run a search, and save, load, edit and delete routes at 375 and 1280 px
-- [ ] 2.14 Final pass at 375, 768 and 1280 px: no horizontal scroll, the whole panel works by keyboard alone, text contrast meets WCAG AA
+- [x] 2.7 Saving a route shows the snackbar "Saved"; updating shows "Updated"; deleting shows "Route deleted"; each disappears after about 5 seconds, stays while hovered or focused, and "Dismiss" closes it; a second action replaces the first message
+- [x] 2.8 Deleting or updating a route that was already deleted in another tab shows "This route no longer exists." in the snackbar and removes the item as before
+- [x] 2.9 Validation errors, the duplicate-name and limit errors, the delete failure, the sign-in prompt and the list "Try again" still appear inline and do not use the snackbar
+- [x] 2.10 A screen reader announces the snackbar text once when it appears (or the accessibility tree shows the live region updating)
+- [x] 2.11 At 375 px, tapping a route row scrolls the map panel to the top of the screen (instantly with reduced motion on), the route is loaded on the map and the row shows "Selected"; tapping Edit does not scroll; at 1280 px nothing scrolls on tap
+- [x] 2.12 At 375 px the snackbar sits above the bottom edge (and above the safe area), does not overflow horizontally and does not hide the form field being edited; when the "Find ride windows" button is pinned in view the snackbar may cover it briefly and the button stays reachable after it dismisses
+- [x] 2.13 No regression: place points, drag a marker, run a search, and save, load, edit and delete routes at 375 and 1280 px
+- [x] 2.14 Final pass at 375, 768 and 1280 px: no horizontal scroll, the whole panel works by keyboard alone, text contrast meets WCAG AA
