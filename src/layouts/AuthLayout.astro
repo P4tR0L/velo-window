@@ -6,9 +6,12 @@ import { cn } from "@/lib/utils";
 interface Props {
   title: string;
   heading: string;
+  align?: "left" | "center";
 }
 
-const { title, heading } = Astro.props;
+const { title, heading, align = "left" } = Astro.props;
+
+const headingClass = cn("text-on-surface mb-6 text-2xl font-normal", align === "center" ? "text-center" : "text-left");
 ---
 
 <Layout title={title}>
@@ -16,7 +19,8 @@ const { title, heading } = Astro.props;
     <AppBar />
     <main class:list={[cn("flex w-full flex-1 items-start justify-center px-4 pt-6 pb-8", "sm:items-center sm:py-6")]}>
       <div class="bg-surface-container w-full max-w-sm rounded-2xl p-6 sm:p-8">
-        <h1 class="text-on-surface mb-6 text-left text-2xl font-normal">{heading}</h1>
+        <slot name="leading" />
+        <h1 class:list={[headingClass]}>{heading}</h1>
         <slot />
       </div>
     </main>

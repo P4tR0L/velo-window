@@ -1,36 +1,50 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import AuthLayout from "@/layouts/AuthLayout.astro";
+import { CircleCheck, Mail } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const isAutoConfirmed = import.meta.env.DEV;
 
 const content = isAutoConfirmed
   ? {
-      emoji: "✅",
+      icon: CircleCheck,
+      iconCircleClass: "bg-success-container text-on-success-container",
       heading: "Registration successful",
       description: "Your account has been created. You can now sign in.",
       linkText: "Go to sign in",
     }
   : {
-      emoji: "📧",
+      icon: Mail,
+      iconCircleClass: "bg-primary-container text-on-primary-container",
       heading: "Check your email",
       description: "We've sent a confirmation link to your email address. Click it to activate your account.",
       linkText: "Back to sign in",
     };
+
+const Icon = content.icon;
+
+const iconCircleClass = cn(
+  "mb-4 inline-flex size-12 items-center justify-center rounded-full",
+  content.iconCircleClass,
+);
+
+const linkClass = cn(
+  "text-primary inline-flex min-h-11 items-center justify-center rounded-lg px-2",
+  "underline-offset-4 hover:underline",
+  "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
+);
 ---
 
-<Layout title={content.heading}>
-  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
-    <div
-      class="w-full max-w-sm rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl"
-    >
-      <div class="mb-4 text-5xl">{content.emoji}</div>
-      <h1 class="mb-3 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-2xl font-bold text-transparent">
-        {content.heading}
-      </h1>
-      <p class="mb-6 text-blue-100/80">{content.description}</p>
-      <a href="/auth/signin" class="text-sm text-purple-300 hover:underline">
-        {content.linkText}
-      </a>
+<AuthLayout title={content.heading} heading={content.heading} align="center">
+  <div slot="leading" class="text-center">
+    <div class:list={[iconCircleClass]}>
+      <Icon aria-hidden="true" className="size-6" />
     </div>
   </div>
-</Layout>
+  <p class="text-on-surface-variant mb-6 text-center">{content.description}</p>
+  <p class="text-center text-sm">
+    <a href="/auth/signin" class:list={[linkClass]}>
+      {content.linkText}
+    </a>
+  </p>
+</AuthLayout>

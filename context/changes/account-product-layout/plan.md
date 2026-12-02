@@ -221,34 +221,34 @@ None. No data, API or schema change.
 
 #### Automated
 
-- [x] 1.1 Linting passes: `npm run lint`
-- [x] 1.2 Production build passes: `npm run build`
-- [x] 1.3 No starter-palette utilities remain in the sign-in and sign-up screens or the form parts: `rg "bg-cosmic|bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|from-blue-200|text-white|white/[0-9]" src/components/auth src/layouts/AuthLayout.astro src/pages/auth/signin.astro src/pages/auth/signup.astro src/components/AppBar.astro` returns no matches
-- [x] 1.4 The signed-out app bar links are gone: `rg "auth/signin|auth/signup" src/components/AppBar.astro` returns no matches
+- [x] 1.1 Linting passes: `npm run lint` — 5929230
+- [x] 1.2 Production build passes: `npm run build` — 5929230
+- [x] 1.3 No starter-palette utilities remain in the sign-in and sign-up screens or the form parts: `rg "bg-cosmic|bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|from-blue-200|text-white|white/[0-9]" src/components/auth src/layouts/AuthLayout.astro src/pages/auth/signin.astro src/pages/auth/signup.astro src/components/AppBar.astro` returns no matches — 5929230
+- [x] 1.4 The signed-out app bar links are gone: `rg "auth/signin|auth/signup" src/components/AppBar.astro` returns no matches — 5929230
 
 #### Manual
 
-- [x] 1.5 At 1280 px, `/auth/signin` and `/auth/signup` show the "Velo Window" app bar (wordmark only) and a centered dark tonal card; at 375 px the card sits near the top and nothing scrolls horizontally
-- [x] 1.6 Signing in with a valid account lands on the planner at `/`; a wrong password shows the server error in the error panel; empty or invalid fields show the same validation messages as before, with the field outline in the error color
-- [x] 1.7 Signing up with a new account ends on `/auth/confirm-email`; the "N more characters needed" hint shows while typing a short password; mismatched passwords show their message
-- [x] 1.8 The show/hide password toggle works on all password fields by mouse, touch and keyboard
-- [x] 1.9 With the on-screen keyboard open at phone size (device emulation, and a real phone if available), the focused field and the submit button stay reachable
-- [x] 1.10 Browser autofilled values stay legible on the dark field background
-- [x] 1.11 Tab order follows the visual order, every control shows a visible focus ring, and body text meets WCAG AA contrast
-- [x] 1.12 A signed-in visitor opening `/auth/signin` sees the signed-in app bar (email and "Sign out") and the form still renders
+- [x] 1.5 At 1280 px, `/auth/signin` and `/auth/signup` show the "Velo Window" app bar (wordmark only) and a centered dark tonal card; at 375 px the card sits near the top and nothing scrolls horizontally — 5929230
+- [x] 1.6 Signing in with a valid account lands on the planner at `/`; a wrong password shows the server error in the error panel; empty or invalid fields show the same validation messages as before, with the field outline in the error color — 5929230
+- [x] 1.7 Signing up with a new account ends on `/auth/confirm-email`; the "N more characters needed" hint shows while typing a short password; mismatched passwords show their message — 5929230
+- [x] 1.8 The show/hide password toggle works on all password fields by mouse, touch and keyboard — 5929230
+- [x] 1.9 With the on-screen keyboard open at phone size (device emulation, and a real phone if available), the focused field and the submit button stay reachable — 5929230
+- [x] 1.10 Browser autofilled values stay legible on the dark field background — 5929230
+- [x] 1.11 Tab order follows the visual order, every control shows a visible focus ring, and body text meets WCAG AA contrast — 5929230
+- [x] 1.12 A signed-in visitor opening `/auth/signin` sees the signed-in app bar (email and "Sign out") and the form still renders — 5929230
 
 ### Phase 2: Confirm-email and starter cleanup
 
 #### Automated
 
-- [ ] 2.1 Linting passes: `npm run lint`
-- [ ] 2.2 Production build passes: `npm run build`
-- [ ] 2.3 No starter-palette utilities remain in any account screen, form part or the global styles: `rg "bg-cosmic|bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|from-blue-200|text-white" src` returns no matches
-- [ ] 2.4 No emoji glyph remains in the confirm-email page: `rg "emoji" src/pages/auth/confirm-email.astro` returns no matches
+- [x] 2.1 Linting passes: `npm run lint`
+- [x] 2.2 Production build passes: `npm run build`
+- [x] 2.3 No starter-palette utilities remain in any account screen, form part or the global styles: `rg "bg-cosmic|bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|from-blue-200|text-white" src` returns no matches
+- [x] 2.4 No emoji glyph remains in the confirm-email page: `rg "emoji" src/pages/auth/confirm-email.astro` returns no matches
 
 #### Manual
 
-- [ ] 2.5 `/auth/confirm-email` in dev shows the check icon variant ("Registration successful"); in a production build (`npm run preview`) it shows the mail icon variant ("Check your email"); the heading, description and link copy are unchanged
-- [ ] 2.6 The sign-up flow end to end: sign up, land on confirm-email, follow the link back to sign in, sign in, reach the planner, sign out and land on the sign-in page
-- [ ] 2.7 Final pass at 375, 768 and 1280 px on all three screens: no horizontal scroll, the whole flow works by keyboard alone, text contrast meets WCAG AA, and the look matches the planner (same surface, primary color and Roboto)
-- [ ] 2.8 The planner at `/` still renders as before (app bar unchanged when signed in)
+- [x] 2.5 `/auth/confirm-email` in dev shows the check icon variant ("Registration successful"); in a production build (`npm run preview`) it shows the mail icon variant ("Check your email"); the heading, description and link copy are unchanged
+- [x] 2.6 The sign-up flow end to end: sign up, land on confirm-email, follow the link back to sign in, sign in, reach the planner, sign out and land on the sign-in page
+- [x] 2.7 Final pass at 375, 768 and 1280 px on all three screens: no horizontal scroll, the whole flow works by keyboard alone, text contrast meets WCAG AA, and the look matches the planner (same surface, primary color and Roboto)
+- [x] 2.8 The planner at `/` still renders as before (app bar unchanged when signed in)
