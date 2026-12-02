@@ -1,7 +1,7 @@
 ---
 change_id: account-product-layout
 title: Account screens on the product layout
-status: implementing
+status: implemented
 created: 2026-12-01
 updated: 2026-12-02
 ---

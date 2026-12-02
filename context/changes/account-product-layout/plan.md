@@ -241,14 +241,14 @@ None. No data, API or schema change.
 
 #### Automated
 
-- [x] 2.1 Linting passes: `npm run lint`
-- [x] 2.2 Production build passes: `npm run build`
-- [x] 2.3 No starter-palette utilities remain in any account screen, form part or the global styles: `rg "bg-cosmic|bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|from-blue-200|text-white" src` returns no matches
-- [x] 2.4 No emoji glyph remains in the confirm-email page: `rg "emoji" src/pages/auth/confirm-email.astro` returns no matches
+- [x] 2.1 Linting passes: `npm run lint` — 6febc82
+- [x] 2.2 Production build passes: `npm run build` — 6febc82
+- [x] 2.3 No starter-palette utilities remain in any account screen, form part or the global styles: `rg "bg-cosmic|bg-white/|text-blue-100|border-white/|purple-[0-9]|red-[0-9]|from-blue-200|text-white" src` returns no matches — 6febc82
+- [x] 2.4 No emoji glyph remains in the confirm-email page: `rg "emoji" src/pages/auth/confirm-email.astro` returns no matches — 6febc82
 
 #### Manual
 
-- [x] 2.5 `/auth/confirm-email` in dev shows the check icon variant ("Registration successful"); in a production build (`npm run preview`) it shows the mail icon variant ("Check your email"); the heading, description and link copy are unchanged
-- [x] 2.6 The sign-up flow end to end: sign up, land on confirm-email, follow the link back to sign in, sign in, reach the planner, sign out and land on the sign-in page
-- [x] 2.7 Final pass at 375, 768 and 1280 px on all three screens: no horizontal scroll, the whole flow works by keyboard alone, text contrast meets WCAG AA, and the look matches the planner (same surface, primary color and Roboto)
-- [x] 2.8 The planner at `/` still renders as before (app bar unchanged when signed in)
+- [x] 2.5 `/auth/confirm-email` in dev shows the check icon variant ("Registration successful"); in a production build (`npm run preview`) it shows the mail icon variant ("Check your email"); the heading, description and link copy are unchanged — 6febc82
+- [x] 2.6 The sign-up flow end to end: sign up, land on confirm-email, follow the link back to sign in, sign in, reach the planner, sign out and land on the sign-in page — 6febc82
+- [x] 2.7 Final pass at 375, 768 and 1280 px on all three screens: no horizontal scroll, the whole flow works by keyboard alone, text contrast meets WCAG AA, and the look matches the planner (same surface, primary color and Roboto) — 6febc82
+- [x] 2.8 The planner at `/` still renders as before (app bar unchanged when signed in) — 6febc82
