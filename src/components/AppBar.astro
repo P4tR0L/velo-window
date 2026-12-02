@@ -14,7 +14,7 @@ const actionClass = cn(
   <div class="flex min-h-16 flex-nowrap items-center justify-between gap-3 px-4">
     <a href="/" class:list={[cn(actionClass, "text-on-surface px-2 text-base")]}> Velo Window </a>
     {
-      user ? (
+      user && (
         <div class="flex min-w-0 items-center gap-2">
           <span class="text-on-surface-variant hidden min-w-0 truncate text-sm sm:block">{user.email}</span>
           <form method="POST" action="/api/auth/signout" class="flex shrink-0">
@@ -22,15 +22,6 @@ const actionClass = cn(
               Sign out
             </button>
           </form>
-        </div>
-      ) : (
-        <div class="flex shrink-0 items-center gap-1">
-          <a href="/auth/signin" class:list={[actionClass]}>
-            Sign in
-          </a>
-          <a href="/auth/signup" class:list={[actionClass]}>
-            Sign up
-          </a>
         </div>
       )
     }

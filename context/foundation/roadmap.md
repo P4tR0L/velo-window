@@ -3,7 +3,7 @@ project: Velo Window
 version: 3
 status: draft
 created: 2026-11-17
-updated: 2026-12-01
+updated: 2026-12-02
 prd_version: "—"
 main_goal: quality
 top_blocker: none
@@ -47,7 +47,7 @@ A cyclist can already define an out-and-back route, find hours that match their 
 | ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | ------- |
 | S-01 | planner-product-layout       | place a start and a turnaround, see the matching windows, and read the assessment on one dark Material page understandable on a phone | —             | MS-01, MS-02, MS-04 | done |
 | S-02 | home-product-layout          | open the app directly on that one page, with the starter welcome gone                                                   | S-01          | MS-01, MS-03, MS-04 | done |
-| S-03 | account-product-layout       | create an account and sign in in the same dark Material style                                                            | S-01          | MS-01, MS-03, MS-04 | proposed |
+| S-03 | account-product-layout       | create an account and sign in in the same dark Material style                                                            | S-01          | MS-01, MS-03, MS-04 | in-progress |
 | S-04 | saved-routes-product-layout  | browse, select, edit, and delete saved routes on that same page                                                          | S-01          | MS-03, MS-04   | proposed |
 
 ## Baseline
@@ -104,7 +104,7 @@ None in this milestone. The interface stack, API, data, auth, and deploy are alr
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Sign-in stays a gate in front of the one page, in the same dark Material style, once that style exists on the planner.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-04: Saved routes on the product layout
 
