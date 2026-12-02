@@ -48,7 +48,7 @@ A cyclist can already define an out-and-back route, find hours that match their 
 | S-01 | planner-product-layout       | place a start and a turnaround, see the matching windows, and read the assessment on one dark Material page understandable on a phone | —             | MS-01, MS-02, MS-04 | done |
 | S-02 | home-product-layout          | open the app directly on that one page, with the starter welcome gone                                                   | S-01          | MS-01, MS-03, MS-04 | done |
 | S-03 | account-product-layout       | create an account and sign in in the same dark Material style                                                            | S-01          | MS-01, MS-03, MS-04 | done |
-| S-04 | saved-routes-product-layout  | browse, select, edit, and delete saved routes on that same page                                                          | S-01          | MS-03, MS-04   | proposed |
+| S-04 | saved-routes-product-layout  | browse, select, edit, and delete saved routes on that same page                                                          | S-01          | MS-03, MS-04   | in-progress |
 
 ## Baseline
 
@@ -116,7 +116,7 @@ None in this milestone. The interface stack, API, data, auth, and deploy are alr
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The saved-route panel stays on the one planner page, so it follows S-01 rather than becoming its own screen. Browse, edit, and delete stay together because they are that same panel.
-- **Status:** proposed
+- **Status:** in-progress
 
 ## Backlog Handoff
 

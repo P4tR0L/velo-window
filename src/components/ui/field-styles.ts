@@ -15,4 +15,10 @@ export const actionButtonClass = cn(
   "disabled:cursor-not-allowed disabled:opacity-50",
 );
 
+export const iconButtonClass = cn(
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-transparent text-on-surface-variant",
+  "transition-colors hover:bg-surface-container-high focus:ring-2 focus:ring-ring focus:outline-none",
+  "disabled:cursor-not-allowed disabled:opacity-50",
+);
+
 export const fieldLabelClass = cn("mb-1 block text-sm text-on-surface-variant");
