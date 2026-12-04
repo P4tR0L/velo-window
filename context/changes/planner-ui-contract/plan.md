@@ -449,13 +449,13 @@ No data or API migration. The one visible delta list for review: verdict chips a
 
 #### Automated
 
-- [x] 5.1 Linting passes on the repo: `npm run lint`
-- [x] 5.2 Build passes: `npm run build`
-- [x] 5.3 The rule fires on a probe: create `src/components/ride-search/_probe.tsx` containing `export const probe = "bg-blue-500 text-on-surface #fff";`, run `npx eslint src/components/ride-search/_probe.tsx` and see a `no-restricted-syntax` error, then delete the probe file
-- [x] 5.4 The rule block is documented: `rg -n "UI contract" AGENTS.md` prints one line
-- [x] 5.5 Final Material-name scan over `src` prints nothing, and the literal-value scan over the planner paths lists only the accepted lines from Phase 2
+- [x] 5.1 Linting passes on the repo: `npm run lint` — 066f571
+- [x] 5.2 Build passes: `npm run build` — 066f571
+- [x] 5.3 The rule fires on a probe: create `src/components/ride-search/_probe.tsx` containing `export const probe = "bg-blue-500 text-on-surface #fff";`, run `npx eslint src/components/ride-search/_probe.tsx` and see a `no-restricted-syntax` error, then delete the probe file — 066f571
+- [x] 5.4 The rule block is documented: `rg -n "UI contract" AGENTS.md` prints one line — 066f571
+- [x] 5.5 Final Material-name scan over `src` prints nothing, and the literal-value scan over the planner paths lists only the accepted lines from Phase 2 — 066f571
 
 #### Manual
 
-- [x] 5.6 The `AGENTS.md` UI block reads correctly and sits outside any `@przeprogramowani/10x-cli` block
-- [x] 5.7 `npm run lint` shows no new warnings on files this change did not touch
+- [x] 5.6 The `AGENTS.md` UI block reads correctly and sits outside any `@przeprogramowani/10x-cli` block — 066f571
+- [x] 5.7 `npm run lint` shows no new warnings on files this change did not touch — 066f571
