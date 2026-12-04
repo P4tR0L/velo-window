@@ -538,18 +538,18 @@ None. The `check:*` scripts and their CI steps remain until test-plan Phase 4. T
 
 #### Automated
 
-- [x] 7.1 `npm test` exits 0 with the 12 ported saved-route tests
-- [x] 7.2 `npm run lint` exits 0
-- [x] 7.3 `npm run check:saved-routes` still exits 0
+- [x] 7.1 `npm test` exits 0 with the 12 ported saved-route tests — 1550d03
+- [x] 7.2 `npm run lint` exits 0 — 1550d03
+- [x] 7.3 `npm run check:saved-routes` still exits 0 — 1550d03
 
 ### Phase 8: Cookbook, command docs and known-gap notes
 
 #### Automated
 
-- [ ] 8.1 `rg "TBD — see §3 Phase 1" context/foundation/test-plan.md` returns nothing
-- [ ] 8.2 `npx prettier --check context/foundation/test-plan.md AGENTS.md` exits 0
-- [ ] 8.3 `npm test` and `npm run lint` exit 0
+- [x] 8.1 `rg "TBD — see §3 Phase 1" context/foundation/test-plan.md` returns nothing
+- [x] 8.2 `npx prettier --check context/foundation/test-plan.md AGENTS.md` exits 0
+- [x] 8.3 `npm test` and `npm run lint` exit 0
 
 #### Manual
 
-- [ ] 8.4 A reader unfamiliar with the phase can add a new unit test and a new integration test by following §6.1 and §6.2 alone
+- [x] 8.4 A reader unfamiliar with the phase can add a new unit test and a new integration test by following §6.1 and §6.2 alone
