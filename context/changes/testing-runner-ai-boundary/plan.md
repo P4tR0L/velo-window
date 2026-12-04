@@ -501,24 +501,24 @@ None. The `check:*` scripts and their CI steps remain until test-plan Phase 4. T
 
 #### Automated
 
-- [x] 4.1 `npm test` exits 0 with both new suites
-- [x] 4.2 `npm run lint` exits 0
+- [x] 4.1 `npm test` exits 0 with both new suites — 3340741
+- [x] 4.2 `npm run lint` exits 0 — 3340741
 
 #### Manual
 
-- [x] 4.3 At least three of the literal epoch → local expectations (both Warsaw DST edges and the half-hour zone) were checked against an independent source (for example `TZ=Europe/Warsaw date -d`, or a time-zone website) and the source is noted in a test comment
+- [x] 4.3 At least three of the literal epoch → local expectations (both Warsaw DST edges and the half-hour zone) were checked against an independent source (for example `TZ=Europe/Warsaw date -d`, or a time-zone website) and the source is noted in a test comment — 3340741
 
 ### Phase 5: Risk #6 unit — criterion boundaries
 
 #### Automated
 
-- [ ] 5.1 `npm test` exits 0 with all 37 ported matching tests plus the new boundary cases
-- [ ] 5.2 `npm run lint` exits 0
-- [ ] 5.3 `npm run check:windows` still exits 0
+- [x] 5.1 `npm test` exits 0 with all 37 ported matching tests plus the new boundary cases
+- [x] 5.2 `npm run lint` exits 0
+- [x] 5.3 `npm run check:windows` still exits 0
 
 #### Manual
 
-- [ ] 5.4 Mutation spot check, reverted afterwards: in `match-windows.ts` change `windKmh > maxWindKmh` to `>=`, then `tempC < minTempC` to `<=`, then the exclusive range end to inclusive. Each makes at least one named boundary test fail
+- [x] 5.4 Mutation spot check, reverted afterwards: in `match-windows.ts` change `windKmh > maxWindKmh` to `>=`, then `tempC < minTempC` to `<=`, then the exclusive range end to inclusive. Each makes at least one named boundary test fail
 
 ### Phase 6: Risk #6 DST fall-back fix (red → green)
 
