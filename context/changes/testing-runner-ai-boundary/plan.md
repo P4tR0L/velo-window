@@ -524,23 +524,23 @@ None. The `check:*` scripts and their CI steps remain until test-plan Phase 4. T
 
 #### Automated
 
-- [x] 6.1 The new fall-back hazard tests fail before the fix and pass after it (red run observed and noted in the commit message)
-- [x] 6.2 `npm test` exits 0, including both DST suites
-- [x] 6.3 `npm run lint` exits 0
-- [x] 6.4 `npm run check:windows` still exits 0
-- [x] 6.5 `npm run build` exits 0
+- [x] 6.1 The new fall-back hazard tests fail before the fix and pass after it (red run observed and noted in the commit message) — 87cb6f0
+- [x] 6.2 `npm test` exits 0, including both DST suites — 87cb6f0
+- [x] 6.3 `npm run lint` exits 0 — 87cb6f0
+- [x] 6.4 `npm run check:windows` still exits 0 — 87cb6f0
+- [x] 6.5 `npm run build` exits 0 — 87cb6f0
 
 #### Manual
 
-- [x] 6.6 Reverting the `match-windows.ts` fix makes the fall-back tests fail again (red evidence), then the fix is restored
+- [x] 6.6 Reverting the `match-windows.ts` fix makes the fall-back tests fail again (red evidence), then the fix is restored — 87cb6f0
 
 ### Phase 7: Port `check-saved-routes.ts`
 
 #### Automated
 
-- [ ] 7.1 `npm test` exits 0 with the 12 ported saved-route tests
-- [ ] 7.2 `npm run lint` exits 0
-- [ ] 7.3 `npm run check:saved-routes` still exits 0
+- [x] 7.1 `npm test` exits 0 with the 12 ported saved-route tests
+- [x] 7.2 `npm run lint` exits 0
+- [x] 7.3 `npm run check:saved-routes` still exits 0
 
 ### Phase 8: Cookbook, command docs and known-gap notes
 
