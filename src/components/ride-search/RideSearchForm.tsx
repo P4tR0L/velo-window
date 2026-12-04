@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fieldLabelClass } from "@/components/ui/field-styles";
 import { controlClass } from "@/components/ui/input";
@@ -202,7 +202,7 @@ export function RideSearchForm({
         <Button type="submit" size="lg" disabled={busyLabel !== null} className="w-full">
           {busyLabel ? (
             <span className="flex items-center gap-2">
-              <span className="border-primary-foreground/30 border-t-primary-foreground size-4 animate-spin rounded-full border-2" />
+              <Loader2 className="size-4 animate-spin" />
               {busyLabel}
             </span>
           ) : (

@@ -416,34 +416,34 @@ No data or API migration. The one visible delta list for review: verdict chips a
 
 #### Automated
 
-- [x] 3.1 Linting passes: `npm run lint`
-- [x] 3.2 Build passes: `npm run build`
-- [x] 3.3 No Material class name remains anywhere in `src`: the Material-name scan over `src` prints nothing
-- [x] 3.4 No Material variable remains: `rg -n -e "--(surface|on-surface|outline|primary-container|on-primary-container|success-container|on-success-container|warning-container|on-warning-container|error-container|on-error-container)" src` prints nothing
+- [x] 3.1 Linting passes: `npm run lint` — 7042edd
+- [x] 3.2 Build passes: `npm run build` — 7042edd
+- [x] 3.3 No Material class name remains anywhere in `src`: the Material-name scan over `src` prints nothing — 7042edd
+- [x] 3.4 No Material variable remains: `rg -n -e "--(surface|on-surface|outline|primary-container|on-primary-container|success-container|on-success-container|warning-container|on-warning-container|error-container|on-error-container)" src` prints nothing — 7042edd
 
 #### Manual
 
-- [x] 3.5 `/auth/signin`, `/auth/signup` and `/auth/confirm-email` look the same as before at 1280 px and 375 px (card surface, text colours, links, password toggle)
-- [x] 3.6 A wrong-password sign-in shows the error block readable; the password toggle still works and shows its focus ring on keyboard focus
-- [x] 3.7 The planner still looks the same as after Phase 2
+- [x] 3.5 `/auth/signin`, `/auth/signup` and `/auth/confirm-email` look the same as before at 1280 px and 375 px (card surface, text colours, links, password toggle) — 7042edd
+- [x] 3.6 A wrong-password sign-in shows the error block readable; the password toggle still works and shows its focus ring on keyboard focus — 7042edd
+- [x] 3.7 The planner still looks the same as after Phase 2 — 7042edd
 
 ### Phase 4: States and visual gate
 
 #### Automated
 
-- [ ] 4.1 Linting passes: `npm run lint`
-- [ ] 4.2 Build passes: `npm run build`
-- [ ] 4.3 The results panel has a loading branch: `rg -n "status === \"loading\"" src/components/ride-search/RideSearchResults.tsx` prints at least one line
-- [ ] 4.4 The kitchen sink is dev-only: `rg -n "import.meta.env.DEV" src/pages/dev/planner-states.astro` prints at least one line
-- [ ] 4.5 The gate evidence exists: `Test-Path context/changes/planner-ui-contract/states.md, context/changes/planner-ui-contract/screenshots/kitchen-sink-desktop.png, context/changes/planner-ui-contract/screenshots/kitchen-sink-phone.png` prints `True` three times
+- [x] 4.1 Linting passes: `npm run lint`
+- [x] 4.2 Build passes: `npm run build`
+- [x] 4.3 The results panel has a loading branch: `rg -n "status === \"loading\"" src/components/ride-search/RideSearchResults.tsx` prints at least one line
+- [x] 4.4 The kitchen sink is dev-only: `rg -n "import.meta.env.DEV" src/pages/dev/planner-states.astro` prints at least one line
+- [x] 4.5 The gate evidence exists: `Test-Path context/changes/planner-ui-contract/states.md, context/changes/planner-ui-contract/screenshots/kitchen-sink-desktop.png, context/changes/planner-ui-contract/screenshots/kitchen-sink-phone.png` prints `True` three times
 
 #### Manual
 
-- [ ] 4.6 `/dev/planner-states` in `npm run dev` shows all listed states at 1280 px and 375 px with no layout overflow
-- [ ] 4.7 Hover and keyboard focus are checked on the sheet's controls; the ring appears only on keyboard focus
-- [ ] 4.8 `npm run build` then `npm run preview` returns 404 for `/dev/planner-states`
-- [ ] 4.9 On a phone width, tapping "Find ride windows" shows the loading placeholder in the results card, then the results scroll into view and replace it with no blank card
-- [ ] 4.10 `states.md` marks every one of the 7 states as shown or N/A with a reason
+- [x] 4.6 `/dev/planner-states` in `npm run dev` shows all listed states at 1280 px and 375 px with no layout overflow
+- [x] 4.7 Hover and keyboard focus are checked on the sheet's controls; the ring appears only on keyboard focus
+- [x] 4.8 `npm run build` then `npm run preview` returns 404 for `/dev/planner-states`
+- [x] 4.9 On a phone width, tapping "Find ride windows" shows the loading placeholder in the results card, then the results scroll into view and replace it with no blank card
+- [x] 4.10 `states.md` marks every one of the 7 states as shown or N/A with a reason
 
 ### Phase 5: Guard
 

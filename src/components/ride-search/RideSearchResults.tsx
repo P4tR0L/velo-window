@@ -1,3 +1,4 @@
+import { Loader2 } from "lucide-react";
 import type { RideSearchState } from "@/components/hooks/useRideWindowSearch";
 import { formatFetchedAt, formatHour, formatTargetDate } from "@/components/ride-search/format";
 import { signInLinkClass } from "@/components/ui/field-styles";
@@ -152,6 +153,12 @@ export function RideSearchResults({ state, className }: Props) {
   return (
     <div aria-live="polite" className={cn("min-w-0", className)}>
       {state.status === "idle" && <p className="text-muted-foreground hidden text-sm lg:block">{IDLE_PLACEHOLDER}</p>}
+      {state.status === "loading" && (
+        <p className="text-muted-foreground flex min-h-64 items-center gap-2 text-sm">
+          <Loader2 className="size-4 shrink-0 animate-spin" />
+          Finding windows and recommendations…
+        </p>
+      )}
       {state.status === "success" && <SuccessResults response={state.response} />}
       {state.status === "error" && (
         <p
