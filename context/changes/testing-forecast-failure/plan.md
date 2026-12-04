@@ -333,27 +333,27 @@ None. The age proxy and the plausibility rule only turn previously accepted bodi
 
 #### Automated
 
-- [x] 2.1 The rejected-value cases fail before the plausibility rule and pass after it (red run observed and noted in the commit message)
-- [x] 2.2 `npm test` exits 0, including the freshness, plausibility and existing suites
-- [x] 2.3 `npm run lint` exits 0
-- [x] 2.4 `npm run check:windows`, `check:recommendations`, `check:route`, `check:saved-routes` and `npm run build` exit 0
+- [x] 2.1 The rejected-value cases fail before the plausibility rule and pass after it (red run observed and noted in the commit message) — a92247d
+- [x] 2.2 `npm test` exits 0, including the freshness, plausibility and existing suites — a92247d
+- [x] 2.3 `npm run lint` exits 0 — a92247d
+- [x] 2.4 `npm run check:windows`, `check:recommendations`, `check:route`, `check:saved-routes` and `npm run build` exit 0 — a92247d
 
 #### Manual
 
-- [x] 2.5 Mutation spot check, reverted afterwards: change the rain bound to `<= 101`; remove 99 from the accepted code set; drop the gust ≥ wind rule. Each makes at least one named test fail
+- [x] 2.5 Mutation spot check, reverted afterwards: change the rain bound to `<= 101`; remove 99 from the accepted code set; drop the gust ≥ wind rule. Each makes at least one named test fail — a92247d
 
 ### Phase 3: Risk #4 — provider failures through the route, and real timeouts
 
 #### Automated
 
-- [ ] 3.1 `npm test` exits 0 with the three new files; the two timeout files run in parallel and add about 9 s of wall clock
-- [ ] 3.2 `npm run lint` exits 0
-- [ ] 3.3 Every weather case asserts a 502 body without `windows` and zero model calls, and every AI case asserts a null `recommendation`; `rg "vi\.mock" tests` returns nothing
-- [ ] 3.4 `npm run build` exits 0
+- [x] 3.1 `npm test` exits 0 with the three new files; the two timeout files run in parallel and add about 9 s of wall clock
+- [x] 3.2 `npm run lint` exits 0
+- [x] 3.3 Every weather case asserts a 502 body without `windows` and zero model calls, and every AI case asserts a null `recommendation`; `rg "vi\.mock" tests` returns nothing
+- [x] 3.4 `npm run build` exits 0
 
 #### Manual
 
-- [ ] 3.5 Mutation spot check, reverted afterwards: accept a non-2xx weather answer in `getJson`; return 200 with an empty window list when the weather fails; stop passing `signal` to the weather `fetch`; raise `SEARCH_TIMEOUT_MS` to 12000. Each makes at least one named test fail
+- [x] 3.5 Mutation spot check, reverted afterwards: accept a non-2xx weather answer in `getJson`; return 200 with an empty window list when the weather fails; stop passing `signal` to the weather `fetch`; raise `SEARCH_TIMEOUT_MS` to 12000. Each makes at least one named test fail
 
 ### Phase 4: Cookbook and known-gap notes
 

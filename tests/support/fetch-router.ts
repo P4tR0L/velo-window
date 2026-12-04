@@ -9,6 +9,8 @@ export interface RecordedCall {
   method: string;
   url: string;
   body: string | null;
+  /** The `init.signal` the caller passed, or `null` when it passed none. */
+  signal: AbortSignal | null;
 }
 
 export interface FetchRouter {
@@ -24,6 +26,26 @@ export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json" },
+  });
+}
+
+/**
+ * A handler for a provider that never answers: rejects with an `AbortError` when the caller's signal
+ * aborts, as a real `fetch` does. A call without a signal rejects at once with a plain error, so a
+ * production change that stops passing the signal fails the test instead of hanging the suite.
+ */
+export function hangUntilAborted(call: RecordedCall): Promise<Response> {
+  const { signal } = call;
+  if (signal === null) return Promise.reject(new Error("The call carried no abort signal."));
+  return new Promise<Response>((_resolve, reject) => {
+    const abort = (): void => {
+      reject(new DOMException("The operation was aborted.", "AbortError"));
+    };
+    if (signal.aborted) {
+      abort();
+      return;
+    }
+    signal.addEventListener("abort", abort, { once: true });
   });
 }
 
@@ -58,6 +80,7 @@ export function installFetchRouter(handlers: {
       method: requestMethod(input, init),
       url: url.toString(),
       body: requestBody(init),
+      signal: init?.signal ?? null,
     };
     if (url.host === WEATHER_HOST) {
       weatherCalls.push(call);
