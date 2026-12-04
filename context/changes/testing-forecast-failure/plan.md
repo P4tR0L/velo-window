@@ -359,10 +359,10 @@ None. The age proxy and the plausibility rule only turn previously accepted bodi
 
 #### Automated
 
-- [x] 4.1 `rg "TBD — see §3 Phase 2" context/foundation/test-plan.md` returns nothing
-- [x] 4.2 `npx prettier --check context/foundation/test-plan.md` exits 0
-- [x] 4.3 `npm test` and `npm run lint` exit 0
+- [x] 4.1 `rg "TBD — see §3 Phase 2" context/foundation/test-plan.md` returns nothing — ba42364
+- [x] 4.2 `npx prettier --check context/foundation/test-plan.md` exits 0 — ba42364
+- [x] 4.3 `npm test` and `npm run lint` exit 0 — ba42364
 
 #### Manual
 
-- [x] 4.4 A reader unfamiliar with the phase can add a new stale-data case and a new provider-failure case by following §6.2 and §6.3 alone
+- [x] 4.4 A reader unfamiliar with the phase can add a new stale-data case and a new provider-failure case by following §6.2 and §6.3 alone — ba42364
