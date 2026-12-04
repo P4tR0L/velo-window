@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-12-04
+> Last updated: 2026-12-05
 
 ## 1. Strategy
 
@@ -30,11 +30,14 @@ Tests follow three non-negotiable principles for this project:
 Hot-spot scope used for likelihood weighting: `src`, `supabase` (last 30
 days, 61 commits in the repo; scope confirmed 2026-12-04).
 
-Test-base profile: **sparse**. No test runner is configured. Four
-script-based checks run in CI through `node:assert` (about 1,800 lines,
-360 assertions) and cover pure logic only: window matching, hazard rules,
-route geometry, request schemas, and the prompt builder. Nothing covers
-API routes, authorization, provider calls, or the UI.
+Test-base profile: **growing, server-side only**. A Vitest runner is
+configured (`npm test`). As of 2026-12-05 it runs 15 test files (8 unit, 7
+integration) with 321 tests (counted with a read-only `vitest run`), plus 4
+support helper files. They cover the AI boundary, forecast freshness and
+plausibility, provider failure and timeouts, and the route seam, with only
+the network edge stubbed. The four script-based checks (pure logic) still
+run in CI next to the runner until §3 Phase 3 replaces them. There are no
+browser, component, or authorization tests yet.
 
 ## 2. Risk Map
 
@@ -103,20 +106,19 @@ This is a trade the user accepted.
 The classic test base for this project. AI-native tools (if any) carry a
 `checked:` date so future readers can see which lines need re-verification.
 
-| Layer                      | Tool                              | Version | Notes                                                                                                                                                                                                                    |
-| -------------------------- | --------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| unit + integration         | Vitest                            | ^5.1.2  | Runs in Node through `getViteConfig()` with `configFile: false` (config in `vitest.config.ts`); tests live in `tests/unit`, `tests/integration`, `tests/support`; the four `check:*` script checks stay until §3 Phase 3 |
-| endpoint testing           | none yet — see Phase 4            | n/a     | Astro Container API (experimental) renders endpoints with a custom `Request`; research decides whether it fits the Cloudflare adapter setup                                                                              |
-| API mocking (network edge) | global `fetch` stub, no library   | n/a     | Stubbed per URL host through `tests/support/fetch-router.ts` for the weather and model providers; no MSW; never mock internal modules                                                                                    |
-| e2e                        | none                              | n/a     | Not planned; no risk justifies it under cost × signal                                                                                                                                                                    |
-| accessibility              | none                              | n/a     | Not covered by a risk in this rollout                                                                                                                                                                                    |
-| (optional) AI-native       | browser MCP — checked: 2026-12-04 | n/a     | Only for the Phase 3 marker-visibility smoke, and only if a token or contrast check is not enough signal                                                                                                                 |
+| Layer                      | Tool                                                                                                                            | Version         | Notes                                                                                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| unit + integration         | Vitest                                                                                                                          | ^5.1.2          | Runs in Node through `getViteConfig()` with `configFile: false` (config in `vitest.config.ts`); tests live in `tests/unit`, `tests/integration`, `tests/support`; the four `check:*` script checks stay until §3 Phase 3 |
+| endpoint testing           | none yet — see Phase 4                                                                                                          | n/a             | Astro Container API (experimental) renders endpoints with a custom `Request`; research decides whether it fits the Cloudflare adapter setup                                                                              |
+| API mocking (network edge) | global `fetch` stub, no library                                                                                                 | n/a             | Stubbed per URL host through `tests/support/fetch-router.ts` for the weather and model providers; no MSW; never mock internal modules                                                                                    |
+| e2e                        | Playwright, set up and authored through `/10x-e2e-setup` and `/10x-e2e`; `playwright-cli` generates specs — checked: 2026-12-05 | n/a until setup | Not installed as of 2026-12-05; verify first. The runner (`@playwright/test`) is not a dependency yet; its version is filled only after setup. Covers risk #7 in §3 Phase 3                                              |
+| accessibility              | none                                                                                                                            | n/a             | Not covered by a risk in this rollout                                                                                                                                                                                    |
 
 **Stack grounding tools (current session):**
 
 - Docs: Context7 — resolved Vitest and Astro; confirmed `getViteConfig()` for Vitest and the Container API for endpoint testing; checked: 2026-12-04
 - Search: not available in current session (no Exa.ai or search MCP exposed); checked: 2026-12-04
-- Runtime/browser: browser MCP available — possible use for Phase 3 smoke, not used so far; checked: 2026-12-04
+- Runtime/browser: Context7 (`/microsoft/playwright-cli`) — `playwright-cli` is an authoring tool that emits Playwright TypeScript (plan, generate, heal); tests run with `npx playwright test`, not through `npm test`. No Playwright dependency exists in the repo and CI has no browser step; checked: 2026-12-05
 - Provider/platform: not available in current session for Supabase or Cloudflare; only a git-host MCP is exposed and it does not apply; checked: 2026-12-04
 
 Use docs MCPs for current framework and library APIs and setup details.
@@ -129,15 +131,19 @@ The full set of gates that must pass before a change reaches production.
 "Required after §3 Phase <N>" means the gate is enforced once that rollout
 phase lands; before that, the gate is `planned`.
 
-| Gate                                         | Where      | Required?                                              | Catches                                                                |
-| -------------------------------------------- | ---------- | ------------------------------------------------------ | ---------------------------------------------------------------------- |
-| lint                                         | local + CI | required (wired)                                       | syntactic, type-aware, and UI-contract drift                           |
-| build                                        | CI         | required (wired)                                       | SSR build and config breakage                                          |
-| script checks (pure logic)                   | CI         | required (wired); replaced by the runner in §3 Phase 3 | logic regressions in matching, hazards, geometry, schemas, prompt      |
-| unit + integration                           | local + CI | required after §3 Phase 1                              | AI-guard and matching regressions                                      |
-| provider-failure and freshness integration   | CI         | required after §3 Phase 2                              | stale or failed forecast shown as a window                             |
-| authorization and input-boundary integration | CI         | required after §3 Phase 4                              | cross-user access, unauthenticated or invalid calls reaching providers |
-| planner marker-visibility check              | CI on PR   | optional after §3 Phase 3                              | invisible map elements                                                 |
+| Gate                                         | Where      | Required?                                                                | Catches                                                                |
+| -------------------------------------------- | ---------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| lint                                         | local + CI | required (wired)                                                         | syntactic, type-aware, and UI-contract drift                           |
+| build                                        | CI         | required (wired)                                                         | SSR build and config breakage                                          |
+| script checks (pure logic)                   | CI         | required (wired); replaced by the runner in §3 Phase 3                   | logic regressions in matching, hazards, geometry, schemas, prompt      |
+| unit + integration                           | local + CI | required after §3 Phase 1                                                | AI-guard and matching regressions                                      |
+| provider-failure and freshness integration   | CI         | required after §3 Phase 2                                                | stale or failed forecast shown as a window                             |
+| authorization and input-boundary integration | CI         | required after §3 Phase 4                                                | cross-user access, unauthenticated or invalid calls reaching providers |
+| planner core-flow E2E                        | local      | planned (local-only; CI promotion decided after the first spec is green) | a planner change breaking sign-in-to-save in the browser               |
+| planner marker-visibility check              | CI on PR   | optional after §3 Phase 3                                                | invisible map elements                                                 |
+
+CI has no browser, Docker or Supabase step today, which is why the E2E gate
+starts local-only.
 
 ## 6. Cookbook Patterns
 
@@ -373,12 +379,15 @@ capturing anything surprising the phase taught.)
 - **Pixel-perfect UI snapshots** — the layout was just redone and will keep
   changing; snapshots would break constantly and catch little. Re-evaluate
   if the layout stabilizes. (Source: Phase 2 interview Q5.)
+- **Screenshot comparison in E2E** — E2E specs assert by role and
+  behaviour and do not compare screenshots. (Source: the 2026-12-05
+  refresh.)
 
 ## 8. Freshness Ledger
 
-- Strategy (§1–§5) last reviewed: 2026-12-04
-- Stack versions last verified: 2026-12-04
-- AI-native tool references last verified: 2026-12-04
+- Strategy (§1–§5) last reviewed: 2026-12-05
+- Stack versions last verified: 2026-12-05
+- AI-native tool references last verified: 2026-12-05
 
 Refresh (`/10x-test-plan --refresh`) when:
 

@@ -264,27 +264,27 @@ None. The guide's status vocabulary and table columns are unchanged, so the `/10
 
 #### Automated
 
-- [x] 2.1 `rg "key map elements invisible" context/foundation/test-plan.md` matches the §2 row, and `rg "invisible or unreadable" context/foundation/test-plan.md` returns nothing
-- [x] 2.2 `rg "\.(ts|tsx|astro|md|mjs):[0-9]" context/foundation/test-plan.md` returns nothing (no file:line anchors)
-- [x] 2.3 `npx prettier --check context/foundation/test-plan.md` exits 0
+- [x] 2.1 `rg "key map elements invisible" context/foundation/test-plan.md` matches the §2 row, and `rg "invisible or unreadable" context/foundation/test-plan.md` returns nothing — 24658de
+- [x] 2.2 `rg "\.(ts|tsx|astro|md|mjs):[0-9]" context/foundation/test-plan.md` returns nothing (no file:line anchors) — 24658de
+- [x] 2.3 `npx prettier --check context/foundation/test-plan.md` exits 0 — 24658de
 
 #### Manual
 
-- [x] 2.4 Reading the §2 table and row #7 guidance alone, a researcher knows what to prove, what to challenge, and which five things to ground before writing a spec
-- [x] 2.5 The guidance does not promise that the E2E proves the typed error code
+- [x] 2.4 Reading the §2 table and row #7 guidance alone, a researcher knows what to prove, what to challenge, and which five things to ground before writing a spec — 24658de
+- [x] 2.5 The guidance does not promise that the E2E proves the typed error code — 24658de
 
 ### Phase 3: Stack, gates, negative space and ledger
 
 #### Automated
 
-- [ ] 3.1 `rg "browser MCP|none, not planned|Not planned; no risk" context/foundation/test-plan.md` returns nothing
-- [ ] 3.2 `rg "2026-12-04" context/foundation/test-plan.md` returns only dated historical facts (the 61-commit scope count, the weather correction, live-sample dates), none in §8 or the header
-- [ ] 3.3 `rg "No test runner is configured" context/foundation/test-plan.md` returns nothing
-- [ ] 3.4 `npx prettier --check context/foundation/test-plan.md` exits 0
-- [ ] 3.5 `npm test` and `npm run lint` still exit 0 (nothing but the guide changed)
+- [x] 3.1 `rg "browser MCP|none, not planned|Not planned; no risk" context/foundation/test-plan.md` returns nothing
+- [x] 3.2 `rg "2026-12-04" context/foundation/test-plan.md` returns only dated historical facts (the 61-commit scope count, the weather correction, live-sample dates), none in §8 or the header
+- [x] 3.3 `rg "No test runner is configured" context/foundation/test-plan.md` returns nothing
+- [x] 3.4 `npx prettier --check context/foundation/test-plan.md` exits 0
+- [x] 3.5 `npm test` and `npm run lint` still exit 0 (nothing but the guide changed)
 
 #### Manual
 
-- [ ] 3.6 §4 says what is installed and what is not as of 2026-12-05 without implying the runner exists
-- [ ] 3.7 §5 shows the E2E gate as `planned` and local-only, and no gate row claims CI runs a browser
-- [ ] 3.8 A reader unfamiliar with this conversation understands the rollout order and why from §3 alone
+- [x] 3.6 §4 says what is installed and what is not as of 2026-12-05 without implying the runner exists
+- [x] 3.7 §5 shows the E2E gate as `planned` and local-only, and no gate row claims CI runs a browser
+- [x] 3.8 A reader unfamiliar with this conversation understands the rollout order and why from §3 alone
