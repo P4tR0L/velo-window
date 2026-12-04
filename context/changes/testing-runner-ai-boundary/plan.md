@@ -477,25 +477,25 @@ None. The `check:*` scripts and their CI steps remain until test-plan Phase 4. T
 
 #### Automated
 
-- [x] 2.1 `npm test` exits 0, including the 33 ported recommendation tests and the new guard table
-- [x] 2.2 `npm run lint` exits 0
-- [x] 2.3 No test file under `tests/` references `CAUTION_HEADWIND_SHARE` except the single case that pins it to `0.75`: `rg CAUTION_HEADWIND_SHARE tests` shows one use
+- [x] 2.1 `npm test` exits 0, including the 33 ported recommendation tests and the new guard table — 40d30c4
+- [x] 2.2 `npm run lint` exits 0 — 40d30c4
+- [x] 2.3 No test file under `tests/` references `CAUTION_HEADWIND_SHARE` except the single case that pins it to `0.75`: `rg CAUTION_HEADWIND_SHARE tests` shows one use — 40d30c4
 
 #### Manual
 
-- [x] 2.4 Mutation spot check, reverted afterwards: in `verdict-guard.ts` flip the gust comparison `>` to `>=`, then change the share from `0.75` to `0.8`, then drop `Math.abs` from `headwindKmh`. Each change makes at least one named guard test fail
+- [x] 2.4 Mutation spot check, reverted afterwards: in `verdict-guard.ts` flip the gust comparison `>` to `>=`, then change the share from `0.75` to `0.8`, then drop `Math.abs` from `headwindKmh`. Each change makes at least one named guard test fail — 40d30c4
 
 ### Phase 3: Risk #1 integration — the AI boundary through `searchRideWindows`
 
 #### Automated
 
-- [ ] 3.1 `npm test` exits 0 with the integration suite included
-- [ ] 3.2 `npm run lint` exits 0
-- [ ] 3.3 Every failure-shape case asserts a null `recommendation` and a typed status, and no case in the file calls `vi.mock`: `rg "vi\.mock" tests` returns nothing
+- [x] 3.1 `npm test` exits 0 with the integration suite included
+- [x] 3.2 `npm run lint` exits 0
+- [x] 3.3 Every failure-shape case asserts a null `recommendation` and a typed status, and no case in the file calls `vi.mock`: `rg "vi\.mock" tests` returns nothing
 
 #### Manual
 
-- [ ] 3.4 Mutation spot check, reverted afterwards: (a) make `recommendForWindows` return the model verdict without `applyServerVerdict`; (b) let `parseRecommendations` accept a duplicate `windowIndex`; (c) treat a non-2xx OpenRouter answer as success. Each mutation makes at least one named integration test fail
+- [x] 3.4 Mutation spot check, reverted afterwards: (a) make `recommendForWindows` return the model verdict without `applyServerVerdict`; (b) let `parseRecommendations` accept a duplicate `windowIndex`; (c) treat a non-2xx OpenRouter answer as success. Each mutation makes at least one named integration test fail
 
 ### Phase 4: Risk #6 unit — local-time conversion
 
