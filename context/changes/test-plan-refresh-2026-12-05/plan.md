@@ -251,27 +251,27 @@ None. The guide's status vocabulary and table columns are unchanged, so the `/10
 
 #### Automated
 
-- [x] 1.1 `rg "Phase 3|Phase 4|§3" context/foundation/test-plan.md` lists only references that agree with the new order (a checked list in the commit message)
-- [x] 1.2 `rg "TBD — see §3 Phase" context/foundation/test-plan.md` shows §6.4 on Phase 4 and §6.5 on Phase 3
-- [x] 1.3 `npx prettier --check context/foundation/test-plan.md` exits 0
+- [x] 1.1 `rg "Phase 3|Phase 4|§3" context/foundation/test-plan.md` lists only references that agree with the new order (a checked list in the commit message) — d31f1eb
+- [x] 1.2 `rg "TBD — see §3 Phase" context/foundation/test-plan.md` shows §6.4 on Phase 4 and §6.5 on Phase 3 — d31f1eb
+- [x] 1.3 `npx prettier --check context/foundation/test-plan.md` exits 0 — d31f1eb
 
 #### Manual
 
-- [x] 1.4 The §3 table reads Phases 1 and 2 `complete`, 3 "Planner E2E in the browser", 4 "Authorization and input boundary", and the rationale names the user's order
-- [x] 1.5 No sentence anywhere still says the check scripts or the endpoint work wait for the other phase number
+- [x] 1.4 The §3 table reads Phases 1 and 2 `complete`, 3 "Planner E2E in the browser", 4 "Authorization and input boundary", and the rationale names the user's order — d31f1eb
+- [x] 1.5 No sentence anywhere still says the check scripts or the endpoint work wait for the other phase number — d31f1eb
 
 ### Phase 2: Reframe risk #7
 
 #### Automated
 
-- [ ] 2.1 `rg "key map elements invisible" context/foundation/test-plan.md` matches the §2 row, and `rg "invisible or unreadable" context/foundation/test-plan.md` returns nothing
-- [ ] 2.2 `rg "\.(ts|tsx|astro|md|mjs):[0-9]" context/foundation/test-plan.md` returns nothing (no file:line anchors)
-- [ ] 2.3 `npx prettier --check context/foundation/test-plan.md` exits 0
+- [x] 2.1 `rg "key map elements invisible" context/foundation/test-plan.md` matches the §2 row, and `rg "invisible or unreadable" context/foundation/test-plan.md` returns nothing
+- [x] 2.2 `rg "\.(ts|tsx|astro|md|mjs):[0-9]" context/foundation/test-plan.md` returns nothing (no file:line anchors)
+- [x] 2.3 `npx prettier --check context/foundation/test-plan.md` exits 0
 
 #### Manual
 
-- [ ] 2.4 Reading the §2 table and row #7 guidance alone, a researcher knows what to prove, what to challenge, and which five things to ground before writing a spec
-- [ ] 2.5 The guidance does not promise that the E2E proves the typed error code
+- [x] 2.4 Reading the §2 table and row #7 guidance alone, a researcher knows what to prove, what to challenge, and which five things to ground before writing a spec
+- [x] 2.5 The guidance does not promise that the E2E proves the typed error code
 
 ### Phase 3: Stack, gates, negative space and ledger
 
