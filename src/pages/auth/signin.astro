@@ -14,7 +14,7 @@ const linkClass = cn(
 
 <AuthLayout title="Sign in" heading="Sign in">
   <SignInForm serverError={error} client:load />
-  <p class="text-on-surface-variant mt-4 flex flex-wrap items-center justify-center gap-x-1 text-center text-sm">
+  <p class="text-muted-foreground mt-4 flex flex-wrap items-center justify-center gap-x-1 text-center text-sm">
     <span>Don't have an account?</span>
     <a href="/auth/signup" class:list={[linkClass]}>Sign up</a>
   </p>

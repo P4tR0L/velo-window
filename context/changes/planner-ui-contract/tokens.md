@@ -1,6 +1,6 @@
 # Planner UI tokens
 
-Value deposit for Phase 1 of `planner-ui-contract`. `.dark` is the only theme. Material names stay until Phase 3.
+Value deposit for Phase 1 of `planner-ui-contract`. `.dark` is the only theme. Material names are removed.
 
 ## Mapping
 
@@ -23,29 +23,14 @@ Values unchanged.
 
 ## `.dark` custom properties
 
-Full list in `src/styles/global.css` after Phase 1. Aliases resolve as noted.
+Full list in `src/styles/global.css`. Material names are removed. `--background`, `--foreground`, `--card`, `--border`, `--input`, and `--muted-foreground` are literals.
 
 ```css
 .dark {
-  --surface: #141218;
-  --surface-container: #211f26;
-  --surface-container-high: #2b2930;
-  --on-surface: #e6e0e9;
-  --on-surface-variant: #cac4d0;
-  --outline: #948f99;
-  --outline-variant: #49454f;
-  --primary-container: #4f378b;
-  --on-primary-container: #eaddff;
-  --success-container: #005227;
-  --on-success-container: #9df7b5;
-  --warning-container: #5c4300;
-  --on-warning-container: #ffdea6;
-  --error-container: #8c1d18;
-  --on-error-container: #f9dedc;
-
-  --background: var(--surface); /* #141218 */
-  --foreground: var(--on-surface); /* #e6e0e9 */
-  --card: var(--surface-container); /* #211f26 */
+  --background: #141218;
+  --foreground: #e6e0e9;
+  --card: #211f26;
+  /* Values from context/changes/planner-ui-contract/tokens.md */
   --card-foreground: #e6e0e9;
   --popover: #2b2930;
   --popover-foreground: #e6e0e9;
@@ -61,8 +46,8 @@ Full list in `src/styles/global.css` after Phase 1. Aliases resolve as noted.
   --destructive-foreground: #601410;
   --success: #9df7b5;
   --warning: #ffdea6;
-  --border: var(--outline-variant); /* #49454f */
-  --input: var(--outline); /* #948f99 */
+  --border: #49454f;
+  --input: #948f99;
   --ring: #d0bcff;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);

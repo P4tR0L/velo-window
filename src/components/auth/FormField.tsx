@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
-import { controlClass, fieldLabelClass } from "@/components/ui/field-styles";
+import { fieldLabelClass } from "@/components/ui/field-styles";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 interface FormFieldProps {
@@ -34,7 +35,7 @@ export function FormField({
         {label}
       </label>
       <div className="relative">
-        <input
+        <Input
           id={id}
           name={name ?? id}
           type={type}
@@ -43,7 +44,8 @@ export function FormField({
             onChange(e.target.value);
           }}
           placeholder={placeholder}
-          className={cn(controlClass(Boolean(error)), Boolean(endContent) && "pr-12")}
+          aria-invalid={error ? true : undefined}
+          className={cn(Boolean(endContent) && "pr-12")}
         />
         {endContent}
       </div>

@@ -13,7 +13,7 @@ export function PasswordToggle({ visible, onToggle }: PasswordToggleProps) {
       onClick={onToggle}
       className={cn(
         "absolute top-1/2 right-0 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-lg",
-        "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors",
+        "text-muted-foreground hover:bg-accent hover:text-foreground transition-colors",
         "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
       )}
       aria-label={visible ? "Hide password" : "Show password"}
