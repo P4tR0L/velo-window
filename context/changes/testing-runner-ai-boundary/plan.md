@@ -546,10 +546,10 @@ None. The `check:*` scripts and their CI steps remain until test-plan Phase 4. T
 
 #### Automated
 
-- [x] 8.1 `rg "TBD — see §3 Phase 1" context/foundation/test-plan.md` returns nothing
-- [x] 8.2 `npx prettier --check context/foundation/test-plan.md AGENTS.md` exits 0
-- [x] 8.3 `npm test` and `npm run lint` exit 0
+- [x] 8.1 `rg "TBD — see §3 Phase 1" context/foundation/test-plan.md` returns nothing — 58a3e22
+- [x] 8.2 `npx prettier --check context/foundation/test-plan.md AGENTS.md` exits 0 — 58a3e22
+- [x] 8.3 `npm test` and `npm run lint` exit 0 — 58a3e22
 
 #### Manual
 
-- [x] 8.4 A reader unfamiliar with the phase can add a new unit test and a new integration test by following §6.1 and §6.2 alone
+- [x] 8.4 A reader unfamiliar with the phase can add a new unit test and a new integration test by following §6.1 and §6.2 alone — 58a3e22
