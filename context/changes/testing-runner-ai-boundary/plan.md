@@ -489,24 +489,24 @@ None. The `check:*` scripts and their CI steps remain until test-plan Phase 4. T
 
 #### Automated
 
-- [x] 3.1 `npm test` exits 0 with the integration suite included
-- [x] 3.2 `npm run lint` exits 0
-- [x] 3.3 Every failure-shape case asserts a null `recommendation` and a typed status, and no case in the file calls `vi.mock`: `rg "vi\.mock" tests` returns nothing
+- [x] 3.1 `npm test` exits 0 with the integration suite included — 87b8215
+- [x] 3.2 `npm run lint` exits 0 — 87b8215
+- [x] 3.3 Every failure-shape case asserts a null `recommendation` and a typed status, and no case in the file calls `vi.mock`: `rg "vi\.mock" tests` returns nothing — 87b8215
 
 #### Manual
 
-- [x] 3.4 Mutation spot check, reverted afterwards: (a) make `recommendForWindows` return the model verdict without `applyServerVerdict`; (b) let `parseRecommendations` accept a duplicate `windowIndex`; (c) treat a non-2xx OpenRouter answer as success. Each mutation makes at least one named integration test fail
+- [x] 3.4 Mutation spot check, reverted afterwards: (a) make `recommendForWindows` return the model verdict without `applyServerVerdict`; (b) let `parseRecommendations` accept a duplicate `windowIndex`; (c) treat a non-2xx OpenRouter answer as success. Each mutation makes at least one named integration test fail — 87b8215
 
 ### Phase 4: Risk #6 unit — local-time conversion
 
 #### Automated
 
-- [ ] 4.1 `npm test` exits 0 with both new suites
-- [ ] 4.2 `npm run lint` exits 0
+- [x] 4.1 `npm test` exits 0 with both new suites
+- [x] 4.2 `npm run lint` exits 0
 
 #### Manual
 
-- [ ] 4.3 At least three of the literal epoch → local expectations (both Warsaw DST edges and the half-hour zone) were checked against an independent source (for example `TZ=Europe/Warsaw date -d`, or a time-zone website) and the source is noted in a test comment
+- [x] 4.3 At least three of the literal epoch → local expectations (both Warsaw DST edges and the half-hour zone) were checked against an independent source (for example `TZ=Europe/Warsaw date -d`, or a time-zone website) and the source is noted in a test comment
 
 ### Phase 5: Risk #6 unit — criterion boundaries
 
