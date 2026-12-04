@@ -9,6 +9,7 @@
     "astro": "astro",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "test": "vitest run",
     "check:windows": "node --experimental-strip-types scripts/check-window-matching.ts",
     "check:recommendations": "node --experimental-strip-types scripts/check-recommendations.ts",
     "check:route": "node --experimental-strip-types scripts/check-route.ts",
@@ -60,6 +61,7 @@
     "supabase": "^2.23.4",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.59.2",
+    "vitest": "^5.1.2",
     "wrangler": "^4.90.0"
   },
   "overrides": {

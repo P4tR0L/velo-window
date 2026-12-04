@@ -1,7 +1,7 @@
 ---
 change_id: testing-runner-ai-boundary
 title: Test runner bootstrap and AI-boundary protection (test-plan Phase 1)
-status: preparing
+status: implementing
 created: 2026-12-04
 updated: 2026-12-04
 archived_at: null
