@@ -68,6 +68,37 @@ const astroConfig = tseslint.config({
   },
 });
 
+const uiContractUtilityPrefixes = "bg|text|border|ring|outline|from|via|to|fill|stroke|shadow|divide";
+const uiContractPaletteNames = [
+  "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green",
+  "emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black",
+].join("|");
+const uiContractMaterialNames = [
+  "on-surface-variant|on-surface|surface-container-high|surface-container|surface",
+  "outline-variant|outline|on-primary-container|primary-container",
+  "on-success-container|success-container|on-warning-container|warning-container",
+  "on-error-container|error-container",
+].join("|");
+const uiContractColorPattern = [
+  "#[0-9a-fA-F]{3,8}\\b",
+  "(?:rgb|hsl|oklch)\\(",
+  `\\b(?:${uiContractUtilityPrefixes})-(?:${uiContractPaletteNames}|${uiContractMaterialNames})\\b`,
+].join("|");
+const uiContractColorMatch = `/${uiContractColorPattern}/i`;
+
+const uiContractConfig = tseslint.config({
+  files: ["src/components/ride-search/**", "src/components/ui/Snackbar.tsx", "src/components/auth/**"],
+  rules: {
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector: `Literal[value=${uiContractColorMatch}], TemplateElement[value.raw=${uiContractColorMatch}]`,
+        message: "Literal colour, palette class, or removed Material class name. Follow the UI contract in AGENTS.md.",
+      },
+    ],
+  },
+});
+
 export default tseslint.config(
   includeIgnoreFile(gitignorePath),
   baseConfig,
@@ -76,4 +107,5 @@ export default tseslint.config(
   ...eslintPluginAstro.configs["flat/jsx-a11y-recommended"],
   astroConfig,
   eslintPluginPrettier,
+  uiContractConfig,
 );

@@ -50,6 +50,14 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 - **Services/helpers** go in `src/lib/` (or `src/lib/services/` for extracted business logic).
 - **Shared types** (entities, DTOs) go in `src/types.ts`.
 
+#### UI contract
+
+- Tokens live in `src/styles/global.css` (`:root` / `.dark` published through `@theme inline`). Use shadcn names only; the Material names are removed.
+- Components live in `src/components/ui/`. Check there before creating one (`Button`, `Input`, `Textarea`, `Card`) and add missing ones with `npx shadcn@latest add`.
+- No hex, rgb, palette classes (`bg-blue-500`), or arbitrary colour values in views. Focus uses `focus-visible` through the shared components.
+- The kitchen sink is `/dev/planner-states` (dev only).
+- The lint rule covers TypeScript and Astro frontmatter strings but not `class=""` attributes in Astro templates, so the literal-value scan is the check for those.
+
 ### Environment
 
 - Node.js v22.14.0 (see `.nvmrc`)

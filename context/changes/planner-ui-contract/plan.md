@@ -431,31 +431,31 @@ No data or API migration. The one visible delta list for review: verdict chips a
 
 #### Automated
 
-- [x] 4.1 Linting passes: `npm run lint`
-- [x] 4.2 Build passes: `npm run build`
-- [x] 4.3 The results panel has a loading branch: `rg -n "status === \"loading\"" src/components/ride-search/RideSearchResults.tsx` prints at least one line
-- [x] 4.4 The kitchen sink is dev-only: `rg -n "import.meta.env.DEV" src/pages/dev/planner-states.astro` prints at least one line
-- [x] 4.5 The gate evidence exists: `Test-Path context/changes/planner-ui-contract/states.md, context/changes/planner-ui-contract/screenshots/kitchen-sink-desktop.png, context/changes/planner-ui-contract/screenshots/kitchen-sink-phone.png` prints `True` three times
+- [x] 4.1 Linting passes: `npm run lint` — 6997cf7
+- [x] 4.2 Build passes: `npm run build` — 6997cf7
+- [x] 4.3 The results panel has a loading branch: `rg -n "status === \"loading\"" src/components/ride-search/RideSearchResults.tsx` prints at least one line — 6997cf7
+- [x] 4.4 The kitchen sink is dev-only: `rg -n "import.meta.env.DEV" src/pages/dev/planner-states.astro` prints at least one line — 6997cf7
+- [x] 4.5 The gate evidence exists: `Test-Path context/changes/planner-ui-contract/states.md, context/changes/planner-ui-contract/screenshots/kitchen-sink-desktop.png, context/changes/planner-ui-contract/screenshots/kitchen-sink-phone.png` prints `True` three times — 6997cf7
 
 #### Manual
 
-- [x] 4.6 `/dev/planner-states` in `npm run dev` shows all listed states at 1280 px and 375 px with no layout overflow
-- [x] 4.7 Hover and keyboard focus are checked on the sheet's controls; the ring appears only on keyboard focus
-- [x] 4.8 `npm run build` then `npm run preview` returns 404 for `/dev/planner-states`
-- [x] 4.9 On a phone width, tapping "Find ride windows" shows the loading placeholder in the results card, then the results scroll into view and replace it with no blank card
-- [x] 4.10 `states.md` marks every one of the 7 states as shown or N/A with a reason
+- [x] 4.6 `/dev/planner-states` in `npm run dev` shows all listed states at 1280 px and 375 px with no layout overflow — 6997cf7
+- [x] 4.7 Hover and keyboard focus are checked on the sheet's controls; the ring appears only on keyboard focus — 6997cf7
+- [x] 4.8 `npm run build` then `npm run preview` returns 404 for `/dev/planner-states` — 6997cf7
+- [x] 4.9 On a phone width, tapping "Find ride windows" shows the loading placeholder in the results card, then the results scroll into view and replace it with no blank card — 6997cf7
+- [x] 4.10 `states.md` marks every one of the 7 states as shown or N/A with a reason — 6997cf7
 
 ### Phase 5: Guard
 
 #### Automated
 
-- [ ] 5.1 Linting passes on the repo: `npm run lint`
-- [ ] 5.2 Build passes: `npm run build`
-- [ ] 5.3 The rule fires on a probe: create `src/components/ride-search/_probe.tsx` containing `export const probe = "bg-blue-500 text-on-surface #fff";`, run `npx eslint src/components/ride-search/_probe.tsx` and see a `no-restricted-syntax` error, then delete the probe file
-- [ ] 5.4 The rule block is documented: `rg -n "UI contract" AGENTS.md` prints one line
-- [ ] 5.5 Final Material-name scan over `src` prints nothing, and the literal-value scan over the planner paths lists only the accepted lines from Phase 2
+- [x] 5.1 Linting passes on the repo: `npm run lint`
+- [x] 5.2 Build passes: `npm run build`
+- [x] 5.3 The rule fires on a probe: create `src/components/ride-search/_probe.tsx` containing `export const probe = "bg-blue-500 text-on-surface #fff";`, run `npx eslint src/components/ride-search/_probe.tsx` and see a `no-restricted-syntax` error, then delete the probe file
+- [x] 5.4 The rule block is documented: `rg -n "UI contract" AGENTS.md` prints one line
+- [x] 5.5 Final Material-name scan over `src` prints nothing, and the literal-value scan over the planner paths lists only the accepted lines from Phase 2
 
 #### Manual
 
-- [ ] 5.6 The `AGENTS.md` UI block reads correctly and sits outside any `@przeprogramowani/10x-cli` block
-- [ ] 5.7 `npm run lint` shows no new warnings on files this change did not touch
+- [x] 5.6 The `AGENTS.md` UI block reads correctly and sits outside any `@przeprogramowani/10x-cli` block
+- [x] 5.7 `npm run lint` shows no new warnings on files this change did not touch
