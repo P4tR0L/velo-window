@@ -260,3 +260,114 @@ describe("fetchHourlySamples request and unknown zone", () => {
     assert.equal(router?.modelCalls.length, 0);
   });
 });
+
+/**
+ * WMO weather interpretation codes (WW) as documented by Open-Meteo, "WMO Weather interpretation codes (WW)"
+ * on https://open-meteo.com/en/docs. Copied from that documentation, not from the implementation.
+ */
+const DOCUMENTED_WEATHER_CODES: readonly number[] = [
+  0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99,
+];
+
+/** One probe row in the middle of two valid rows; `row` overrides the benign defaults (15 °C, 10 km/h, gust 20, code 1, 0 %, 270°). */
+interface PlausibilityCase {
+  name: string;
+  row: Omit<StubRow, "instantUtc">;
+}
+
+/** UTC rows 08:00, 09:00, 10:00 give local hours 8, 9, 10; the probe row is the 09:00 one. */
+async function fetchWithProbeRow(row: Omit<StubRow, "instantUtc">) {
+  return fetchSamples(
+    bodyFor("UTC", [
+      { instantUtc: "2026-11-18T08:00:00Z" },
+      { instantUtc: "2026-11-18T09:00:00Z", ...row },
+      { instantUtc: "2026-11-18T10:00:00Z" },
+    ]),
+  );
+}
+
+// Each value below is impossible or outside the documented range: the row is dropped like a missing one,
+// and only that hour is lost (the neighbours stay, in order).
+const droppedCases: PlausibilityCase[] = [
+  { name: "wind -0.1 km/h", row: { windKmh: -0.1 } },
+  { name: "wind -10 km/h", row: { windKmh: -10 } },
+  { name: "gust -0.1 km/h with wind 0", row: { windKmh: 0, gustKmh: -0.1 } },
+  { name: "gust -5 km/h with wind 0", row: { windKmh: 0, gustKmh: -5 } },
+  { name: "gust 9.9 below wind 10", row: { windKmh: 10, gustKmh: 9.9 } },
+  { name: "gust 5 below wind 20", row: { windKmh: 20, gustKmh: 5 } },
+  { name: "wind 1000 km/h", row: { windKmh: 1000, gustKmh: 1000 } },
+  { name: "gust 1000 km/h", row: { gustKmh: 1000 } },
+  { name: "rain probability 101 %", row: { precipProbability: 101 } },
+  { name: "rain probability 500 %", row: { precipProbability: 500 } },
+  { name: "rain probability -1 %", row: { precipProbability: -1 } },
+  { name: "wind direction -1°", row: { windDirectionDeg: -1 } },
+  { name: "wind direction 361°", row: { windDirectionDeg: 361 } },
+  { name: "wind direction 999°", row: { windDirectionDeg: 999 } },
+  { name: "weather code 12345", row: { weatherCode: 12345 } },
+  { name: "weather code 4 (undocumented)", row: { weatherCode: 4 } },
+  { name: "temperature 999 °C", row: { tempC: 999 } },
+  { name: "temperature -999 °C", row: { tempC: -999 } },
+];
+
+// Each value below is at the documented edge or plausible: the row stays, so valid forecasts are not shrunk.
+const keptCases: (PlausibilityCase & { expected: Omit<StubRow, "instantUtc"> })[] = [
+  { name: "wind 0 km/h", row: { windKmh: 0 }, expected: { windKmh: 0, gustKmh: 20 } },
+  { name: "gust equal to wind (10 and 10)", row: { windKmh: 10, gustKmh: 10 }, expected: { windKmh: 10, gustKmh: 10 } },
+  { name: "wind 0 and gust 0", row: { windKmh: 0, gustKmh: 0 }, expected: { windKmh: 0, gustKmh: 0 } },
+  {
+    name: "storm wind 120 with gust 180",
+    row: { windKmh: 120, gustKmh: 180 },
+    expected: { windKmh: 120, gustKmh: 180 },
+  },
+  { name: "rain probability 0 %", row: { precipProbability: 0 }, expected: { precipProbability: 0 } },
+  { name: "rain probability 100 %", row: { precipProbability: 100 }, expected: { precipProbability: 100 } },
+  { name: "null rain probability", row: { precipProbability: null }, expected: { precipProbability: null } },
+  { name: "wind direction 0°", row: { windDirectionDeg: 0 }, expected: { windDirectionDeg: 0 } },
+  { name: "wind direction 360°", row: { windDirectionDeg: 360 }, expected: { windDirectionDeg: 360 } },
+  { name: "null wind direction", row: { windDirectionDeg: null }, expected: { windDirectionDeg: null } },
+  { name: "temperature -30 °C", row: { tempC: -30 }, expected: { tempC: -30 } },
+  { name: "temperature 45 °C", row: { tempC: 45 }, expected: { tempC: 45 } },
+];
+
+describe("fetchHourlySamples implausible values", () => {
+  it.each(droppedCases)("drops a row with $name and keeps its neighbours in order", async ({ row }) => {
+    const forecast = await fetchWithProbeRow(row);
+
+    assert.deepEqual(localKeys(forecast.samples), [
+      { date: "2026-11-18", hour: 8 },
+      { date: "2026-11-18", hour: 10 },
+    ]);
+  });
+
+  it.each(keptCases)("keeps a row with $name", async ({ row, expected }) => {
+    const forecast = await fetchWithProbeRow(row);
+
+    assert.deepEqual(localKeys(forecast.samples), [
+      { date: "2026-11-18", hour: 8 },
+      { date: "2026-11-18", hour: 9 },
+      { date: "2026-11-18", hour: 10 },
+    ]);
+    const kept = forecast.samples[1];
+    assert.ok(kept);
+    for (const [field, value] of Object.entries(expected)) {
+      assert.equal(kept[field as keyof typeof kept], value, field);
+    }
+  });
+
+  // Every code in the documented list, hazard codes (95, 96, 99, 56, 57, 66, 67) included, is a valid row.
+  it("keeps one row for every documented weather code, in order", async () => {
+    const rows = DOCUMENTED_WEATHER_CODES.map(
+      (weatherCode, index): StubRow => ({
+        instantUtc: new Date(Date.UTC(2026, 10, 18, index)).toISOString(),
+        weatherCode,
+      }),
+    );
+
+    const forecast = await fetchSamples(bodyFor("UTC", rows));
+
+    assert.deepEqual(
+      forecast.samples.map((sample) => sample.weatherCode),
+      DOCUMENTED_WEATHER_CODES,
+    );
+  });
+});

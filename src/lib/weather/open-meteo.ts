@@ -62,6 +62,46 @@ async function getJson(url: URL, signal: AbortSignal): Promise<unknown> {
   }
 }
 
+/**
+ * WMO weather interpretation codes (WW) the provider documents for `weather_code`
+ * (https://open-meteo.com/en/docs, "WMO Weather interpretation codes").
+ */
+const WMO_WEATHER_CODES: ReadonlySet<number> = new Set([
+  0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99,
+]);
+
+/** Generous physical bounds: Earth's recorded air temperature extremes are about -89 and 57 °C. */
+const MIN_PLAUSIBLE_TEMP_C = -90;
+const MAX_PLAUSIBLE_TEMP_C = 60;
+
+/** Generous physical ceiling for 10 m wind and gusts; the strongest recorded surface gust is about 408 km/h. */
+const MAX_PLAUSIBLE_WIND_KMH = 500;
+
+interface RowValues {
+  tempC: number;
+  windKmh: number;
+  gustKmh: number;
+  weatherCode: number;
+  precipProbability: number | null;
+  windDirectionDeg: number | null;
+}
+
+/**
+ * A value that is present but impossible (negative wind, gust below the sustained wind, a percentage
+ * or bearing out of range, an undocumented weather code, a non-physical temperature) means the row is
+ * untrustworthy. The caller drops it like a missing value, so the hour becomes a forecast gap.
+ */
+function isPlausibleRow(row: RowValues): boolean {
+  const { tempC, windKmh, gustKmh, weatherCode, precipProbability, windDirectionDeg } = row;
+  if (!(tempC >= MIN_PLAUSIBLE_TEMP_C && tempC <= MAX_PLAUSIBLE_TEMP_C)) return false;
+  if (!(windKmh >= 0 && windKmh <= MAX_PLAUSIBLE_WIND_KMH)) return false;
+  if (!(gustKmh >= windKmh && gustKmh <= MAX_PLAUSIBLE_WIND_KMH)) return false;
+  if (!WMO_WEATHER_CODES.has(weatherCode)) return false;
+  if (precipProbability !== null && !(precipProbability >= 0 && precipProbability <= 100)) return false;
+  if (windDirectionDeg !== null && !(windDirectionDeg >= 0 && windDirectionDeg <= 360)) return false;
+  return true;
+}
+
 function roundCoordinate(value: number): number {
   return Math.round(value * 100) / 100;
 }
@@ -70,7 +110,8 @@ function roundCoordinate(value: number): number {
  * Hourly forecast for today and the next seven days, as samples in the location's local time.
  *
  * Samples missing temperature, wind, gust or weather code are dropped; precipitation
- * probability and wind direction may stay null.
+ * probability and wind direction may stay null. A sample with an implausible value is dropped
+ * the same way.
  */
 export async function fetchHourlySamples(
   latitude: number,
@@ -105,6 +146,10 @@ export async function fetchHourlySamples(
       const weatherCode = hourly.weather_code[index];
       if (tempC == null || windKmh == null || gustKmh == null || weatherCode == null) return;
 
+      const precipProbability = hourly.precipitation_probability[index] ?? null;
+      const windDirectionDeg = hourly.wind_direction_10m[index] ?? null;
+      if (!isPlausibleRow({ tempC, windKmh, gustKmh, weatherCode, precipProbability, windDirectionDeg })) return;
+
       const local = toLocalDateTime(seconds * 1000, timezone);
       samples.push({
         date: local.date,
@@ -113,8 +158,8 @@ export async function fetchHourlySamples(
         windKmh,
         gustKmh,
         weatherCode,
-        precipProbability: hourly.precipitation_probability[index] ?? null,
-        windDirectionDeg: hourly.wind_direction_10m[index] ?? null,
+        precipProbability,
+        windDirectionDeg,
       });
     });
   } catch {

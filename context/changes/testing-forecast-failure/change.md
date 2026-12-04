@@ -3,7 +3,7 @@ change_id: testing-forecast-failure
 title: Forecast freshness and provider failure tests (test-plan Phase 2)
 status: implementing
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-05
 archived_at: null
 ---
 

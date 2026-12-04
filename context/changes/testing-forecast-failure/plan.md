@@ -319,28 +319,28 @@ None. The age proxy and the plausibility rule only turn previously accepted bodi
 
 #### Automated
 
-- [x] 1.1 The two-day-old and one-day-old body cases fail before the age proxy and pass after it (red run observed and noted in the commit message)
-- [x] 1.2 `npm test` exits 0 with the new freshness suite
-- [x] 1.3 `npm run lint` exits 0
-- [x] 1.4 `npm run check:windows` and `npm run build` exit 0
-- [x] 1.5 `rg "vi\.mock" tests` returns nothing
+- [x] 1.1 The two-day-old and one-day-old body cases fail before the age proxy and pass after it (red run observed and noted in the commit message) — 634d5ae
+- [x] 1.2 `npm test` exits 0 with the new freshness suite — 634d5ae
+- [x] 1.3 `npm run lint` exits 0 — 634d5ae
+- [x] 1.4 `npm run check:windows` and `npm run build` exit 0 — 634d5ae
+- [x] 1.5 `rg "vi\.mock" tests` returns nothing — 634d5ae
 
 #### Manual
 
-- [x] 1.6 Mutation spot check, reverted afterwards: remove the current-hour check; make the age proxy use only the fetch-completion date; stop dropping rows with a null weather code. Each makes at least one named test fail
+- [x] 1.6 Mutation spot check, reverted afterwards: remove the current-hour check; make the age proxy use only the fetch-completion date; stop dropping rows with a null weather code. Each makes at least one named test fail — 634d5ae
 
 ### Phase 2: Risk #2 plausibility — drop implausible rows (red → green)
 
 #### Automated
 
-- [ ] 2.1 The rejected-value cases fail before the plausibility rule and pass after it (red run observed and noted in the commit message)
-- [ ] 2.2 `npm test` exits 0, including the freshness, plausibility and existing suites
-- [ ] 2.3 `npm run lint` exits 0
-- [ ] 2.4 `npm run check:windows`, `check:recommendations`, `check:route`, `check:saved-routes` and `npm run build` exit 0
+- [x] 2.1 The rejected-value cases fail before the plausibility rule and pass after it (red run observed and noted in the commit message)
+- [x] 2.2 `npm test` exits 0, including the freshness, plausibility and existing suites
+- [x] 2.3 `npm run lint` exits 0
+- [x] 2.4 `npm run check:windows`, `check:recommendations`, `check:route`, `check:saved-routes` and `npm run build` exit 0
 
 #### Manual
 
-- [ ] 2.5 Mutation spot check, reverted afterwards: change the rain bound to `<= 101`; remove 99 from the accepted code set; drop the gust ≥ wind rule. Each makes at least one named test fail
+- [x] 2.5 Mutation spot check, reverted afterwards: change the rain bound to `<= 101`; remove 99 from the accepted code set; drop the gust ≥ wind rule. Each makes at least one named test fail
 
 ### Phase 3: Risk #4 — provider failures through the route, and real timeouts
 

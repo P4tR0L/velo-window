@@ -315,7 +315,8 @@ const cases: Case[] = [
     name: "duplicate windowIndex is invalid-output",
     run: async () => {
       // Hour 16 sustained wind 30 splits 14-18 into two windows, so two entries can share index 0.
-      const forecast = forecastAt([16], { windKmh: 30 });
+      // The gust is 40 so the row stays plausible (gust at or above the sustained wind) and is not dropped.
+      const forecast = forecastAt([16], { windKmh: 30, gustKmh: 40 });
       const { response, router } = await searchWith({
         forecast,
         request: baseRequest({ endHour: 18 }),
