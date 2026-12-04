@@ -1,7 +1,7 @@
 ---
 change_id: test-plan-refresh-2026-12-05
 title: Refresh test plan - reorder phases, add planner E2E
-status: planned
+status: implementing
 created: 2026-12-05
 updated: 2026-12-05
 archived_at: null

@@ -251,14 +251,14 @@ None. The guide's status vocabulary and table columns are unchanged, so the `/10
 
 #### Automated
 
-- [ ] 1.1 `rg "Phase 3|Phase 4|§3" context/foundation/test-plan.md` lists only references that agree with the new order (a checked list in the commit message)
-- [ ] 1.2 `rg "TBD — see §3 Phase" context/foundation/test-plan.md` shows §6.4 on Phase 4 and §6.5 on Phase 3
-- [ ] 1.3 `npx prettier --check context/foundation/test-plan.md` exits 0
+- [x] 1.1 `rg "Phase 3|Phase 4|§3" context/foundation/test-plan.md` lists only references that agree with the new order (a checked list in the commit message)
+- [x] 1.2 `rg "TBD — see §3 Phase" context/foundation/test-plan.md` shows §6.4 on Phase 4 and §6.5 on Phase 3
+- [x] 1.3 `npx prettier --check context/foundation/test-plan.md` exits 0
 
 #### Manual
 
-- [ ] 1.4 The §3 table reads Phases 1 and 2 `complete`, 3 "Planner E2E in the browser", 4 "Authorization and input boundary", and the rationale names the user's order
-- [ ] 1.5 No sentence anywhere still says the check scripts or the endpoint work wait for the other phase number
+- [x] 1.4 The §3 table reads Phases 1 and 2 `complete`, 3 "Planner E2E in the browser", 4 "Authorization and input boundary", and the rationale names the user's order
+- [x] 1.5 No sentence anywhere still says the check scripts or the endpoint work wait for the other phase number
 
 ### Phase 2: Reframe risk #7
 

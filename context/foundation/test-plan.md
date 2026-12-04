@@ -59,6 +59,8 @@ safety-relevant failure is publicly visible, and the area changes weekly
 or has burned us; Medium = feature degrades with a workaround; Low =
 cosmetic. Outage of an upstream provider itself belongs to observability,
 not a test; risk #4 covers only how this app behaves when that happens.
+Row numbers are stable ids, not a sort order; #7 was reframed on 2026-12-05
+and keeps its id.
 
 ### Risk Response Guidance
 
@@ -81,16 +83,20 @@ orchestrator updates Status as artifacts appear on disk.
 | #   | Phase name                                  | Goal (one line)                                                                                                                          | Risks covered     | Test types                               | Status      | Change folder                                 |
 | --- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------- | ----------- | --------------------------------------------- |
 | 1   | Runner bootstrap and AI-boundary protection | Add the runner, port the existing script checks into it, and prove no malformed or over-optimistic model output reaches the user as "go" | #1, #6            | unit + integration                       | complete    | `context/changes/testing-runner-ai-boundary/` |
-| 2   | Forecast freshness and provider failure     | Prove stale, partial, or failed forecast and AI calls never look like a rideable window                                                  | #2, #4            | integration                              | planned     | `context/changes/testing-forecast-failure/`   |
-| 3   | Authorization and input boundary            | Prove ownership isolation on saved routes and rejection of unauthenticated or invalid requests before any external call                  | #3, #5            | integration (plus database policy check) | not started | —                                             |
-| 4   | Quality gates and planner smoke             | Make the runner the CI gate in place of the script steps and add one check that map elements stay visible                                | #7, cross-cutting | gates, token check or smoke              | not started | —                                             |
+| 2   | Forecast freshness and provider failure     | Prove stale, partial, or failed forecast and AI calls never look like a rideable window                                                  | #2, #4            | integration                              | complete    | `context/changes/testing-forecast-failure/`   |
+| 3   | Planner E2E in the browser                  | Prove the core planner flow works in the browser, and make the runner the CI gate in place of the script steps                           | #7, cross-cutting | e2e + gates                              | not started | —                                             |
+| 4   | Authorization and input boundary            | Prove ownership isolation on saved routes and rejection of unauthenticated or invalid requests before any external call                  | #3, #5            | integration (plus database policy check) | not started | —                                             |
 
 Status vocabulary (fixed — parser literals): `not started`, `change opened`,
 `researched`, `planned`, `implementing`, `complete`.
 
-Order rationale: safety risks (#1, #2) come first because the product
-deadline is close and a wrong "go" is the worst outcome. Phase 1 also
-bootstraps the runner because the test base has none.
+Order rationale: the order was set by the user on 2026-12-05; it is not
+ranked by risk score. Safety risks (#1, #2) came first because the product
+deadline is close and a wrong "go" is the worst outcome, and Phase 1 also
+bootstrapped the runner. The browser E2E for the core planner flow (Phase 3)
+then runs before authorization. As a result, authorization (#3, High ×
+Medium) and unauthenticated-request protection (#5) stay unprotected longer.
+This is a trade the user accepted.
 
 ## 4. Stack
 
@@ -99,18 +105,18 @@ The classic test base for this project. AI-native tools (if any) carry a
 
 | Layer                      | Tool                              | Version | Notes                                                                                                                                                                                                                    |
 | -------------------------- | --------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| unit + integration         | Vitest                            | ^5.1.2  | Runs in Node through `getViteConfig()` with `configFile: false` (config in `vitest.config.ts`); tests live in `tests/unit`, `tests/integration`, `tests/support`; the four `check:*` script checks stay until §3 Phase 4 |
-| endpoint testing           | none yet — see Phase 3            | n/a     | Astro Container API (experimental) renders endpoints with a custom `Request`; research decides whether it fits the Cloudflare adapter setup                                                                              |
+| unit + integration         | Vitest                            | ^5.1.2  | Runs in Node through `getViteConfig()` with `configFile: false` (config in `vitest.config.ts`); tests live in `tests/unit`, `tests/integration`, `tests/support`; the four `check:*` script checks stay until §3 Phase 3 |
+| endpoint testing           | none yet — see Phase 4            | n/a     | Astro Container API (experimental) renders endpoints with a custom `Request`; research decides whether it fits the Cloudflare adapter setup                                                                              |
 | API mocking (network edge) | global `fetch` stub, no library   | n/a     | Stubbed per URL host through `tests/support/fetch-router.ts` for the weather and model providers; no MSW; never mock internal modules                                                                                    |
 | e2e                        | none                              | n/a     | Not planned; no risk justifies it under cost × signal                                                                                                                                                                    |
 | accessibility              | none                              | n/a     | Not covered by a risk in this rollout                                                                                                                                                                                    |
-| (optional) AI-native       | browser MCP — checked: 2026-12-04 | n/a     | Only for the Phase 4 marker-visibility smoke, and only if a token or contrast check is not enough signal                                                                                                                 |
+| (optional) AI-native       | browser MCP — checked: 2026-12-04 | n/a     | Only for the Phase 3 marker-visibility smoke, and only if a token or contrast check is not enough signal                                                                                                                 |
 
 **Stack grounding tools (current session):**
 
 - Docs: Context7 — resolved Vitest and Astro; confirmed `getViteConfig()` for Vitest and the Container API for endpoint testing; checked: 2026-12-04
 - Search: not available in current session (no Exa.ai or search MCP exposed); checked: 2026-12-04
-- Runtime/browser: browser MCP available — possible use for Phase 4 smoke, not used so far; checked: 2026-12-04
+- Runtime/browser: browser MCP available — possible use for Phase 3 smoke, not used so far; checked: 2026-12-04
 - Provider/platform: not available in current session for Supabase or Cloudflare; only a git-host MCP is exposed and it does not apply; checked: 2026-12-04
 
 Use docs MCPs for current framework and library APIs and setup details.
@@ -127,11 +133,11 @@ phase lands; before that, the gate is `planned`.
 | -------------------------------------------- | ---------- | ------------------------------------------------------ | ---------------------------------------------------------------------- |
 | lint                                         | local + CI | required (wired)                                       | syntactic, type-aware, and UI-contract drift                           |
 | build                                        | CI         | required (wired)                                       | SSR build and config breakage                                          |
-| script checks (pure logic)                   | CI         | required (wired); replaced by the runner in §3 Phase 4 | logic regressions in matching, hazards, geometry, schemas, prompt      |
+| script checks (pure logic)                   | CI         | required (wired); replaced by the runner in §3 Phase 3 | logic regressions in matching, hazards, geometry, schemas, prompt      |
 | unit + integration                           | local + CI | required after §3 Phase 1                              | AI-guard and matching regressions                                      |
 | provider-failure and freshness integration   | CI         | required after §3 Phase 2                              | stale or failed forecast shown as a window                             |
-| authorization and input-boundary integration | CI         | required after §3 Phase 3                              | cross-user access, unauthenticated or invalid calls reaching providers |
-| planner marker-visibility check              | CI on PR   | optional after §3 Phase 4                              | invisible map elements                                                 |
+| authorization and input-boundary integration | CI         | required after §3 Phase 4                              | cross-user access, unauthenticated or invalid calls reaching providers |
+| planner marker-visibility check              | CI on PR   | optional after §3 Phase 3                              | invisible map elements                                                 |
 
 ## 6. Cookbook Patterns
 
@@ -297,12 +303,12 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.4 Adding a test for a new API endpoint
 
-- TBD — see §3 Phase 3 (ownership isolation across all verbs; signed-out
+- TBD — see §3 Phase 4 (ownership isolation across all verbs; signed-out
   and invalid-input rejection before external calls).
 
-### 6.5 Adding a planner visibility check
+### 6.5 Adding a planner E2E test
 
-- TBD — see §3 Phase 4.
+- TBD — see §3 Phase 3.
 
 ### 6.6 Per-rollout-phase notes
 
@@ -315,7 +321,7 @@ capturing anything surprising the phase taught.)
   the Cloudflare Vite plugin loaded by `astro.config.mjs` crashes Vitest.
   That skips the project config, so the inline `env.schema` (the four
   server secrets) must be kept in sync with `astro.config.mjs`.
-- The `check:*` scripts and their CI steps stay until §3 Phase 4 replaces
+- The `check:*` scripts and their CI steps stay until §3 Phase 3 replaces
   them; both run side by side.
 - Known gaps, prompt-only by decision and not pinned by tests: rain
   probability and heavy-rain codes, crosswind gusts, and text-versus-verdict
