@@ -3,7 +3,7 @@ project: Velo Window
 version: 4
 status: draft
 created: 2026-11-17
-updated: 2026-12-02
+updated: 2026-12-05
 prd_version: "—"
 main_goal: quality
 top_blocker: none
@@ -48,7 +48,7 @@ A cyclist can already place a start and a turnaround, see the hours that match t
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-12-02` (auto-researched + user-confirmed).
+What's already in place in the codebase as of `2026-12-05` (auto-researched; the test runner line added on 2026-12-05, the rest confirmed 2026-12-02).
 This milestone adds no foundations on top of it. The detailed path arrives inside S-01, the first slice that needs it.
 
 - **Frontend:** present — Astro with React islands, per `tech-stack.md`. The planner is already one product page.
@@ -57,6 +57,7 @@ This milestone adds no foundations on top of it. The detailed path arrives insid
 - **Auth:** present — Supabase email and password, per `tech-stack.md`. The planner is already behind sign-in.
 - **Deploy / infra:** present — Cloudflare and GitHub Actions, per `tech-stack.md`.
 - **Observability:** partial — Cloudflare platform logs are on. There is no app logger and no error tracker.
+- **Automated tests:** present — a Vitest runner (`npm test`) with unit tests and integration tests in `tests/`, plus shared stubs for the forecast, the AI model, and outbound fetch in `tests/support/`. CI runs lint, `npm test`, the `check:*` scripts, and build on every push. No browser tests yet; they are Phase 3 of the test plan.
 
 ## Foundations
 
@@ -100,7 +101,7 @@ None. How the path changes the advice, and keeping map planning for riders witho
 - **Third-party sign-in** — Why parked: closed with M-01 on 2026-12-01. Existing email and password sign-in already satisfies account access.
 - **Removing map start and turnaround** — Why parked: not in the milestone description. Riders without a file keep that way of planning.
 - **Error tracking beyond platform logs** — Why parked: this milestone is the imported path and the advice that uses it. Platform logs remain the check.
-- **Automated test runner** — Why parked: lint and build already run on every push. A test suite is not part of this milestone.
+- **Browser end-to-end tests for the planner** — Why parked: the unit and integration suite already exists (see Baseline), and the planner browser test is rollout Phase 3 of `context/foundation/test-plan.md`, tracked there and not as a slice here. Writing new tests for S-01's own behavior is part of that slice's plan, not a separate item.
 
 ## Milestone History
 
