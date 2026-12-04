@@ -346,23 +346,23 @@ None. The age proxy and the plausibility rule only turn previously accepted bodi
 
 #### Automated
 
-- [x] 3.1 `npm test` exits 0 with the three new files; the two timeout files run in parallel and add about 9 s of wall clock
-- [x] 3.2 `npm run lint` exits 0
-- [x] 3.3 Every weather case asserts a 502 body without `windows` and zero model calls, and every AI case asserts a null `recommendation`; `rg "vi\.mock" tests` returns nothing
-- [x] 3.4 `npm run build` exits 0
+- [x] 3.1 `npm test` exits 0 with the three new files; the two timeout files run in parallel and add about 9 s of wall clock — 84297fe
+- [x] 3.2 `npm run lint` exits 0 — 84297fe
+- [x] 3.3 Every weather case asserts a 502 body without `windows` and zero model calls, and every AI case asserts a null `recommendation`; `rg "vi\.mock" tests` returns nothing — 84297fe
+- [x] 3.4 `npm run build` exits 0 — 84297fe
 
 #### Manual
 
-- [x] 3.5 Mutation spot check, reverted afterwards: accept a non-2xx weather answer in `getJson`; return 200 with an empty window list when the weather fails; stop passing `signal` to the weather `fetch`; raise `SEARCH_TIMEOUT_MS` to 12000. Each makes at least one named test fail
+- [x] 3.5 Mutation spot check, reverted afterwards: accept a non-2xx weather answer in `getJson`; return 200 with an empty window list when the weather fails; stop passing `signal` to the weather `fetch`; raise `SEARCH_TIMEOUT_MS` to 12000. Each makes at least one named test fail — 84297fe
 
 ### Phase 4: Cookbook and known-gap notes
 
 #### Automated
 
-- [ ] 4.1 `rg "TBD — see §3 Phase 2" context/foundation/test-plan.md` returns nothing
-- [ ] 4.2 `npx prettier --check context/foundation/test-plan.md` exits 0
-- [ ] 4.3 `npm test` and `npm run lint` exit 0
+- [x] 4.1 `rg "TBD — see §3 Phase 2" context/foundation/test-plan.md` returns nothing
+- [x] 4.2 `npx prettier --check context/foundation/test-plan.md` exits 0
+- [x] 4.3 `npm test` and `npm run lint` exit 0
 
 #### Manual
 
-- [ ] 4.4 A reader unfamiliar with the phase can add a new stale-data case and a new provider-failure case by following §6.2 and §6.3 alone
+- [x] 4.4 A reader unfamiliar with the phase can add a new stale-data case and a new provider-failure case by following §6.2 and §6.3 alone

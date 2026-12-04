@@ -244,8 +244,56 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.3 Adding a test for a provider failure or stale-data case
 
-- TBD — see §3 Phase 2 (controlled clock, partial and failed provider
-  responses).
+- **Start from §6.2**: same service seam, host router, `Date`-only fake
+  clock and per-test cleanup. This section adds the freshness and
+  plausibility tables, the route seam and real timeouts. Models of the
+  pattern: `forecast-freshness.test.ts`, `forecast-plausibility.test.ts`,
+  `provider-failure.test.ts`, `timeout-weather.test.ts`,
+  `timeout-model.test.ts` in `tests/integration`.
+- **Build bodies relative to the controlled now**: `buildHourlyForecast`
+  with `startDate` set from the fake "now" (a Wednesday 14:00 UTC clock, a
+  Thursday request). Run the same body at two clocks (the valid body again
+  with the clock moved past its last row), so a fixed "now" cannot hide the
+  coverage check. Keep time zones to UTC or Europe/Warsaw: the builder
+  starts rows at UTC midnight, which is the previous local day west of UTC.
+  To cross local midnight, call `vi.setSystemTime` from inside the weather
+  handler.
+- **One table per missing or implausible value**: a `cases: Case[]` array
+  with one `startDate` or `overrides` row per value (`null` for missing),
+  each placed on a slot's start row and end row, and on a middle hour of a
+  wider request to show one bad hour splits the range, not the body. Each
+  table starts with a control case that must succeed (a valid body offers
+  the expected window and calls the model once), so a rejection cannot pass
+  vacuously. Literal expectations only; documented ranges and the WMO code
+  list are copied into the test with their source named, never imported.
+  For hazard codes, also assert the "danger" reason differs from the
+  forecast-gap one, which proves the row was kept.
+- **Route seam**: `postSearch` from `tests/support/route.ts` calls the real
+  `POST` handler with a JSON `Request`, a stub `locals.user` and the key set
+  through `vi.stubEnv("OPENROUTER_API_KEY", …)`. Call `vi.unstubAllEnvs()`
+  in `afterEach` next to `restore()`. A case that expects a model call
+  asserts `router.modelCalls.length === 1`; that proves the key reached the
+  handler instead of passing as a silent skip.
+- **Assert behaviour, never message text**: the typed `error.code`, the
+  HTTP status, the body shape and the call counts. Weather failure: 502, the
+  code `WEATHER_UNAVAILABLE`, no `windows` key, one weather call (no retry),
+  zero model calls. AI failure: a deliberate 200 with the windows listed,
+  every `recommendation` null, the typed `recommendationStatus`, one model
+  call and no `"verdict":` in the raw response text. An error-status case
+  carries a valid body, so only the status can fail it.
+- **Real timeouts**: `hangUntilAborted` (in `fetch-router.ts`) rejects with
+  an `AbortError` when the call's `signal` aborts, and rejects at once if
+  the call has none. Fake only `Date` (the forecast must cover now, and
+  the model budget stays at its full length); never fake `setTimeout`, it
+  does not fire `AbortSignal.timeout`. Measure with `performance.now()` and
+  assert a lower bound (so an instant rejection cannot pass as a timeout)
+  and the PRD's 10 s upper bound, and assert the recorded signal is
+  aborted. Give the test an explicit timeout (Vitest's default is 5 s) and
+  keep each timeout in its own file so the files run in parallel.
+- **Red → green for a production fix**: write the cases first, run them
+  against the current code and capture the failures, then fix. Never invert
+  a case to match today's behaviour. A mutation spot check (break the rule,
+  see a named test fail, revert) closes the phase.
 
 ### 6.4 Adding a test for a new API endpoint
 
@@ -278,6 +326,41 @@ capturing anything surprising the phase taught.)
   2026-12-04.
 - Worker `Intl` behaviour is untested: tests run in Node, not workerd, so
   time-zone conversion in the deployed runtime is unverified.
+
+**Phase 2 — forecast freshness and provider failure**
+
+- The PRD's 3 h age limit is **not enforced**: Open-Meteo returns no issue
+  or model-run time, so the forecast's age cannot be observed. The only
+  protection is a proxy: a body whose earliest sample is not today's local
+  date (at request start or at fetch completion) is rejected, as is a body
+  that does not cover the current hour. A same-day replay and a CDN or
+  intermediary replaying an old body are unprotected and unverified; no
+  cache control is set in code and none was seen on one live response.
+- Plausibility rule (a bad row is dropped like a missing one, so the hour
+  is a forecast gap): temperature −90..60 °C, wind and gust 0..500 km/h,
+  gust ≥ wind, rain probability 0–100, direction 0–360 inclusive, weather
+  code in the documented WMO set. Bounds were checked against one live
+  Open-Meteo sample (Warsaw, 2026-12-04: no gust below wind, directions up
+  to 360, codes 0, 1, 2, 3, 45, 51, 71, 73); one location and one moment
+  prove little. The gust ≥ wind rule is exact and may misfire on a real
+  rounded value, which would only turn that hour into a gap.
+- Test fixtures must keep gust ≥ wind: the ai-boundary "duplicate
+  windowIndex" fixture had to move to a plausible gust (40), because a
+  gust below the wind is now dropped and the hour vanished.
+- Break-check lesson: an error-status case must carry a valid body so only
+  the status can fail it. A body the schema rejects hides a dropped status
+  check.
+- The route's catch-all 502 reports any non-weather error as a weather
+  outage, masking internal errors. It is unreachable with only `fetch`
+  stubbed and the cookbook forbids mocking internal modules, so it has no
+  test.
+- The client hook and the results panel are untested (no component
+  renderer, no e2e). The panel never expires a displayed result, so
+  display age is unenforced too; "Forecast fetched at" states fetch time,
+  not forecast age.
+- workerd `AbortSignal.timeout` behaviour is untested: tests run in Node.
+  The real-wait timeout tests (about 8 s and 9 s, in parallel) add about 9 s
+  of wall clock to `npm test`.
 
 ## 7. What We Deliberately Don't Test
 
