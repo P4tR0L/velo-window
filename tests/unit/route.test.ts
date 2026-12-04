@@ -6,13 +6,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 
 import { distanceKm, initialBearingDeg, isLegLengthAllowed, MAX_LEG_KM, MIN_LEG_KM } from "@/lib/route/geometry";
-import {
-  applyServerVerdict,
-  CAUTION_HEADWIND_SHARE,
-  headwindKmh,
-  verdictCap,
-  worseVerdict,
-} from "@/lib/route/verdict-guard";
+import { applyServerVerdict, headwindKmh, verdictCap, worseVerdict } from "@/lib/route/verdict-guard";
 import { rideSearchRequestSchema } from "@/lib/schemas/ride-search-request";
 import type { Verdict, WindowSlot } from "@/types";
 
@@ -86,7 +80,7 @@ function assertInRange(bearing: number): void {
 
 interface Case {
   name: string;
-  run: () => void;
+  run: () => void | Promise<void>;
 }
 
 const cases: Case[] = [
@@ -174,7 +168,7 @@ const cases: Case[] = [
     name: "cap: 74.9% of the limit is go, including a gust headwind equal to the limit",
     run: () => {
       const justUnder = 0.749 * LIMIT_KMH;
-      assert.ok(justUnder < CAUTION_HEADWIND_SHARE * LIMIT_KMH);
+      assert.ok(justUnder < 75);
       assert.equal(
         verdictCap([slot({ windKmh: 1, gustKmh: 1 }), slot({ windKmh: justUnder, gustKmh: LIMIT_KMH })], 0, LIMIT_KMH),
         "go",
@@ -183,9 +177,9 @@ const cases: Case[] = [
   },
   {
     name: "cap: sustained headwind of exactly 75% of the limit is caution",
-    run: () => {
-      assert.equal(CAUTION_HEADWIND_SHARE, 0.75);
-      const atShare = CAUTION_HEADWIND_SHARE * LIMIT_KMH;
+    run: async () => {
+      assert.equal((await import("@/lib/route/verdict-guard")).CAUTION_HEADWIND_SHARE, 0.75);
+      const atShare = 75;
       // Gust headwind equal to the limit must not escalate this to no-go.
       assert.equal(verdictCap([slot(), slot({ windKmh: atShare, gustKmh: LIMIT_KMH })], 0, LIMIT_KMH), "caution");
     },
@@ -201,10 +195,7 @@ const cases: Case[] = [
       // The first slot would only be caution; the later slot's gust is just over the limit.
       assert.equal(
         verdictCap(
-          [
-            slot({ windKmh: CAUTION_HEADWIND_SHARE * LIMIT_KMH, gustKmh: LIMIT_KMH }),
-            slot({ windKmh: 10, gustKmh: LIMIT_KMH + 0.01 }),
-          ],
+          [slot({ windKmh: 75, gustKmh: LIMIT_KMH }), slot({ windKmh: 10, gustKmh: LIMIT_KMH + 0.01 })],
           0,
           LIMIT_KMH,
         ),
@@ -215,7 +206,7 @@ const cases: Case[] = [
   {
     name: "cap: unknown direction is a full headwind, so speed at or above 75% is at least caution",
     run: () => {
-      const atShare = CAUTION_HEADWIND_SHARE * LIMIT_KMH;
+      const atShare = 75;
       assert.equal(
         verdictCap([slot({ windKmh: 0.749 * LIMIT_KMH, gustKmh: LIMIT_KMH, windDirectionDeg: null })], 0, LIMIT_KMH),
         "go",
@@ -289,7 +280,7 @@ const cases: Case[] = [
   {
     name: "applyServerVerdict: AI go is capped down, AI no-go is never improved, equal verdicts are not adjusted",
     run: () => {
-      const cautionSlots = [slot({ windKmh: CAUTION_HEADWIND_SHARE * LIMIT_KMH, gustKmh: LIMIT_KMH })];
+      const cautionSlots = [slot({ windKmh: 75, gustKmh: LIMIT_KMH })];
       const cautioned = applyServerVerdict("go", cautionSlots, 0, LIMIT_KMH);
       assert.equal(cautioned.verdict, "caution");
       assert.equal(cautioned.verdictAdjusted, true);

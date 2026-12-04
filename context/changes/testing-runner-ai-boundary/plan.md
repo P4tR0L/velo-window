@@ -463,27 +463,27 @@ None. The `check:*` scripts and their CI steps remain until test-plan Phase 4. T
 
 #### Automated
 
-- [x] 1.1 `npm test` exits 0 and reports the 13 ported route tests
-- [x] 1.2 `npm run lint` exits 0 with `vitest.config.ts` and `tests/` included
-- [x] 1.3 `npm run check:windows`, `check:recommendations`, `check:route` and `check:saved-routes` still exit 0
-- [x] 1.4 `npm run build` exits 0
+- [x] 1.1 `npm test` exits 0 and reports the 13 ported route tests — 2afafe9
+- [x] 1.2 `npm run lint` exits 0 with `vitest.config.ts` and `tests/` included — 2afafe9
+- [x] 1.3 `npm run check:windows`, `check:recommendations`, `check:route` and `check:saved-routes` still exit 0 — 2afafe9
+- [x] 1.4 `npm run build` exits 0 — 2afafe9
 
 #### Manual
 
-- [x] 1.5 `npm test` also passes under Node 22.14.0 (the `.nvmrc` version; development shell is Node 24)
-- [x] 1.6 The CI run for the change shows the new test step green
+- [x] 1.5 `npm test` also passes under Node 22.14.0 (the `.nvmrc` version; development shell is Node 24) — 2afafe9
+- [x] 1.6 The CI run for the change shows the new test step green — 2afafe9
 
 ### Phase 2: Risk #1 unit — guard oracles and recommendation contract
 
 #### Automated
 
-- [ ] 2.1 `npm test` exits 0, including the 33 ported recommendation tests and the new guard table
-- [ ] 2.2 `npm run lint` exits 0
-- [ ] 2.3 No test file under `tests/` references `CAUTION_HEADWIND_SHARE` except the single case that pins it to `0.75`: `rg CAUTION_HEADWIND_SHARE tests` shows one use
+- [x] 2.1 `npm test` exits 0, including the 33 ported recommendation tests and the new guard table
+- [x] 2.2 `npm run lint` exits 0
+- [x] 2.3 No test file under `tests/` references `CAUTION_HEADWIND_SHARE` except the single case that pins it to `0.75`: `rg CAUTION_HEADWIND_SHARE tests` shows one use
 
 #### Manual
 
-- [ ] 2.4 Mutation spot check, reverted afterwards: in `verdict-guard.ts` flip the gust comparison `>` to `>=`, then change the share from `0.75` to `0.8`, then drop `Math.abs` from `headwindKmh`. Each change makes at least one named guard test fail
+- [x] 2.4 Mutation spot check, reverted afterwards: in `verdict-guard.ts` flip the gust comparison `>` to `>=`, then change the share from `0.75` to `0.8`, then drop `Math.abs` from `headwindKmh`. Each change makes at least one named guard test fail
 
 ### Phase 3: Risk #1 integration — the AI boundary through `searchRideWindows`
 
