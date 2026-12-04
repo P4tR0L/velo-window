@@ -552,7 +552,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
                           disabled={updateBusy}
                           aria-label={`Delete ${savedRoute.name}`}
                           title="Delete"
-                          className="text-destructive"
+                          className="text-destructive hover:text-destructive"
                         >
                           <Trash2 aria-hidden className="size-4" />
                         </Button>

@@ -55,20 +55,20 @@ Value deposit: the palette values and the Material-to-shadcn mapping are written
 
 Mapping used in Phases 1-3 (values unchanged; `.dark` is the only theme):
 
-| Old class | New class | `.dark` value |
-| --- | --- | --- |
-| `bg-surface` | `bg-background` | `#141218` |
-| `text-on-surface` | `text-foreground` | `#e6e0e9` |
-| `text-on-surface-variant` | `text-muted-foreground` | `#cac4d0` |
-| `bg-surface-container` | `bg-card` | `#211f26` |
-| `bg-surface-container-high` | `bg-muted` (inset: map frame, window cards); `bg-popover` (Snackbar); `hover:bg-accent` (hover) | `#2b2930` |
-| `border-outline` | `border-input` | `#948f99` |
-| `border-outline-variant` | `border-border` | `#49454f` |
-| `bg-primary-container text-on-primary-container` | `bg-secondary text-secondary-foreground` | `#4f378b` / `#eaddff` |
-| `bg-success-container text-on-success-container` | `bg-success/20 text-success` | `--success: #9df7b5` |
-| `bg-warning-container text-on-warning-container` | `bg-warning/20 text-warning` | `--warning: #ffdea6` |
-| `bg-error-container text-on-error-container` | `bg-destructive/20 text-destructive` | `--destructive: #f2b8b5` |
-| `text-surface` on `bg-destructive` | `text-destructive-foreground` | `--destructive-foreground: #601410` |
+| Old class                                        | New class                                                                                       | `.dark` value                       |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `bg-surface`                                     | `bg-background`                                                                                 | `#141218`                           |
+| `text-on-surface`                                | `text-foreground`                                                                               | `#e6e0e9`                           |
+| `text-on-surface-variant`                        | `text-muted-foreground`                                                                         | `#cac4d0`                           |
+| `bg-surface-container`                           | `bg-card`                                                                                       | `#211f26`                           |
+| `bg-surface-container-high`                      | `bg-muted` (inset: map frame, window cards); `bg-popover` (Snackbar); `hover:bg-accent` (hover) | `#2b2930`                           |
+| `border-outline`                                 | `border-input`                                                                                  | `#948f99`                           |
+| `border-outline-variant`                         | `border-border`                                                                                 | `#49454f`                           |
+| `bg-primary-container text-on-primary-container` | `bg-secondary text-secondary-foreground`                                                        | `#4f378b` / `#eaddff`               |
+| `bg-success-container text-on-success-container` | `bg-success/20 text-success`                                                                    | `--success: #9df7b5`                |
+| `bg-warning-container text-on-warning-container` | `bg-warning/20 text-warning`                                                                    | `--warning: #ffdea6`                |
+| `bg-error-container text-on-error-container`     | `bg-destructive/20 text-destructive`                                                            | `--destructive: #f2b8b5`            |
+| `text-surface` on `bg-destructive`               | `text-destructive-foreground`                                                                   | `--destructive-foreground: #601410` |
 
 Scans referenced in the success criteria (run from the repo root with `rg`):
 
@@ -365,6 +365,10 @@ None expected. `Input`, `Textarea` and `Card` are small client-side components w
 ## Migration Notes
 
 No data or API migration. The one visible delta list for review: verdict chips and delete-confirm box become `/20` tints, the route line becomes `#4f378b`, default `Button` becomes 44 px. Roll back by reverting the phase commits; Phase 3 is the only one that deletes tokens, so Phases 1 and 2 are safe to ship alone.
+
+## Review addendum (2026-12-04)
+
+`/10x-impl-review` accepted the implementation deviations listed under "Accepted deviations" in `tokens.md`, and fixed these after review: one shared `focusRingClass` (with `outline-hidden`, `ring-3`, replacing the `ring-[3px]` literals), `controlClass` back in `field-styles.ts`, ghost-button hover colours, the lint rule widened to `src/**/*.{ts,tsx,astro}` with `rgba(`/`hsla(`, the kitchen sink registered only in dev (`dev-routes` integration, page in `src/dev/`), `aria-describedby` on auth fields, unused `LibBadge.astro` deleted. `Banner.astro` hex stays deferred.
 
 ## References
 

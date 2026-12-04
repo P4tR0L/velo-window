@@ -54,9 +54,9 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 
 - Tokens live in `src/styles/global.css` (`:root` / `.dark` published through `@theme inline`). Use shadcn names only; the Material names are removed.
 - Components live in `src/components/ui/`. Check there before creating one (`Button`, `Input`, `Textarea`, `Card`) and add missing ones with `npx shadcn@latest add`.
-- No hex, rgb, palette classes (`bg-blue-500`), or arbitrary colour values in views. Focus uses `focus-visible` through the shared components.
-- The kitchen sink is `/dev/planner-states` (dev only).
-- The lint rule covers TypeScript and Astro frontmatter strings but not `class=""` attributes in Astro templates, so the literal-value scan is the check for those.
+- No hex, rgb, palette classes (`bg-blue-500`), or arbitrary colour values in views. Focus uses `focus-visible` through the shared `focusRingClass` in `src/components/ui/field-styles.ts` (also `controlClass`, `signInLinkClass`, `authLinkClass`).
+- The kitchen sink is `/dev/planner-states` (dev only; registered by the `dev-routes` integration in `astro.config.mjs`, page in `src/dev/`).
+- The lint rule (`no-restricted-syntax` in `eslint.config.js`) covers every `src/**/*.{ts,tsx,astro}` string, including Astro frontmatter and template attributes. It does not see CSS (`global.css`, `<style>` blocks), so use the literal-value scan for those.
 
 ### Environment
 

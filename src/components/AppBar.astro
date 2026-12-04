@@ -1,5 +1,6 @@
 ---
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { focusRingClass } from "@/components/ui/field-styles";
 import { cn } from "@/lib/utils";
 
 const { user } = Astro.locals;
@@ -7,10 +8,8 @@ const { user } = Astro.locals;
 const brandClass = cn(
   "inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-2 text-base font-medium whitespace-nowrap text-foreground",
   "transition-colors hover:bg-accent",
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+  focusRingClass,
 );
-
-const signOutClass = cn(buttonVariants({ variant: "ghost" }), "text-primary");
 ---
 
 <header class="border-border bg-background text-foreground border-b">
@@ -21,7 +20,7 @@ const signOutClass = cn(buttonVariants({ variant: "ghost" }), "text-primary");
         <div class="flex min-w-0 items-center gap-2">
           <span class="text-muted-foreground hidden min-w-0 truncate text-sm sm:block">{user.email}</span>
           <form method="POST" action="/api/auth/signout" class="flex shrink-0">
-            <Button type="submit" variant="ghost" className={signOutClass}>
+            <Button type="submit" variant="ghost" className="text-primary hover:text-primary">
               Sign out
             </Button>
           </form>

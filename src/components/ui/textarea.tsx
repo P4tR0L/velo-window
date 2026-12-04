@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { controlClass } from "@/components/ui/input";
+import { controlClass } from "@/components/ui/field-styles";
 import { cn } from "@/lib/utils";
 
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {

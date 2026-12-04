@@ -5,14 +5,15 @@ import { RideSearchResults } from "@/components/ride-search/RideSearchResults";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fieldLabelClass } from "@/components/ui/field-styles";
-import { controlClass, Input } from "@/components/ui/input";
+import { controlClass } from "@/components/ui/field-styles";
+import { Input } from "@/components/ui/input";
 import { Snackbar, type SnackbarNotice } from "@/components/ui/Snackbar";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { RecommendedWindow, RideWindowSearchResponse, Verdict, WindowRecommendation, WindowSlot } from "@/types";
 
 const BUTTON_VARIANTS = ["default", "destructive", "outline", "secondary", "ghost", "link"] as const;
-const BUTTON_SIZES = ["default", "sm", "lg", "icon"] as const;
+const BUTTON_SIZES = ["default", "lg", "icon"] as const;
 
 const SAMPLE_DATE = "2026-06-06";
 const SAMPLE_LOCATION = { label: "Gdańsk, Poland", timezone: "Europe/Warsaw" };

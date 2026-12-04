@@ -1,6 +1,6 @@
 # Planner states
 
-Phase 4 matrix for `/dev/planner-states`. The parent saves these screenshots after this phase, and the shown rows below use those filenames as their evidence:
+Phase 4 matrix for `/dev/planner-states`. The shown rows below use these screenshots as evidence:
 
 - `context/changes/planner-ui-contract/screenshots/kitchen-sink-desktop.png` (1280 px)
 - `context/changes/planner-ui-contract/screenshots/kitchen-sink-phone.png` (375 px)

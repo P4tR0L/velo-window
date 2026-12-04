@@ -175,7 +175,7 @@ export function Snackbar({ notice, onDismiss }: SnackbarProps) {
           )}
         >
           <p className={cn("min-w-0 py-2 text-sm break-words")}>{notice.text}</p>
-          <Button type="button" variant="ghost" onClick={onDismiss} className="text-primary">
+          <Button type="button" variant="ghost" onClick={onDismiss} className="text-primary hover:text-primary">
             Dismiss
           </Button>
         </div>

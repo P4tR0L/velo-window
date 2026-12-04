@@ -81,13 +81,13 @@ const uiContractMaterialNames = [
 ].join("|");
 const uiContractColorPattern = [
   "#[0-9a-fA-F]{3,8}\\b",
-  "(?:rgb|hsl|oklch)\\(",
+  "(?:rgba?|hsla?|oklch)\\(",
   `\\b(?:${uiContractUtilityPrefixes})-(?:${uiContractPaletteNames}|${uiContractMaterialNames})\\b`,
 ].join("|");
 const uiContractColorMatch = `/${uiContractColorPattern}/i`;
 
 const uiContractConfig = tseslint.config({
-  files: ["src/components/ride-search/**", "src/components/ui/Snackbar.tsx", "src/components/auth/**"],
+  files: ["src/**/*.{ts,tsx,astro}"],
   rules: {
     "no-restricted-syntax": [
       "error",

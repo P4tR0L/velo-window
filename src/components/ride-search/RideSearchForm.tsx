@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Loader2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fieldLabelClass } from "@/components/ui/field-styles";
-import { controlClass } from "@/components/ui/input";
+import { controlClass } from "@/components/ui/field-styles";
 import type { RideSearchInput } from "@/components/hooks/useRideWindowSearch";
 import { formatHour } from "@/components/ride-search/format";
 import { RoutePicker, type RoutePickerValue } from "@/components/ride-search/RoutePicker";

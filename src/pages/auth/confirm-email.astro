@@ -1,6 +1,7 @@
 ---
 import AuthLayout from "@/layouts/AuthLayout.astro";
 import { CircleCheck, Mail } from "lucide-react";
+import { authLinkClass } from "@/components/ui/field-styles";
 import { cn } from "@/lib/utils";
 
 const isAutoConfirmed = import.meta.env.DEV;
@@ -27,12 +28,6 @@ const iconCircleClass = cn(
   "mb-4 inline-flex size-12 items-center justify-center rounded-full",
   content.iconCircleClass,
 );
-
-const linkClass = cn(
-  "text-primary inline-flex min-h-11 items-center justify-center rounded-lg px-2",
-  "underline-offset-4 hover:underline",
-  "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
-);
 ---
 
 <AuthLayout title={content.heading} heading={content.heading} align="center">
@@ -43,7 +38,7 @@ const linkClass = cn(
   </div>
   <p class="text-muted-foreground mb-6 text-center">{content.description}</p>
   <p class="text-center text-sm">
-    <a href="/auth/signin" class:list={[linkClass]}>
+    <a href="/auth/signin" class:list={authLinkClass}>
       {content.linkText}
     </a>
   </p>

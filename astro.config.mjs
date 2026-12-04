@@ -6,10 +6,27 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import cloudflare from "@astrojs/cloudflare";
 
+// Registers the kitchen-sink page only under `astro dev`, so its client bundle never reaches a production build.
+/** @type {import("astro").AstroIntegration} */
+const devRoutes = {
+  name: "dev-routes",
+  hooks: {
+    "astro:config:setup": ({ command, injectRoute }) => {
+      if (command === "dev") {
+        injectRoute({
+          pattern: "/dev/planner-states",
+          entrypoint: "./src/dev/planner-states.astro",
+          prerender: false,
+        });
+      }
+    },
+  },
+};
+
 // https://astro.build/config
 export default defineConfig({
   output: "server",
-  integrations: [react(), sitemap()],
+  integrations: [react(), sitemap(), devRoutes],
   vite: {
     plugins: [tailwindcss()],
   },

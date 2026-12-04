@@ -16,8 +16,9 @@ const { title = "Velo Window" } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {/* A meta tag cannot read a CSS variable: this constant equals --background (global.css). */}
+    {/* eslint-disable-next-line no-restricted-syntax */}
     <meta name="theme-color" content="#141218" />
-    {/* equals --background */}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>{title}</title>
   </head>

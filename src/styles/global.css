@@ -3,6 +3,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The app is dark-only (`<html class="dark">`). `:root` is unused stock shadcn output; `--success`, `--warning` and `--destructive-foreground` exist only in `.dark`. */
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
@@ -38,11 +39,11 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Values from context/changes/planner-ui-contract/tokens.md */
 .dark {
   --background: #141218;
   --foreground: #e6e0e9;
   --card: #211f26;
-  /* Values from context/changes/planner-ui-contract/tokens.md */
   --card-foreground: #e6e0e9;
   --popover: #2b2930;
   --popover-foreground: #e6e0e9;
