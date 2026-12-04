@@ -1,26 +1,29 @@
 ---
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const { user } = Astro.locals;
 
-const actionClass = cn(
-  "inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-primary",
-  "transition-colors hover:bg-surface-container-high",
+const brandClass = cn(
+  "inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-2 text-base font-medium whitespace-nowrap text-foreground",
+  "transition-colors hover:bg-accent",
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
 );
+
+const signOutClass = cn(buttonVariants({ variant: "ghost" }), "text-primary");
 ---
 
-<header class="border-outline-variant bg-surface text-on-surface border-b">
+<header class="border-border bg-background text-foreground border-b">
   <div class="flex min-h-16 flex-nowrap items-center justify-between gap-3 px-4">
-    <a href="/" class:list={[cn(actionClass, "text-on-surface px-2 text-base")]}> Velo Window </a>
+    <a href="/" class:list={brandClass}> Velo Window </a>
     {
       user && (
         <div class="flex min-w-0 items-center gap-2">
-          <span class="text-on-surface-variant hidden min-w-0 truncate text-sm sm:block">{user.email}</span>
+          <span class="text-muted-foreground hidden min-w-0 truncate text-sm sm:block">{user.email}</span>
           <form method="POST" action="/api/auth/signout" class="flex shrink-0">
-            <button type="submit" class:list={[actionClass]}>
+            <Button type="submit" variant="ghost" className={signOutClass}>
               Sign out
-            </button>
+            </Button>
           </form>
         </div>
       )

@@ -6,11 +6,10 @@ import { RideSearchForm } from "@/components/ride-search/RideSearchForm";
 import { RideSearchResults } from "@/components/ride-search/RideSearchResults";
 import { SavedRoutesPanel } from "@/components/ride-search/SavedRoutesPanel";
 import type { RoutePickerValue } from "@/components/ride-search/RoutePicker";
+import { Card } from "@/components/ui/card";
 import { DEFAULT_CRITERIA } from "@/lib/ride-criteria";
 import { cn } from "@/lib/utils";
 import type { RideCriteria, SavedRoute } from "@/types";
-
-const panelClass = "min-w-0 rounded-2xl bg-surface-container p-4 sm:p-6";
 
 export default function RideSearch() {
   const { state, search } = useRideWindowSearch();
@@ -31,7 +30,7 @@ export default function RideSearch() {
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-      <div ref={formPanelRef} className={cn(panelClass, "scroll-mt-6")}>
+      <Card ref={formPanelRef} className="min-w-0 scroll-mt-6 rounded-2xl p-4 sm:p-6">
         <RideSearchForm
           busyLabel={busyLabel}
           criteria={criteria}
@@ -41,12 +40,15 @@ export default function RideSearch() {
           onSearch={search}
           route={route}
         />
-      </div>
+      </Card>
       <div className="grid min-w-0 grid-cols-1 gap-6">
-        <div ref={resultsRef} className={cn(panelClass, "scroll-mt-6", state.status === "idle" && "hidden lg:block")}>
+        <Card
+          ref={resultsRef}
+          className={cn("min-w-0 scroll-mt-6 rounded-2xl p-4 sm:p-6", state.status === "idle" && "hidden lg:block")}
+        >
           <RideSearchResults state={state} />
-        </div>
-        <div className={panelClass}>
+        </Card>
+        <Card className="min-w-0 rounded-2xl p-4 sm:p-6">
           <SavedRoutesPanel
             route={route}
             criteria={criteria}
@@ -55,7 +57,7 @@ export default function RideSearch() {
               scrollIntoViewBelowLg(formPanelRef.current);
             }}
           />
-        </div>
+        </Card>
       </div>
     </div>
   );

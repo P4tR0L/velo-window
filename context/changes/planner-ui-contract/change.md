@@ -3,7 +3,7 @@ change_id: planner-ui-contract
 title: Planner view on the design-system contract
 status: implementing
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 archived_at: null
 ---
 

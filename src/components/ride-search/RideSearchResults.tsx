@@ -1,5 +1,6 @@
 import type { RideSearchState } from "@/components/hooks/useRideWindowSearch";
 import { formatFetchedAt, formatHour, formatTargetDate } from "@/components/ride-search/format";
+import { signInLinkClass } from "@/components/ui/field-styles";
 import { cn } from "@/lib/utils";
 import type { RecommendationStatus, RecommendedWindow, RideWindowSearchResponse, Verdict, WindowSlot } from "@/types";
 
@@ -17,9 +18,9 @@ const VERDICT_LABEL: Record<Verdict, string> = {
 };
 
 const VERDICT_CHIP_CLASS: Record<Verdict, string> = {
-  go: "bg-success-container text-on-success-container",
-  caution: "bg-warning-container text-on-warning-container",
-  "no-go": "bg-error-container text-on-error-container",
+  go: "bg-success/20 text-success",
+  caution: "bg-warning/20 text-warning",
+  "no-go": "bg-destructive/20 text-destructive",
 };
 
 function VerdictBadge({ verdict }: { verdict: Verdict }) {
@@ -34,7 +35,7 @@ function VerdictBadge({ verdict }: { verdict: Verdict }) {
 
 function ForecastTable({ slots }: { slots: WindowSlot[] }) {
   return (
-    <table className="text-on-surface-variant w-full table-fixed text-left text-xs break-words">
+    <table className="text-muted-foreground w-full table-fixed text-left text-xs break-words">
       <caption className="sr-only">Hourly forecast for this window</caption>
       <thead>
         <tr>
@@ -57,8 +58,8 @@ function ForecastTable({ slots }: { slots: WindowSlot[] }) {
       </thead>
       <tbody>
         {slots.map((slot) => (
-          <tr key={slot.hour} className="border-outline-variant border-t">
-            <th scope="row" className="text-on-surface py-1 font-medium">
+          <tr key={slot.hour} className="border-border border-t">
+            <th scope="row" className="text-foreground py-1 font-medium">
               {formatHour(slot.hour)}
             </th>
             <td className="py-1">{Math.round(slot.tempC)} °C</td>
@@ -80,12 +81,12 @@ function WindowCard({ window, status }: { window: RecommendedWindow; status: Rec
       : null;
 
   return (
-    <li className="border-outline-variant bg-surface-container-high min-w-0 rounded-xl border p-3">
-      <h3 className="text-on-surface text-base font-semibold">
+    <li className="border-border bg-muted min-w-0 rounded-xl border p-3">
+      <h3 className="text-foreground text-base font-semibold">
         {formatHour(window.startHour)}–{formatHour(window.endHour)}
       </h3>
       {recommendation && (
-        <div className="text-on-surface mt-2 space-y-2 text-sm break-words">
+        <div className="text-foreground mt-2 space-y-2 text-sm break-words">
           <VerdictBadge verdict={recommendation.verdict} />
           <p className="font-medium">{recommendation.summary}</p>
           {recommendation.verdictAdjusted && <p className="text-xs">Verdict lowered because of headwind on one leg.</p>}
@@ -99,13 +100,11 @@ function WindowCard({ window, status }: { window: RecommendedWindow; status: Rec
           </ul>
         </div>
       )}
-      <div className={cn(recommendation ? "border-outline-variant mt-3 border-t pt-3" : "mt-2")}>
+      <div className={cn(recommendation ? "border-border mt-3 border-t pt-3" : "mt-2")}>
         <ForecastTable slots={window.slots} />
       </div>
       {statusNote && (
-        <p className="border-outline-variant text-on-surface-variant mt-3 border-t pt-3 text-xs break-words">
-          {statusNote}
-        </p>
+        <p className="border-border text-muted-foreground mt-3 border-t pt-3 text-xs break-words">{statusNote}</p>
       )}
     </li>
   );
@@ -116,8 +115,8 @@ function SuccessResults({ response }: { response: RideWindowSearchResponse }) {
 
   return (
     <div className="space-y-3">
-      <div className="text-on-surface-variant min-w-0 text-sm break-words">
-        <p className="text-on-surface font-semibold break-words">{response.location.label}</p>
+      <div className="text-muted-foreground min-w-0 text-sm break-words">
+        <p className="text-foreground font-semibold break-words">{response.location.label}</p>
         <p>
           Forecast fetched at {formatFetchedAt(response.fetchedAt, response.location.timezone)} (local time of the
           place)
@@ -136,7 +135,7 @@ function SuccessResults({ response }: { response: RideWindowSearchResponse }) {
           ))}
         </ol>
       ) : (
-        <p className="border-outline-variant bg-surface-container-high text-on-surface min-w-0 rounded-xl border p-3 text-sm break-words">
+        <p className="border-border bg-muted text-foreground min-w-0 rounded-xl border p-3 text-sm break-words">
           {response.noMatchMessage ?? "No ride windows match your settings."}
         </p>
       )}
@@ -152,21 +151,18 @@ interface Props {
 export function RideSearchResults({ state, className }: Props) {
   return (
     <div aria-live="polite" className={cn("min-w-0", className)}>
-      {state.status === "idle" && <p className="text-on-surface-variant hidden text-sm lg:block">{IDLE_PLACEHOLDER}</p>}
+      {state.status === "idle" && <p className="text-muted-foreground hidden text-sm lg:block">{IDLE_PLACEHOLDER}</p>}
       {state.status === "success" && <SuccessResults response={state.response} />}
       {state.status === "error" && (
         <p
           role="alert"
-          className="border-destructive bg-surface-container-high text-destructive rounded-xl border p-3 text-sm break-words"
+          className="border-destructive bg-muted text-destructive rounded-xl border p-3 text-sm break-words"
         >
           {state.message}
           {state.code === "UNAUTHENTICATED" && (
             <>
               {" "}
-              <a
-                href="/auth/signin"
-                className="focus-visible:ring-ring rounded-sm underline focus-visible:ring-2 focus-visible:outline-none"
-              >
+              <a href="/auth/signin" className={signInLinkClass}>
                 Go to sign in
               </a>
               .

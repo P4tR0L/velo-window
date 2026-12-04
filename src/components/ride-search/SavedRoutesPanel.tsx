@@ -4,7 +4,9 @@ import { useSavedRoutes } from "@/components/hooks/useSavedRoutes";
 import { formatHour } from "@/components/ride-search/format";
 import type { RoutePickerValue } from "@/components/ride-search/RoutePicker";
 import { Button } from "@/components/ui/button";
-import { actionButtonClass, controlClass, fieldLabelClass, iconButtonClass } from "@/components/ui/field-styles";
+import { fieldLabelClass, signInLinkClass } from "@/components/ui/field-styles";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Snackbar, type SnackbarNotice } from "@/components/ui/Snackbar";
 import { compassPoint } from "@/lib/recommendation/compass";
 import { distanceKm, initialBearingDeg, type RoutePoint } from "@/lib/route/geometry";
@@ -98,7 +100,7 @@ function SignInError() {
   return (
     <p role="alert" className="text-destructive text-xs break-words">
       {SIGN_IN_LEAD}{" "}
-      <a href="/auth/signin" className="underline">
+      <a href="/auth/signin" className={signInLinkClass}>
         Go to sign in
       </a>
       .
@@ -342,12 +344,12 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
 
   const entryForm = (
     <form onSubmit={handleSubmit} noValidate className="min-w-0 space-y-4">
-      {editingRoute && <p className="text-on-surface-variant text-sm break-words">Editing {editingRoute.name}</p>}
+      {editingRoute && <p className="text-muted-foreground text-sm break-words">Editing {editingRoute.name}</p>}
       <div className="min-w-0">
         <label htmlFor="saved-route-name" className={fieldLabelClass}>
           Name
         </label>
-        <input
+        <Input
           id="saved-route-name"
           name="saved-route-name"
           type="text"
@@ -360,7 +362,6 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
           }}
           aria-invalid={shownNameError ? true : undefined}
           aria-describedby={shownNameError ? "saved-route-name-error" : undefined}
-          className={controlClass(Boolean(shownNameError))}
         />
         {shownNameError && (
           <p id="saved-route-name-error" className="text-destructive mt-1 text-xs break-words">
@@ -373,7 +374,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
         <label htmlFor="saved-route-notes" className={fieldLabelClass}>
           Notes (optional)
         </label>
-        <textarea
+        <Textarea
           id="saved-route-notes"
           name="saved-route-notes"
           rows={3}
@@ -385,7 +386,6 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
           }}
           aria-invalid={shownNotesError ? true : undefined}
           aria-describedby={shownNotesError ? "saved-route-notes-error" : undefined}
-          className={cn(controlClass(Boolean(shownNotesError)), "h-auto min-h-24 py-2")}
         />
         {shownNotesError && (
           <p id="saved-route-notes-error" className="text-destructive mt-1 text-xs break-words">
@@ -396,7 +396,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
 
       <label
         htmlFor="save-criteria"
-        className="text-on-surface-variant flex min-h-11 min-w-0 cursor-pointer items-center gap-3 text-sm"
+        className="text-muted-foreground flex min-h-11 min-w-0 cursor-pointer items-center gap-3 text-sm"
       >
         <input
           id="save-criteria"
@@ -413,7 +413,7 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
       </label>
 
       <div aria-live="polite" className="space-y-1">
-        <p className="text-on-surface-variant text-xs break-words">{currentRouteLine(route)}</p>
+        <p className="text-muted-foreground text-xs break-words">{currentRouteLine(route)}</p>
         {shownRouteError && (
           <p role="alert" className="text-destructive text-xs break-words">
             {shownRouteError}
@@ -425,21 +425,23 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
       <div className="space-y-2">
         <Button
           type="submit"
+          size="lg"
           disabled={saving || formLocked}
           aria-busy={saving || undefined}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 h-11 w-full rounded-full px-4 font-medium"
+          className="w-full"
         >
           {submitLabel}
         </Button>
         {editingId !== null && (
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={handleCancelEdit}
             disabled={saving || formLocked}
-            className={cn(actionButtonClass, "w-full")}
+            className="w-full"
           >
             Cancel
-          </button>
+          </Button>
         )}
       </div>
     </form>
@@ -447,30 +449,30 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
 
   return (
     <section className="min-w-0 space-y-4" aria-labelledby="saved-routes-heading">
-      <h2 id="saved-routes-heading" className="text-on-surface text-base font-semibold">
+      <h2 id="saved-routes-heading" className="text-foreground text-base font-semibold">
         Saved routes
       </h2>
 
       {editingId === null && (
         <section className="min-w-0 space-y-2">
-          <h3 className="text-on-surface text-sm font-semibold">Save current route</h3>
+          <h3 className="text-foreground text-sm font-semibold">Save current route</h3>
           {entryForm}
         </section>
       )}
 
       <div className="min-w-0 space-y-2">
         <div aria-live="polite" className="space-y-2">
-          {listState.status === "loading" && <p className="text-on-surface-variant text-sm">Loading saved routes…</p>}
+          {listState.status === "loading" && <p className="text-muted-foreground text-sm">Loading saved routes…</p>}
           {listState.status === "error" && (
             <div className="space-y-2">
               <SavedRouteErrorMessage code={listState.code} />
-              <button type="button" onClick={listState.retry} className={cn(actionButtonClass, "w-full")}>
+              <Button type="button" variant="outline" onClick={listState.retry} className="w-full">
                 Try again
-              </button>
+              </Button>
             </div>
           )}
           {listState.status === "ready" && orderedRoutes.length === 0 && (
-            <p className="text-on-surface-variant text-sm break-words">
+            <p className="text-muted-foreground text-sm break-words">
               No saved routes yet. Place a start and a turnaround on the map, name the route above, and save it.
             </p>
           )}
@@ -485,45 +487,49 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
               const deleteBusy = removingId === savedRoute.id;
               return (
                 <li key={savedRoute.id} className="min-w-0 space-y-2">
-                  <div className="border-outline-variant flex min-w-0 flex-row items-center border-b">
-                    <button
+                  <div className="border-border flex min-w-0 flex-row items-center border-b">
+                    <Button
                       type="button"
+                      variant="ghost"
                       onClick={() => {
                         handleLoad(savedRoute);
                       }}
                       aria-pressed={selected}
                       className={cn(
-                        "focus:ring-ring min-h-11 min-w-0 flex-1 bg-transparent px-3 py-2 text-left transition-colors focus:ring-2 focus:outline-none",
-                        selected ? "bg-primary-container" : "hover:bg-surface-container-high",
+                        "h-auto min-h-11 min-w-0 flex-1 shrink flex-col items-stretch justify-start gap-0 px-3 py-2 text-left font-normal whitespace-normal",
+                        selected &&
+                          "bg-secondary text-secondary-foreground hover:bg-secondary hover:text-secondary-foreground",
                       )}
                     >
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className="text-on-surface min-w-0 font-medium break-words">{savedRoute.name}</span>
+                        <span className="text-foreground min-w-0 font-medium break-words">{savedRoute.name}</span>
                         {selected && (
-                          <span className="text-on-primary-container shrink-0 text-xs font-medium">Selected</span>
+                          <span className="text-secondary-foreground shrink-0 text-xs font-medium">Selected</span>
                         )}
                       </span>
-                      <span className="text-on-surface-variant mt-0.5 block text-xs break-words">
+                      <span className="text-muted-foreground mt-0.5 block text-xs break-words">
                         {routeLine(savedRoute.route.start, savedRoute.route.turnaround)}
                       </span>
                       {savedRoute.criteria !== null && (
-                        <span className="text-on-surface-variant mt-0.5 block text-xs break-words">
+                        <span className="text-muted-foreground mt-0.5 block text-xs break-words">
                           {criteriaSummary(savedRoute.criteria)}
                         </span>
                       )}
                       {snippet.length > 0 && (
                         <span
-                          className="text-on-surface-variant mt-0.5 block truncate text-xs"
+                          className="text-muted-foreground mt-0.5 block truncate text-xs"
                           title={savedRoute.notes ?? undefined}
                         >
                           {snippet}
                         </span>
                       )}
-                    </button>
+                    </Button>
                     {!confirming && (
                       <>
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon"
                           ref={focusTargetRef(savedRoute.id, "edit")}
                           onClick={() => {
                             handleEdit(savedRoute);
@@ -532,12 +538,13 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
                           aria-label={`Edit ${savedRoute.name}`}
                           title="Edit"
                           aria-expanded={editingId === savedRoute.id}
-                          className={iconButtonClass}
                         >
                           <Pencil aria-hidden className="size-4" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon"
                           ref={focusTargetRef(savedRoute.id, "delete")}
                           onClick={() => {
                             handleStartDelete(savedRoute.id);
@@ -545,41 +552,39 @@ export function SavedRoutesPanel({ route, criteria, onSelect, onReveal }: Props)
                           disabled={updateBusy}
                           aria-label={`Delete ${savedRoute.name}`}
                           title="Delete"
-                          className={cn(iconButtonClass, "text-destructive")}
+                          className="text-destructive"
                         >
                           <Trash2 aria-hidden className="size-4" />
-                        </button>
+                        </Button>
                       </>
                     )}
                   </div>
                   {confirming && (
-                    <div className="bg-error-container text-on-error-container min-w-0 space-y-2 rounded-lg px-3 py-2">
+                    <div className="bg-destructive/20 text-destructive min-w-0 space-y-2 rounded-lg px-3 py-2">
                       <p className="text-sm break-words">Delete this route?</p>
                       <div className="grid grid-cols-2 gap-2">
-                        <button
+                        <Button
                           type="button"
+                          variant="destructive"
                           onClick={() => {
                             handleConfirmDelete(savedRoute.id);
                           }}
                           disabled={deleteBusy || updateBusy}
                           aria-busy={deleteBusy || undefined}
-                          className={cn(
-                            "bg-destructive text-surface inline-flex h-11 w-full items-center justify-center rounded-lg px-3 text-sm whitespace-nowrap",
-                            "hover:bg-destructive/90 focus:ring-ring transition-colors focus:ring-2 focus:outline-none",
-                            "disabled:cursor-not-allowed disabled:opacity-50",
-                          )}
+                          className="w-full"
                         >
                           {deleteBusy ? "Deleting…" : "Delete"}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
+                          variant="outline"
                           ref={focusTargetRef(savedRoute.id, "confirm-cancel")}
                           onClick={handleCancelDelete}
                           disabled={deleteBusy}
-                          className={cn(actionButtonClass, "w-full")}
+                          className="text-foreground w-full"
                         >
                           Cancel
-                        </button>
+                        </Button>
                       </div>
                       {deleteCode?.id === savedRoute.id && <SavedRouteErrorMessage code={deleteCode.code} />}
                     </div>

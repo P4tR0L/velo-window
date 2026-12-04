@@ -160,3 +160,8 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Planner route line. Overrides the SVG presentation attribute Leaflet sets from `color`. */
+.route-line {
+  stroke: var(--secondary);
+}

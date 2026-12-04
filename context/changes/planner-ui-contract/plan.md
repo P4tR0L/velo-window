@@ -381,36 +381,36 @@ No data or API migration. The one visible delta list for review: verdict chips a
 
 #### Automated
 
-- [x] 1.1 Linting passes: `npm run lint`
-- [x] 1.2 Build passes: `npm run build`
-- [x] 1.3 The three new tokens are declared and published: `rg -n -e "--(success|warning|destructive-foreground):" -e "--color-(success|warning|destructive-foreground):" src/styles/global.css` prints 6 lines (3 in `.dark`, 3 in `@theme inline`)
-- [x] 1.4 The new components exist: `Test-Path src/components/ui/input.tsx, src/components/ui/textarea.tsx, src/components/ui/card.tsx` prints `True` three times
-- [x] 1.5 The value deposit exists: `Test-Path context/changes/planner-ui-contract/tokens.md` prints `True`
+- [x] 1.1 Linting passes: `npm run lint` — 5dcd74a
+- [x] 1.2 Build passes: `npm run build` — 5dcd74a
+- [x] 1.3 The three new tokens are declared and published: `rg -n -e "--(success|warning|destructive-foreground):" -e "--color-(success|warning|destructive-foreground):" src/styles/global.css` prints 6 lines (3 in `.dark`, 3 in `@theme inline`) — 5dcd74a
+- [x] 1.4 The new components exist: `Test-Path src/components/ui/input.tsx, src/components/ui/textarea.tsx, src/components/ui/card.tsx` prints `True` three times — 5dcd74a
+- [x] 1.5 The value deposit exists: `Test-Path context/changes/planner-ui-contract/tokens.md` prints `True` — 5dcd74a
 
 #### Manual
 
-- [x] 1.6 Baseline screenshots of the signed-in planner at 1280 px and 375 px, taken before any view edit, are saved as `context/changes/planner-ui-contract/screenshots/before-desktop.png` and `before-phone.png`
-- [x] 1.7 Planner and `/auth/signin` look the same as the baseline at both widths (Material tokens still present; only the submit buttons may differ if they now measure 44 px)
-- [x] 1.8 The default `Button` is 44 px tall and no label is clipped on the planner or the sign-in form
+- [x] 1.6 Baseline screenshots of the signed-in planner at 1280 px and 375 px, taken before any view edit, are saved as `context/changes/planner-ui-contract/screenshots/before-desktop.png` and `before-phone.png` — 5dcd74a
+- [x] 1.7 Planner and `/auth/signin` look the same as the baseline at both widths (Material tokens still present; only the submit buttons may differ if they now measure 44 px) — 5dcd74a
+- [x] 1.8 The default `Button` is 44 px tall and no label is clipped on the planner or the sign-in form — 5dcd74a
 
 ### Phase 2: Planner on the contract
 
 #### Automated
 
-- [ ] 2.1 Linting passes: `npm run lint`
-- [ ] 2.2 Build passes: `npm run build`
-- [ ] 2.3 No Material class name remains on the planner paths: the Material-name scan over the planner paths prints nothing
-- [ ] 2.4 No raw `<button` remains on the planner: `rg -n "<button" src/pages/index.astro src/components/AppBar.astro src/components/ride-search src/components/ui/Snackbar.tsx` prints nothing
-- [ ] 2.5 The class-string primitives are gone: `rg -n "actionButtonClass|iconButtonClass|panelClass" src` prints nothing
-- [ ] 2.6 The literal-value scan over the planner paths lists only `ring-[3px]` lines in `src/components/ui/button.tsx`, `input.tsx` and `textarea.tsx` (and `Layout.astro:19` when `src/layouts/Layout.astro` is included)
+- [x] 2.1 Linting passes: `npm run lint`
+- [x] 2.2 Build passes: `npm run build`
+- [x] 2.3 No Material class name remains on the planner paths: the Material-name scan over the planner paths prints nothing
+- [x] 2.4 No raw `<button` remains on the planner: `rg -n "<button" src/pages/index.astro src/components/AppBar.astro src/components/ride-search src/components/ui/Snackbar.tsx` prints nothing
+- [x] 2.5 The class-string primitives are gone: `rg -n "actionButtonClass|iconButtonClass|panelClass" src` prints nothing
+- [x] 2.6 The literal-value scan over the planner paths lists only `ring-[3px]` lines in `src/components/ui/button.tsx`, `input.tsx` and `textarea.tsx` (and `Layout.astro:19` when `src/layouts/Layout.astro` is included)
 
 #### Manual
 
-- [ ] 2.7 Signed in at 1280 px and 375 px the planner matches `before-desktop.png` and `before-phone.png`, apart from the intended deltas (verdict chips and delete-confirm as tints, route line `#4f378b`); `after-desktop.png` and `after-phone.png` are saved in the screenshots folder
-- [ ] 2.8 Keyboard: tabbing through the app bar, form, results link and saved routes shows the same ring on every control, and clicking a button with the mouse leaves no ring
-- [ ] 2.9 The map shows Start and Turnaround markers and the dashed route line in token colours; dragging a marker keeps the line attached; the line is readable on the light map tiles
-- [ ] 2.10 A search shows readable Go, Caution and No-go chips (text contrast on the tint is acceptable in the dark theme) and the delete-confirm box is readable
-- [ ] 2.11 Save, edit, load, delete (with confirm) and search behave as before
+- [x] 2.7 Signed in at 1280 px and 375 px the planner matches `before-desktop.png` and `before-phone.png`, apart from the intended deltas (verdict chips and delete-confirm as tints, route line `#4f378b`); `after-desktop.png` and `after-phone.png` are saved in the screenshots folder
+- [x] 2.8 Keyboard: tabbing through the app bar, form, results link and saved routes shows the same ring on every control, and clicking a button with the mouse leaves no ring
+- [x] 2.9 The map shows Start and Turnaround markers and the dashed route line in token colours; dragging a marker keeps the line attached; the line is readable on the light map tiles
+- [x] 2.10 A search shows readable Go, Caution and No-go chips (text contrast on the tint is acceptable in the dark theme) and the delete-confirm box is readable
+- [x] 2.11 Save, edit, load, delete (with confirm) and search behave as before
 
 ### Phase 3: Auth pages and delete the Material tokens
 

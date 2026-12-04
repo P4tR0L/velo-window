@@ -1,4 +1,5 @@
 import { useEffect, useRef, type FocusEvent, type PointerEvent } from "react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const DISMISS_MS = 5000;
@@ -169,21 +170,14 @@ export function Snackbar({ notice, onDismiss }: SnackbarProps) {
           onFocus={handleFocus}
           onBlur={handleBlur}
           className={cn(
-            "border-outline-variant bg-surface-container-high text-on-surface pointer-events-auto flex min-w-0 items-center justify-between gap-2 rounded-lg border py-1 pr-2 pl-4",
+            "border-border bg-popover text-foreground pointer-events-auto flex min-w-0 items-center justify-between gap-2 rounded-lg border py-1 pr-2 pl-4",
             "motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-both motion-safe:slide-in-from-bottom",
           )}
         >
           <p className={cn("min-w-0 py-2 text-sm break-words")}>{notice.text}</p>
-          <button
-            type="button"
-            onClick={onDismiss}
-            className={cn(
-              "text-primary inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-transparent px-3 text-sm font-medium whitespace-nowrap",
-              "focus:ring-ring focus:ring-2 focus:outline-none",
-            )}
-          >
+          <Button type="button" variant="ghost" onClick={onDismiss} className="text-primary">
             Dismiss
-          </button>
+          </Button>
         </div>
       )}
     </div>

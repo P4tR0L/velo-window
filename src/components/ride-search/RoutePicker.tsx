@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { LeafletMouseEvent, Map as LeafletMap, Marker, Polyline } from "leaflet";
-import { actionButtonClass, fieldLabelClass } from "@/components/ui/field-styles";
+import { Button } from "@/components/ui/button";
+import { fieldLabelClass } from "@/components/ui/field-styles";
 import { compassPoint } from "@/lib/recommendation/compass";
 import { distanceKm, initialBearingDeg, type RoutePoint } from "@/lib/route/geometry";
 import { cn } from "@/lib/utils";
@@ -46,23 +47,21 @@ const LOCATION_UNAVAILABLE_MESSAGE =
   "We couldn't get your location. Allow location access in your browser, or place the points on the map.";
 
 /**
- * Leaflet paints these as SVG/CSS colors on light map tiles. Start uses the light
- * primary so it stays distinct from the deep turnaround; the line is the violet seed,
- * dark enough to read on the map.
+ * Leaflet paints marker fills on light map tiles. Start uses --primary and the
+ * turnaround uses --primary-foreground so they stay distinct. The route line
+ * stroke is --secondary (see .route-line in global.css).
  */
 const MARKER_FILL = {
-  Start: "#d0bcff",
-  Turnaround: "#381e72",
+  Start: "var(--primary)",
+  Turnaround: "var(--primary-foreground)",
 } as const;
-
-const ROUTE_LINE_COLOR = "#6750a4";
 
 function toRoutePoint(latLng: { lat: number; lng: number }): RoutePoint {
   return { latitude: latLng.lat, longitude: latLng.lng };
 }
 
 function markerHtml(fill: string): string {
-  return `<span style="display:block;width:100%;height:100%;border-radius:9999px;background:${fill};border:2px solid #fff;box-shadow:0 1px 3px rgb(0 0 0 / 45%)"></span>`;
+  return `<span style="display:block;width:100%;height:100%;border-radius:9999px;background:${fill};border:2px solid var(--foreground);box-shadow:0 1px 3px color-mix(in srgb, var(--background) 45%, transparent)"></span>`;
 }
 
 function clearOverlays(overlays: Overlays) {
@@ -114,7 +113,14 @@ function drawRoute(
           [value.start.latitude, value.start.longitude],
           [value.turnaround.latitude, value.turnaround.longitude],
         ],
-        { color: ROUTE_LINE_COLOR, weight: 4, opacity: 0.9, dashArray: "8 8", interactive: false },
+        {
+          className: "route-line",
+          color: "var(--secondary)",
+          weight: 4,
+          opacity: 0.9,
+          dashArray: "8 8",
+          interactive: false,
+        },
       )
       .addTo(map);
   }
@@ -358,29 +364,29 @@ export function RoutePicker({ value, onChange, error, fitRequest }: RoutePickerP
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "route-error" : undefined}
         className={cn(
-          "bg-surface-container-high relative isolate h-72 w-full overflow-hidden rounded-lg border sm:h-96 lg:h-[28rem] [&>div]:h-full [&>div]:w-full",
-          error ? "border-destructive" : "border-outline",
+          "bg-muted relative isolate h-72 w-full overflow-hidden rounded-lg border sm:h-96 lg:h-112 [&>div]:h-full [&>div]:w-full",
+          error ? "border-destructive" : "border-input",
         )}
       >
         {/* Leaflet adds its own classes here. This node has no className so a re-render cannot strip them. */}
         <div ref={containerRef} />
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2">
-        <button
+        <Button
           type="button"
+          variant="outline"
           onClick={handleUseMyLocation}
           disabled={locating}
           aria-busy={locating || undefined}
           aria-describedby={locateMessage ? "route-locate-error" : undefined}
-          className={actionButtonClass}
         >
           Use my location
-        </button>
-        <button type="button" onClick={handleClearRoute} disabled={routeMissing} className={actionButtonClass}>
+        </Button>
+        <Button type="button" variant="outline" onClick={handleClearRoute} disabled={routeMissing}>
           Clear route
-        </button>
+        </Button>
       </div>
-      <p aria-live="polite" className="text-on-surface-variant mt-1 text-xs break-words">
+      <p aria-live="polite" className="text-muted-foreground mt-1 text-xs break-words">
         {routeStatusText(value)}
       </p>
       {locateMessage && (

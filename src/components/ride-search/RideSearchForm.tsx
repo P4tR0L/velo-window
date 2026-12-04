@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { controlClass, fieldLabelClass } from "@/components/ui/field-styles";
+import { fieldLabelClass } from "@/components/ui/field-styles";
+import { controlClass } from "@/components/ui/input";
 import type { RideSearchInput } from "@/components/hooks/useRideWindowSearch";
 import { formatHour } from "@/components/ride-search/format";
 import { RoutePicker, type RoutePickerValue } from "@/components/ride-search/RoutePicker";
@@ -64,10 +65,10 @@ function SelectField({ id, label, value, options, onChange, error }: SelectField
         }}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={cn(controlClass(Boolean(error)), "scroll-mb-24")}
+        className={cn(controlClass, "scroll-mb-24")}
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value} className="bg-surface-container text-on-surface">
+          <option key={option.value} value={option.value} className="bg-card text-foreground">
             {option.label}
           </option>
         ))}
@@ -174,7 +175,7 @@ export function RideSearchForm({
           error={shownRangeError ?? undefined}
         />
       </div>
-      <p className="text-on-surface-variant -mt-2 text-xs">Times are local to the searched place.</p>
+      <p className="text-muted-foreground -mt-2 text-xs">Times are local to the searched place.</p>
 
       <div className="grid grid-cols-2 gap-3">
         <SelectField
@@ -197,12 +198,8 @@ export function RideSearchForm({
         />
       </div>
 
-      <div className="border-outline bg-surface sticky bottom-0 border-t pt-3 pb-[env(safe-area-inset-bottom)] lg:static lg:border-t-0 lg:bg-transparent lg:pt-0 lg:pb-0">
-        <Button
-          type="submit"
-          disabled={busyLabel !== null}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 h-11 w-full rounded-full px-4 font-medium"
-        >
+      <div className="border-input bg-background sticky bottom-0 border-t pt-3 pb-[env(safe-area-inset-bottom)] lg:static lg:border-t-0 lg:bg-transparent lg:pt-0 lg:pb-0">
+        <Button type="submit" size="lg" disabled={busyLabel !== null} className="w-full">
           {busyLabel ? (
             <span className="flex items-center gap-2">
               <span className="border-primary-foreground/30 border-t-primary-foreground size-4 animate-spin rounded-full border-2" />
