@@ -39,7 +39,7 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Values from context/changes/planner-ui-contract/tokens.md */
+/* Values from context/archive/2026-12-02-planner-ui-contract/tokens.md */
 .dark {
   --background: #141218;
   --foreground: #e6e0e9;
