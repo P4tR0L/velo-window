@@ -47,7 +47,7 @@ research's job, see §1 principle #3).
 | #   | Risk (failure scenario)                                                                                                                                                 | Impact | Likelihood | Source (evidence — not anchor)                                                                                          |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
 | 1   | The AI assessment says "go" or "caution" in conditions beyond the rider's limits or in dangerous weather, or malformed model output reaches the user as a normal result | High   | High       | interview Q3, Q4; PRD Guardrails and FR-003; roadmap M-03 changes the assessment inputs                                 |
-| 2   | A stale or wrong forecast is shown as a rideable window                                                                                                                 | High   | Medium     | interview Q1; PRD Guardrails and NFR (forecast no older than 3h); hot-spot dir `src/lib/weather` (10 commits/30d)       |
+| 2   | A stale or wrong forecast is shown as a rideable window                                                                                                                 | High   | Medium     | interview Q1; PRD Guardrails and NFR (forecast no older than 3h); hot-spot dir `src/lib/weather` (4 commits/30d)        |
 | 3   | A signed-in user can read, edit, or delete another user's saved routes                                                                                                  | High   | Medium     | PRD US-02 and Access Control; two saved-route migrations under `supabase/migrations`; roadmap M-03 adds new stored data |
 | 4   | When the weather or AI provider is down or slow, the user gets an empty or optimistic result instead of a clear error                                                   | Medium | Medium     | PRD FR-002 Socrates note; PRD NFR (10 s response); interview Q1                                                         |
 | 5   | Unauthenticated or malformed requests reach the paid weather and AI calls (resource abuse, server-side validation parity)                                               | Medium | Medium     | PRD Access Control and NFR; tech-stack `has_ai: true`; hot-spot dir `src/pages` (7 commits/30d)                         |
@@ -78,12 +78,12 @@ Each row is a discrete rollout phase that will open its own change folder
 via `/10x-new`. Status moves left-to-right through the values below; the
 orchestrator updates Status as artifacts appear on disk.
 
-| #   | Phase name                                  | Goal (one line)                                                                                                                          | Risks covered     | Test types                               | Status        | Change folder                                 |
-| --- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------- | ------------- | --------------------------------------------- |
-| 1   | Runner bootstrap and AI-boundary protection | Add the runner, port the existing script checks into it, and prove no malformed or over-optimistic model output reaches the user as "go" | #1, #6            | unit + integration                       | change opened | `context/changes/testing-runner-ai-boundary/` |
-| 2   | Forecast freshness and provider failure     | Prove stale, partial, or failed forecast and AI calls never look like a rideable window                                                  | #2, #4            | integration                              | not started   | —                                             |
-| 3   | Authorization and input boundary            | Prove ownership isolation on saved routes and rejection of unauthenticated or invalid requests before any external call                  | #3, #5            | integration (plus database policy check) | not started   | —                                             |
-| 4   | Quality gates and planner smoke             | Make the runner the CI gate in place of the script steps and add one check that map elements stay visible                                | #7, cross-cutting | gates, token check or smoke              | not started   | —                                             |
+| #   | Phase name                                  | Goal (one line)                                                                                                                          | Risks covered     | Test types                               | Status      | Change folder                                 |
+| --- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------- | ----------- | --------------------------------------------- |
+| 1   | Runner bootstrap and AI-boundary protection | Add the runner, port the existing script checks into it, and prove no malformed or over-optimistic model output reaches the user as "go" | #1, #6            | unit + integration                       | complete    | `context/changes/testing-runner-ai-boundary/` |
+| 2   | Forecast freshness and provider failure     | Prove stale, partial, or failed forecast and AI calls never look like a rideable window                                                  | #2, #4            | integration                              | planned     | `context/changes/testing-forecast-failure/`   |
+| 3   | Authorization and input boundary            | Prove ownership isolation on saved routes and rejection of unauthenticated or invalid requests before any external call                  | #3, #5            | integration (plus database policy check) | not started | —                                             |
+| 4   | Quality gates and planner smoke             | Make the runner the CI gate in place of the script steps and add one check that map elements stay visible                                | #7, cross-cutting | gates, token check or smoke              | not started | —                                             |
 
 Status vocabulary (fixed — parser literals): `not started`, `change opened`,
 `researched`, `planned`, `implementing`, `complete`.
@@ -273,9 +273,9 @@ capturing anything surprising the phase taught.)
   probability and heavy-rain codes, crosswind gusts, and text-versus-verdict
   consistency are not guarded server-side. The cap is headwind-only. With
   the model unavailable or its output invalid, no verdict is shown at all.
-- The hot-spot count for `src/lib/weather` in §2 is wrong: 4 commits in 30
-  days, not 10. The correction is pending a `/10x-test-plan` backport; do
-  not edit §2 from a rollout phase.
+- The hot-spot count for `src/lib/weather` in §2 was wrong (10 commits);
+  corrected to 4 commits in 30 days by a `/10x-test-plan` backport on
+  2026-12-04.
 - Worker `Intl` behaviour is untested: tests run in Node, not workerd, so
   time-zone conversion in the deployed runtime is unverified.
 

@@ -116,10 +116,25 @@ export async function searchRideWindows(
   const fetchedAt = new Date();
 
   let now: LocalNow;
+  let startedOn: string;
   try {
     now = toLocalDateTime(fetchedAt.getTime(), forecast.timezone);
+    startedOn = toLocalDateTime(startedAt, forecast.timezone).date;
   } catch {
     throw new WeatherServiceError("WEATHER_UNAVAILABLE", "Weather data is currently unavailable.");
+  }
+
+  // Age proxy. Open-Meteo returns no issue time, so the PRD's 3 h limit cannot be enforced. A fresh body
+  // starts at local midnight of the day it is requested, so a body whose earliest sample is not today's
+  // local date is a replay and is rejected. Today means the date at request start or at fetch completion,
+  // so a request that crosses local midnight is not wrongly rejected. A replay from earlier the same day
+  // cannot be detected.
+  const earliestDate = forecast.samples.reduce<string | null>(
+    (earliest, sample) => (earliest === null || sample.date < earliest ? sample.date : earliest),
+    null,
+  );
+  if (earliestDate !== null && earliestDate !== now.date && earliestDate !== startedOn) {
+    throw new WeatherServiceError("WEATHER_UNAVAILABLE", "The weather forecast is out of date.");
   }
 
   const hasCurrentHour = forecast.samples.some((sample) => sample.date === now.date && sample.hour === now.hour);
