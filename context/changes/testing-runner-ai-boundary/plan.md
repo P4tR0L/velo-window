@@ -512,27 +512,27 @@ None. The `check:*` scripts and their CI steps remain until test-plan Phase 4. T
 
 #### Automated
 
-- [x] 5.1 `npm test` exits 0 with all 37 ported matching tests plus the new boundary cases
-- [x] 5.2 `npm run lint` exits 0
-- [x] 5.3 `npm run check:windows` still exits 0
+- [x] 5.1 `npm test` exits 0 with all 37 ported matching tests plus the new boundary cases — 0cc5fc3
+- [x] 5.2 `npm run lint` exits 0 — 0cc5fc3
+- [x] 5.3 `npm run check:windows` still exits 0 — 0cc5fc3
 
 #### Manual
 
-- [x] 5.4 Mutation spot check, reverted afterwards: in `match-windows.ts` change `windKmh > maxWindKmh` to `>=`, then `tempC < minTempC` to `<=`, then the exclusive range end to inclusive. Each makes at least one named boundary test fail
+- [x] 5.4 Mutation spot check, reverted afterwards: in `match-windows.ts` change `windKmh > maxWindKmh` to `>=`, then `tempC < minTempC` to `<=`, then the exclusive range end to inclusive. Each makes at least one named boundary test fail — 0cc5fc3
 
 ### Phase 6: Risk #6 DST fall-back fix (red → green)
 
 #### Automated
 
-- [ ] 6.1 The new fall-back hazard tests fail before the fix and pass after it (red run observed and noted in the commit message)
-- [ ] 6.2 `npm test` exits 0, including both DST suites
-- [ ] 6.3 `npm run lint` exits 0
-- [ ] 6.4 `npm run check:windows` still exits 0
-- [ ] 6.5 `npm run build` exits 0
+- [x] 6.1 The new fall-back hazard tests fail before the fix and pass after it (red run observed and noted in the commit message)
+- [x] 6.2 `npm test` exits 0, including both DST suites
+- [x] 6.3 `npm run lint` exits 0
+- [x] 6.4 `npm run check:windows` still exits 0
+- [x] 6.5 `npm run build` exits 0
 
 #### Manual
 
-- [ ] 6.6 Reverting the `match-windows.ts` fix makes the fall-back tests fail again (red evidence), then the fix is restored
+- [x] 6.6 Reverting the `match-windows.ts` fix makes the fall-back tests fail again (red evidence), then the fix is restored
 
 ### Phase 7: Port `check-saved-routes.ts`
 

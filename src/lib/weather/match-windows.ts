@@ -57,7 +57,9 @@ function sampleKey(date: string, hour: number): string {
  *
  * A slot starting at T covers T to T+1. Temperature and wind limits use the sample at T
  * (sustained wind only); danger uses both samples and the gust at T+1. A slot without a
- * sample at T or T+1 is not evaluable and is excluded, never assumed safe.
+ * sample at T or T+1 is not evaluable and is excluded, never assumed safe. The same holds for a
+ * local hour that appears twice in the samples (DST fall-back): it is ambiguous, so any slot
+ * starting or ending on it is excluded as a forecast gap.
  */
 export function findRideWindows(input: {
   samples: readonly HourlySample[];
@@ -67,8 +69,14 @@ export function findRideWindows(input: {
   const { samples, criteria, now } = input;
   const targetDate = resolveTargetDate(criteria, now);
 
+  // A local date+hour that occurs twice (DST fall-back) is ambiguous: no single sample may stand in for it.
   const index = new Map<string, HourlySample>();
-  for (const sample of samples) index.set(sampleKey(sample.date, sample.hour), sample);
+  const ambiguousKeys = new Set<string>();
+  for (const sample of samples) {
+    const key = sampleKey(sample.date, sample.hour);
+    if (index.has(key)) ambiguousKeys.add(key);
+    index.set(key, sample);
+  }
 
   const nowMinutes = now.hour * 60 + now.minute;
   const targetIsToday = targetDate === now.date;
@@ -100,9 +108,10 @@ export function findRideWindows(input: {
 
     totalSlots++;
 
-    const start = index.get(sampleKey(targetDate, hour));
-    const end =
-      hour < 23 ? index.get(sampleKey(targetDate, hour + 1)) : index.get(sampleKey(addDays(targetDate, 1), 0));
+    const startKey = sampleKey(targetDate, hour);
+    const endKey = hour < 23 ? sampleKey(targetDate, hour + 1) : sampleKey(addDays(targetDate, 1), 0);
+    const start = ambiguousKeys.has(startKey) ? undefined : index.get(startKey);
+    const end = ambiguousKeys.has(endKey) ? undefined : index.get(endKey);
 
     if (!start || !end) {
       gapFailures++;
