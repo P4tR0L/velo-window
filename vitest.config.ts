@@ -8,6 +8,7 @@ export default getViteConfig(
     test: {
       environment: "node",
       include: ["tests/**/*.test.ts"],
+      setupFiles: ["tests/support/astro-env.setup.ts"],
     },
   },
   {
