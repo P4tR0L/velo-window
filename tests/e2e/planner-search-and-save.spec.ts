@@ -1,7 +1,8 @@
 // risk: test-plan.md #7 — a planner change breaks the core flow in the browser
 // facet: a signed-in rider places start and turnaround, searches, sees the windows the forecast allows,
-//        saves the route and finds it again after a reload. The signed-out gate is covered by seed.spec.ts;
-//        the provider-outage alert is a separate facet, not covered here.
+//        saves the route and finds it again after a reload. With the AI call off, no verdict label (Go,
+//        Caution, No-go) is rendered next to the windows. The signed-out gate is covered by seed.spec.ts;
+//        the provider-outage alert is a separate facet, not covered here (planner-provider-outage.spec.ts).
 // seed: tests/e2e/seed.spec.ts
 //
 // Real: sign-in session (auth.setup.ts), routing, the search and saved-routes API routes, local Supabase.
@@ -87,6 +88,9 @@ test.describe("risk #7: planner core flow", () => {
     await expect(firstWindow.getByRole("rowheader")).toHaveText(["08:00", "09:00", "10:00"]);
     await expect(firstWindow.getByRole("cell", { name: "10 km/h" })).toHaveCount(3);
     await expect(page.getByRole("alert")).toHaveCount(0);
+    // The AI call is off, so no verdict label may appear next to the windows. An exact whole-text match
+    // cannot collide with a window heading or a table cell.
+    await expect(page.getByText(/^(Go|Caution|No-go)$/)).toHaveCount(0);
 
     // Save the route under a unique name.
     await page.getByLabel("Name", { exact: true }).fill(token);

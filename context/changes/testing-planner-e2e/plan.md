@@ -290,15 +290,15 @@ None for the product: no production code changes. Anyone who ran `npm run check:
 
 #### Automated
 
-- [ ] 1.1 `npx playwright test tests/e2e/planner-provider-outage.spec.ts` exits 0 (local Supabase running, `.env.e2e` and `.dev.vars.e2e` present)
-- [ ] 1.2 `npx playwright test` exits 0 with all three specs
-- [ ] 1.3 `npm run lint` exits 0
+- [x] 1.1 `npx playwright test tests/e2e/planner-provider-outage.spec.ts` exits 0 (local Supabase running, `.env.e2e` and `.dev.vars.e2e` present)
+- [x] 1.2 `npx playwright test` exits 0 with all three specs
+- [x] 1.3 `npm run lint` exits 0
 
 #### Manual
 
-- [ ] 1.4 Mutation spot check, reverted afterwards: remove `role="alert"` from the error branch; make the error branch also render the window list; make the success branch render a verdict label with no recommendation. Each makes at least one named assertion fail
-- [ ] 1.5 The outage spec fails if the first start is clicked south of the 53° line (so it cannot pass vacuously through the success path)
-- [ ] 1.6 The outage spec passes on three consecutive runs
+- [x] 1.4 Mutation spot check, reverted afterwards: remove `role="alert"` from the error branch; make the error branch also render the window list; make the success branch render a verdict label with no recommendation. Each makes at least one named assertion fail
+- [x] 1.5 The outage spec fails if the first start is clicked south of the 53° line (so it cannot pass vacuously through the success path)
+- [x] 1.6 The outage spec passes on three consecutive runs
 
 ### Phase 2: Marker and route-line contrast token check
 
