@@ -290,28 +290,28 @@ None for the product: no production code changes. Anyone who ran `npm run check:
 
 #### Automated
 
-- [x] 1.1 `npx playwright test tests/e2e/planner-provider-outage.spec.ts` exits 0 (local Supabase running, `.env.e2e` and `.dev.vars.e2e` present)
-- [x] 1.2 `npx playwright test` exits 0 with all three specs
-- [x] 1.3 `npm run lint` exits 0
+- [x] 1.1 `npx playwright test tests/e2e/planner-provider-outage.spec.ts` exits 0 (local Supabase running, `.env.e2e` and `.dev.vars.e2e` present) — d079f82
+- [x] 1.2 `npx playwright test` exits 0 with all three specs — d079f82
+- [x] 1.3 `npm run lint` exits 0 — d079f82
 
 #### Manual
 
-- [x] 1.4 Mutation spot check, reverted afterwards: remove `role="alert"` from the error branch; make the error branch also render the window list; make the success branch render a verdict label with no recommendation. Each makes at least one named assertion fail
-- [x] 1.5 The outage spec fails if the first start is clicked south of the 53° line (so it cannot pass vacuously through the success path)
-- [x] 1.6 The outage spec passes on three consecutive runs
+- [x] 1.4 Mutation spot check, reverted afterwards: remove `role="alert"` from the error branch; make the error branch also render the window list; make the success branch render a verdict label with no recommendation. Each makes at least one named assertion fail — d079f82
+- [x] 1.5 The outage spec fails if the first start is clicked south of the 53° line (so it cannot pass vacuously through the success path) — d079f82
+- [x] 1.6 The outage spec passes on three consecutive runs — d079f82
 
 ### Phase 2: Marker and route-line contrast token check
 
 #### Automated
 
-- [ ] 2.1 `npx vitest run tests/unit/marker-contrast.test.ts` exits 0
-- [ ] 2.2 `npm test` exits 0
-- [ ] 2.3 `npm run lint` exits 0
-- [ ] 2.4 `rg "vi\.mock" tests` returns nothing
+- [x] 2.1 `npx vitest run tests/unit/marker-contrast.test.ts` exits 0
+- [x] 2.2 `npm test` exits 0
+- [x] 2.3 `npm run lint` exits 0
+- [x] 2.4 `rg "vi\.mock" tests` returns nothing
 
 #### Manual
 
-- [ ] 2.5 Mutation spot check, reverted afterwards: change `.dark` `--secondary` to a light value; change `--primary-foreground` to `#f2efe9`; rename `--primary` in `RoutePicker.tsx` to a missing token. Each makes at least one named test fail
+- [x] 2.5 Mutation spot check, reverted afterwards: change `.dark` `--secondary` to a light value; change `--primary-foreground` to `#f2efe9`; rename `--primary` in `RoutePicker.tsx` to a missing token. Each makes at least one named test fail
 
 ### Phase 3: `npm test` as the sole logic gate
 
