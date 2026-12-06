@@ -37,6 +37,8 @@ export default defineConfig({
       SUPABASE_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       OPENROUTER_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       OPENROUTER_MODEL: envField.string({ context: "server", access: "secret", optional: true }),
+      // Unset in production. Local E2E runs point it at a mock forecast server (tests/e2e/mocks).
+      WEATHER_BASE_URL: envField.string({ context: "server", access: "secret", optional: true }),
     },
   },
 });

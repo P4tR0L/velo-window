@@ -36,6 +36,8 @@ const MIN_RECOMMENDATION_MS = 2000;
 
 export interface SearchOptions {
   recommendation?: { apiKey?: string; model?: string };
+  /** Overrides the forecast provider base URL. Production leaves it unset. */
+  weather?: { baseUrl?: string };
 }
 
 interface RouteSummary {
@@ -112,7 +114,9 @@ export async function searchRideWindows(
   const outboundBearingDeg = initialBearingDeg(start, turnaround);
   const route: RouteSummary = { distanceKm: legKm, outboundBearingDeg };
 
-  const forecast = await fetchHourlySamples(start.latitude, start.longitude, signal);
+  const forecast = await fetchHourlySamples(start.latitude, start.longitude, signal, {
+    baseUrl: nonEmpty(options?.weather?.baseUrl),
+  });
   const fetchedAt = new Date();
 
   let now: LocalNow;

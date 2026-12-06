@@ -24,5 +24,8 @@ vi.mock("astro:env/server", async (importOriginal) => {
     get OPENROUTER_MODEL(): string | undefined {
       return readEnv("OPENROUTER_MODEL");
     },
+    get WEATHER_BASE_URL(): string | undefined {
+      return readEnv("WEATHER_BASE_URL");
+    },
   };
 });
