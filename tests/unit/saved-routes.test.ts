@@ -1,6 +1,6 @@
 /**
  * Named-case checks for saved route validation and row mapping.
- * Assertions: node:assert/strict, matching scripts/check-saved-routes.ts so this port stays mechanical.
+ * Assertions: node:assert/strict, ported from the former saved-routes script (kept in git history).
  * Nothing here touches the network or a database.
  */
 import assert from "node:assert/strict";

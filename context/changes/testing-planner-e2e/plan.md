@@ -304,24 +304,24 @@ None for the product: no production code changes. Anyone who ran `npm run check:
 
 #### Automated
 
-- [x] 2.1 `npx vitest run tests/unit/marker-contrast.test.ts` exits 0
-- [x] 2.2 `npm test` exits 0
-- [x] 2.3 `npm run lint` exits 0
-- [x] 2.4 `rg "vi\.mock" tests` returns nothing
+- [x] 2.1 `npx vitest run tests/unit/marker-contrast.test.ts` exits 0 — 03030a0
+- [x] 2.2 `npm test` exits 0 — 03030a0
+- [x] 2.3 `npm run lint` exits 0 — 03030a0
+- [x] 2.4 `rg "vi\.mock" tests` returns nothing — 03030a0
 
 #### Manual
 
-- [x] 2.5 Mutation spot check, reverted afterwards: change `.dark` `--secondary` to a light value; change `--primary-foreground` to `#f2efe9`; rename `--primary` in `RoutePicker.tsx` to a missing token. Each makes at least one named test fail
+- [x] 2.5 Mutation spot check, reverted afterwards: change `.dark` `--secondary` to a light value; change `--primary-foreground` to `#f2efe9`; rename `--primary` in `RoutePicker.tsx` to a missing token. Each makes at least one named test fail — 03030a0
 
 ### Phase 3: `npm test` as the sole logic gate
 
 #### Automated
 
-- [ ] 3.1 Each script's case names are all found in its Vitest file (comparison output recorded in the commit message)
-- [ ] 3.2 `npm test` exits 0
-- [ ] 3.3 `npm run lint` exits 0
-- [ ] 3.4 `npm run build` exits 0
-- [ ] 3.5 `rg "check:(windows|recommendations|route|saved-routes)|scripts/check-" --glob "!context/**"` returns nothing
+- [x] 3.1 Each script's case names are all found in its Vitest file (comparison output recorded in the commit message)
+- [x] 3.2 `npm test` exits 0
+- [x] 3.3 `npm run lint` exits 0
+- [x] 3.4 `npm run build` exits 0
+- [x] 3.5 `rg "check:(windows|recommendations|route|saved-routes)|scripts/check-" --glob "!context/**"` returns nothing
 
 #### Manual
 

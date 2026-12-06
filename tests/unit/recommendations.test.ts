@@ -1,7 +1,7 @@
 /**
  * Named-case checks for the recommendation core: compass points, the prompt builder and the
  * model output contract.
- * Assertions: node:assert/strict, matching scripts/check-recommendations.ts so this port stays mechanical.
+ * Assertions: node:assert/strict, ported from the former recommendations script (kept in git history).
  */
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";

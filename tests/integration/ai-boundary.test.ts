@@ -43,7 +43,7 @@ const ROUTE = {
 
 const API_KEY = "test-key";
 
-/** Independent oracle: the same literal limits as scripts/check-window-matching.ts, not the rule constants. */
+/** Independent oracle: the same literal limits as the window-matching unit tests, not the rule constants. */
 const HAZARD_CODES: ReadonlySet<number> = new Set([95, 96, 99, 56, 57, 66, 67]);
 
 interface RawHour {

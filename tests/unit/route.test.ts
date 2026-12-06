@@ -1,6 +1,6 @@
 /**
  * Named-case checks for route geometry and the headwind verdict cap.
- * Assertions: node:assert/strict, matching scripts/check-route.ts so this port stays mechanical.
+ * Assertions: node:assert/strict, ported from the former route script (kept in git history).
  */
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";

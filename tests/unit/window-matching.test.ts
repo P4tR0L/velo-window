@@ -1,6 +1,6 @@
 /**
  * Named-case checks for the ride window matching rules.
- * Assertions: node:assert/strict, matching scripts/check-window-matching.ts so this port stays mechanical.
+ * Assertions: node:assert/strict, ported from the former window-matching script (kept in git history).
  * All dates are fixed; the real clock is never read. Reference dates: 2026-11-18 is a Wednesday,
  * 2026-11-19 a Thursday.
  */
