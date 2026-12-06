@@ -102,10 +102,18 @@ All are declared as optional server-only secrets in `astro.config.mjs` and are n
 - **Unit and integration:** `npm test` runs on Node and needs no external services.
 - **E2E:** runs against local Supabase and a mock forecast server, never the hosted project. It needs a gitignored `.env.e2e` (`E2E_USERNAME`, `E2E_PASSWORD`, local Supabase) and `.dev.vars.e2e`. Use `E2E_PORT` (default 4321) and `E2E_WEATHER_MOCK_PORT` (default 3199) if those ports are taken.
 
+Install the Playwright browser once per machine, and again after a Playwright upgrade:
+
+```bash
+npx playwright install chromium
+```
+
 ```bash
 npx playwright test
 npx playwright test tests/e2e/<name>.spec.ts
 ```
+
+The E2E web server logs `No environment found in configuration with name "e2e"` warnings from wrangler. They are harmless: `CLOUDFLARE_ENV=e2e` only selects `.dev.vars.e2e`.
 
 The test strategy is in `context/foundation/test-plan.md` and `test-stack.md`.
 
