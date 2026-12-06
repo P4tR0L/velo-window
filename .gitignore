@@ -43,3 +43,12 @@ pnpm-debug.log*
 .env.production
 .dev.vars
 .wrangler/
+
+# Playwright
+playwright/.auth/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.playwright-cli/
+.dev.vars.*
