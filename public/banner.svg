@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">Velo Window</title>
+  <desc id="desc">Velo Window logo banner: a bicycle wheel mark, the product name, and a sunrise window showing an out-and-back cycling route with wind.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141218" />
+      <stop offset="1" stop-color="#2b2930" />
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b2f5e" />
+      <stop offset="0.6" stop-color="#9a6fb0" />
+      <stop offset="1" stop-color="#f0a97a" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity="0.9" />
+      <stop offset="1" stop-color="#ffd9a0" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="pane">
+      <rect x="850" y="50" width="370" height="300" rx="28" />
+    </clipPath>
+  </defs>
+
+  <rect width="1280" height="400" fill="url(#bg)" />
+
+  <!-- faint wind streaks in the background -->
+  <g fill="none" stroke="#d0bcff" stroke-opacity="0.12" stroke-width="3" stroke-linecap="round">
+    <path d="M40 70 H210 q22 0 22 -18 q0 -16 -16 -16" />
+    <path d="M520 360 H700 q20 0 20 16 q0 14 -14 14" />
+    <path d="M300 30 H420" />
+    <path d="M620 40 H760 q18 0 18 14 q0 12 -12 12" />
+  </g>
+
+  <!-- wheel mark -->
+  <g transform="translate(112 200)" fill="none" stroke="#d0bcff" stroke-linecap="round">
+    <circle r="62" stroke-width="9" />
+    <circle r="12" stroke-width="6" />
+    <g stroke-width="3" stroke-opacity="0.85">
+      <path d="M0 -12 V-54 M0 12 V54 M-12 0 H-54 M12 0 H54" />
+      <path d="M8.5 -8.5 L38 -38 M-8.5 8.5 L-38 38 M8.5 8.5 L38 38 M-8.5 -8.5 L-38 -38" />
+    </g>
+    <circle cx="38" cy="-38" r="9" fill="#ffd9a0" stroke="none" />
+  </g>
+
+  <!-- wordmark -->
+  <text x="212" y="226" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="92" font-weight="800" font-style="italic" textLength="560" lengthAdjust="spacingAndGlyphs" fill="#e6e0e9">Velo <tspan fill="#d0bcff">Window</tspan></text>
+  <text x="216" y="276" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="500" letter-spacing="1" fill="#e6e0e9" fill-opacity="0.72">Find the best weather window for your ride.</text>
+
+  <!-- window pane -->
+  <g clip-path="url(#pane)">
+    <rect x="850" y="50" width="370" height="300" fill="url(#sky)" />
+    <circle cx="1100" cy="215" r="90" fill="url(#glow)" />
+    <circle cx="1100" cy="215" r="32" fill="#ffd9a0" />
+    <path d="M850 270 Q930 215 1010 255 T1220 235 V350 H850 Z" fill="#2b2340" />
+    <path d="M850 305 Q950 265 1040 295 T1220 280 V350 H850 Z" fill="#1c1728" />
+
+    <!-- out-and-back route -->
+    <path d="M885 318 C940 285 975 300 1030 272 S1130 250 1170 262" fill="none" stroke="#ffd9a0" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12" />
+    <path d="M1170 262 C1130 276 1090 290 1030 288 S940 312 885 318" fill="none" stroke="#d0bcff" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 10" />
+
+    <!-- start pin -->
+    <circle cx="885" cy="318" r="11" fill="#141218" stroke="#d0bcff" stroke-width="5" />
+    <!-- turnaround flag -->
+    <path d="M1170 262 V222" stroke="#e6e0e9" stroke-width="4" stroke-linecap="round" />
+    <path d="M1170 224 L1198 234 L1170 244 Z" fill="#ffd9a0" />
+    <circle cx="1170" cy="262" r="6" fill="#e6e0e9" />
+
+    <!-- wind -->
+    <g fill="none" stroke="#e6e0e9" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round">
+      <path d="M880 110 H990 q22 0 22 -18 q0 -16 -16 -16" />
+      <path d="M920 150 H1060 q20 0 20 16 q0 14 -14 14" />
+      <path d="M1040 112 H1150" stroke-opacity="0.55" />
+    </g>
+  </g>
+  <rect x="850" y="50" width="370" height="300" rx="28" fill="none" stroke="#d0bcff" stroke-width="6" />
+  <path d="M1035 50 V350" stroke="#d0bcff" stroke-width="4" stroke-opacity="0.35" />
+  <path d="M850 200 H1220" stroke="#d0bcff" stroke-width="4" stroke-opacity="0.35" />
+</svg>
