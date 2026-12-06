@@ -4,7 +4,7 @@ import { CircleCheck, Mail } from "lucide-react";
 import { authLinkClass } from "@/components/ui/field-styles";
 import { cn } from "@/lib/utils";
 
-const isAutoConfirmed = import.meta.env.DEV;
+const isAutoConfirmed = Astro.url.searchParams.get("status") === "created";
 
 const content = isAutoConfirmed
   ? {
