@@ -1,12 +1,25 @@
 ---
 import AuthLayout from "@/layouts/AuthLayout.astro";
+import { CircleCheck } from "lucide-react";
 import SignInForm from "@/components/auth/SignInForm";
 import { authLinkClass } from "@/components/ui/field-styles";
 
 const error = Astro.url.searchParams.get("error");
+const isConfirmed = Astro.url.searchParams.get("confirmed") === "1";
 ---
 
 <AuthLayout title="Sign in" heading="Sign in">
+  {
+    isConfirmed && (
+      <p
+        role="status"
+        class="bg-success/20 text-success mb-4 flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
+      >
+        <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
+        Your email is confirmed. You can now sign in.
+      </p>
+    )
+  }
   <SignInForm serverError={error} client:load />
   <p class="text-muted-foreground mt-4 flex flex-wrap items-center justify-center gap-x-1 text-center text-sm">
     <span>Don't have an account?</span>
