@@ -18,7 +18,8 @@ This file provides guidance to AI agents working with code in this repository.
 - `npm run preview` — preview production build
 - `npm run lint` — ESLint with type-checked rules
 - `npm run lint:fix` — auto-fix lint issues
-- `npm test` — Vitest unit and integration suite (Node runtime, config in `vitest.config.ts`)
+- `npm test` — Vitest unit and integration suite (Node runtime, config in `vitest.config.ts`; picks up `tests/**/*.test.ts`)
+- `npx playwright test` — Playwright E2E suite (`tests/e2e/`, config in `playwright.config.ts`; no npm script). Single spec: `npx playwright test tests/e2e/<name>.spec.ts`
 - `npm run format` — Prettier (includes prettier-plugin-astro + prettier-plugin-tailwindcss)
 
 Pre-commit hooks: husky + lint-staged runs `eslint --fix` on `*.{ts,tsx,astro}` and `prettier --write` on `*.{json,css,md}`.
@@ -26,6 +27,16 @@ Pre-commit hooks: husky + lint-staged runs `eslint --fix` on `*.{ts,tsx,astro}` 
 ## Architecture
 
 **Astro 6 SSR app** with React 19 islands, Tailwind 4, Supabase auth, and shadcn/ui components. Deployed to Cloudflare Workers.
+
+### Product and domain
+
+Velo Window finds good cycling-ride windows along a route from weather forecasts, then adds an AI recommendation for each window.
+
+- `POST /api/ride-windows/search` (`src/pages/api/ride-windows/search.ts`) — requires a signed-in user; validates with `src/lib/schemas/ride-search-request.ts`; delegates to `src/lib/services/ride-window-search.ts`.
+- Search pipeline: hourly forecast (`src/lib/weather/open-meteo.ts`) → window matching against ride criteria (`src/lib/weather/match-windows.ts`, `danger-rules.ts`, `local-time.ts`) → AI recommendation through OpenRouter (`src/lib/recommendation/`) → server-side verdict check (`src/lib/route/verdict-guard.ts`). The search has time budgets (forecast 8 s, total 9 s); a failed recommendation step never fails the search.
+- Saved routes: `src/pages/api/saved-routes/{index,[id]}.ts`, service in `src/lib/services/saved-routes.ts` (+ `saved-routes-http.ts`), schemas in `src/lib/schemas/`, table in `supabase/migrations/`.
+- UI islands live in `src/components/ride-search/`; hooks in `src/components/hooks/`.
+- There is no logger in the project. Do not add `console.*` calls.
 
 ### Rendering mode
 
@@ -38,6 +49,7 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 - API endpoints: `src/pages/api/auth/{signin,signup,signout}.ts`
 - Auth pages: `src/pages/auth/{signin,signup,confirm-email}.astro`
 - Protected page example: `src/pages/index.astro`
+- `PROTECTED_ROUTES` currently contains only `/` (exact match). API routes are not covered by it; they check `locals.user` themselves and return 401.
 
 ### Key conventions
 
@@ -62,11 +74,18 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 ### Environment
 
 - Node.js v22.14.0 (see `.nvmrc`)
-- Env vars: `SUPABASE_URL`, `SUPABASE_KEY` (copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev)
+- Env vars (all declared as optional server secrets in `astro.config.mjs` `env.schema`; mirror any new one in `vitest.config.ts`): `SUPABASE_URL`, `SUPABASE_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, and `WEATHER_BASE_URL` (leave unset; only E2E sets it, to a mock forecast server). Copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev.
 - Local Supabase: `npx supabase start` (requires Docker)
 - Cloudflare local dev: secrets go in `.dev.vars` (gitignored)
+- E2E: local-only `.env.e2e` (`E2E_USERNAME`, `E2E_PASSWORD`, local Supabase) and `.dev.vars.e2e` (read via `CLOUDFLARE_ENV=e2e`), both gitignored. They point at local Supabase, never the hosted project. `E2E_PORT` (default 4321) and `E2E_WEATHER_MOCK_PORT` (default 3199) override taken ports.
 - Deploy: `npx wrangler deploy` (requires Cloudflare account + `wrangler` auth)
 
 ## CI
 
-GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint + build on every push and PR to master. Requires `SUPABASE_URL` and `SUPABASE_KEY` repository secrets for the build step.
+GitHub Actions workflow (`.github/workflows/ci.yml`) runs `astro sync`, lint, `npm test`, and build on every push and PR to `main`. It does not run the Playwright E2E suite. Requires `SUPABASE_URL` and `SUPABASE_KEY` repository secrets for the build step.
+
+## Project workflow files
+
+`context/` holds the 10x workflow artifacts (`foundation/` for PRD-level docs such as `roadmap.md`, `test-plan.md`, `test-stack.md`; `changes/` for active changes; `archive/` for finished ones). Read `context/foundation/test-plan.md` and `test-stack.md` before adding tests.
+
+Tests: `tests/unit/`, `tests/integration/` (Vitest), `tests/e2e/` (Playwright, with mocks in `tests/e2e/mocks/`), shared helpers in `tests/support/`.
