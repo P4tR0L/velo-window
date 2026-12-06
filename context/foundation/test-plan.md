@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-12-05
+> Last updated: 2026-12-06
 
 ## 1. Strategy
 
@@ -30,14 +30,17 @@ Tests follow three non-negotiable principles for this project:
 Hot-spot scope used for likelihood weighting: `src`, `supabase` (last 30
 days, 61 commits in the repo; scope confirmed 2026-12-04).
 
-Test-base profile: **growing, server-side only**. A Vitest runner is
-configured (`npm test`). As of 2026-12-05 it runs 15 test files (8 unit, 7
-integration) with 321 tests (counted with a read-only `vitest run`), plus 4
-support helper files. They cover the AI boundary, forecast freshness and
-plausibility, provider failure and timeouts, and the route seam, with only
-the network edge stubbed. The four script-based checks (pure logic) still
-run in CI next to the runner until §3 Phase 3 replaces them. There are no
-browser, component, or authorization tests yet.
+Test-base profile: **growing, server-side logic plus a local browser suite**.
+A Vitest runner is configured (`npm test`). As of 2026-12-06 it runs 16 test
+files (9 unit, 7 integration) with 334 tests (counted with a read-only
+`vitest run`), plus 4 support helper files and 1 setup file. They cover the
+AI boundary, forecast freshness and plausibility, provider failure and
+timeouts, the route seam, and the colour tokens of the map markers, with
+only the network edge stubbed. CI runs `npm test`; the four script-based
+checks are gone. A Playwright runner (`@playwright/test` 1.65.2) and three
+E2E specs in `tests/e2e` (signed-out gate, search-and-save, provider outage)
+cover the planner flow in the browser; they run locally only. There are no
+component or authorization tests yet.
 
 ## 2. Risk Map
 
@@ -83,12 +86,12 @@ Each row is a discrete rollout phase that will open its own change folder
 via `/10x-new`. Status moves left-to-right through the values below; the
 orchestrator updates Status as artifacts appear on disk.
 
-| #   | Phase name                                  | Goal (one line)                                                                                                                          | Risks covered     | Test types                               | Status      | Change folder                                 |
-| --- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------- | ----------- | --------------------------------------------- |
-| 1   | Runner bootstrap and AI-boundary protection | Add the runner, port the existing script checks into it, and prove no malformed or over-optimistic model output reaches the user as "go" | #1, #6            | unit + integration                       | complete    | `context/changes/testing-runner-ai-boundary/` |
-| 2   | Forecast freshness and provider failure     | Prove stale, partial, or failed forecast and AI calls never look like a rideable window                                                  | #2, #4            | integration                              | complete    | `context/changes/testing-forecast-failure/`   |
-| 3   | Planner E2E in the browser                  | Finish the planner E2E (setup, signed-out gate and signed-in search-and-save already exist): cover the provider-outage alert and the assessment facet, decide marker visibility, and make `npm test` the CI gate in place of the `check:*` steps | #7, cross-cutting | e2e + gates                              | planned       | `context/changes/testing-planner-e2e/`        |
-| 4   | Authorization and input boundary            | Prove ownership isolation on saved routes and rejection of unauthenticated or invalid requests before any external call                  | #3, #5            | integration (plus database policy check) | not started | —                                             |
+| #   | Phase name                                  | Goal (one line)                                                                                                                                                                                                                                  | Risks covered     | Test types                               | Status      | Change folder                                 |
+| --- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- | ---------------------------------------- | ----------- | --------------------------------------------- |
+| 1   | Runner bootstrap and AI-boundary protection | Add the runner, port the existing script checks into it, and prove no malformed or over-optimistic model output reaches the user as "go"                                                                                                         | #1, #6            | unit + integration                       | complete    | `context/changes/testing-runner-ai-boundary/` |
+| 2   | Forecast freshness and provider failure     | Prove stale, partial, or failed forecast and AI calls never look like a rideable window                                                                                                                                                          | #2, #4            | integration                              | complete    | `context/changes/testing-forecast-failure/`   |
+| 3   | Planner E2E in the browser                  | Finish the planner E2E (setup, signed-out gate and signed-in search-and-save already exist): cover the provider-outage alert and the assessment facet, decide marker visibility, and make `npm test` the CI gate in place of the `check:*` steps | #7, cross-cutting | e2e + gates                              | complete    | `context/changes/testing-planner-e2e/`        |
+| 4   | Authorization and input boundary            | Prove ownership isolation on saved routes and rejection of unauthenticated or invalid requests before any external call                                                                                                                          | #3, #5            | integration (plus database policy check) | not started | —                                             |
 
 Status vocabulary (fixed — parser literals): `not started`, `change opened`,
 `researched`, `planned`, `implementing`, `complete`.
@@ -112,19 +115,19 @@ items; research starts from the existing specs and does not redo them.
 The classic test base for this project. AI-native tools (if any) carry a
 `checked:` date so future readers can see which lines need re-verification.
 
-| Layer                      | Tool                                                                                                                            | Version         | Notes                                                                                                                                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| unit + integration         | Vitest                                                                                                                          | ^5.1.2          | Runs in Node through `getViteConfig()` with `configFile: false` (config in `vitest.config.ts`); tests live in `tests/unit`, `tests/integration`, `tests/support`; the four `check:*` script checks stay until §3 Phase 3 |
-| endpoint testing           | none yet — see Phase 4                                                                                                          | n/a             | Astro Container API (experimental) renders endpoints with a custom `Request`; research decides whether it fits the Cloudflare adapter setup                                                                              |
-| API mocking (network edge) | global `fetch` stub, no library                                                                                                 | n/a             | Stubbed per URL host through `tests/support/fetch-router.ts` for the weather and model providers; no MSW; never mock internal modules                                                                                    |
-| e2e                        | Playwright, set up and authored through `/10x-e2e-setup` and `/10x-e2e`; `playwright-cli` generates specs — checked: 2026-12-05 | n/a until setup | Not installed as of 2026-12-05; verify first. The runner (`@playwright/test`) is not a dependency yet; its version is filled only after setup. Covers risk #7 in §3 Phase 3                                              |
-| accessibility              | none                                                                                                                            | n/a             | Not covered by a risk in this rollout                                                                                                                                                                                    |
+| Layer                      | Tool                                                                                                                            | Version | Notes                                                                                                                                                                                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| unit + integration         | Vitest                                                                                                                          | ^5.1.2  | Runs in Node through `getViteConfig()` with `configFile: false` (config in `vitest.config.ts`); tests live in `tests/unit`, `tests/integration`, `tests/support`; run by `npm test` locally and in CI                                                                                     |
+| endpoint testing           | none yet — see Phase 4                                                                                                          | n/a     | Astro Container API (experimental) renders endpoints with a custom `Request`; research decides whether it fits the Cloudflare adapter setup                                                                                                                                               |
+| API mocking (network edge) | global `fetch` stub, no library                                                                                                 | n/a     | Stubbed per URL host through `tests/support/fetch-router.ts` for the weather and model providers; no MSW; never mock internal modules                                                                                                                                                     |
+| e2e                        | Playwright, set up and authored through `/10x-e2e-setup` and `/10x-e2e`; `playwright-cli` generates specs — checked: 2026-12-06 | 1.65.2  | `@playwright/test` (devDependency `^1.65.2`; `context/foundation/test-stack.md`). Three specs in `tests/e2e` cover risk #7: signed-out gate, search-and-save with the AI off, and the provider-outage alert. Run locally with `npx playwright test`; not part of `npm test` and not in CI |
+| accessibility              | none                                                                                                                            | n/a     | Not covered by a risk in this rollout                                                                                                                                                                                                                                                     |
 
 **Stack grounding tools (current session):**
 
 - Docs: Context7 — resolved Vitest and Astro; confirmed `getViteConfig()` for Vitest and the Container API for endpoint testing; checked: 2026-12-04
 - Search: not available in current session (no Exa.ai or search MCP exposed); checked: 2026-12-04
-- Runtime/browser: Context7 (`/microsoft/playwright-cli`) — `playwright-cli` is an authoring tool that emits Playwright TypeScript (plan, generate, heal); tests run with `npx playwright test`, not through `npm test`. No Playwright dependency exists in the repo and CI has no browser step; checked: 2026-12-05
+- Runtime/browser: Context7 (`/microsoft/playwright-cli`) — `playwright-cli` is an authoring tool that emits Playwright TypeScript (plan, generate, heal); tests run with `npx playwright test`, not through `npm test`. CI has no browser step; checked: 2026-12-06
 - Provider/platform: not available in current session for Supabase or Cloudflare; only a git-host MCP is exposed and it does not apply; checked: 2026-12-04
 
 Use docs MCPs for current framework and library APIs and setup details.
@@ -137,19 +140,24 @@ The full set of gates that must pass before a change reaches production.
 "Required after §3 Phase <N>" means the gate is enforced once that rollout
 phase lands; before that, the gate is `planned`.
 
-| Gate                                         | Where      | Required?                                                                | Catches                                                                |
-| -------------------------------------------- | ---------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| lint                                         | local + CI | required (wired)                                                         | syntactic, type-aware, and UI-contract drift                           |
-| build                                        | CI         | required (wired)                                                         | SSR build and config breakage                                          |
-| script checks (pure logic)                   | CI         | required (wired); replaced by the runner in §3 Phase 3                   | logic regressions in matching, hazards, geometry, schemas, prompt      |
-| unit + integration                           | local + CI | required after §3 Phase 1                                                | AI-guard and matching regressions                                      |
-| provider-failure and freshness integration   | CI         | required after §3 Phase 2                                                | stale or failed forecast shown as a window                             |
-| authorization and input-boundary integration | CI         | required after §3 Phase 4                                                | cross-user access, unauthenticated or invalid calls reaching providers |
-| planner core-flow E2E                        | local      | planned (local-only; CI promotion decided after the first spec is green) | a planner change breaking sign-in-to-save in the browser               |
-| planner marker-visibility check              | CI on PR   | optional after §3 Phase 3                                                | invisible map elements                                                 |
+| Gate                                         | Where      | Required?                                                        | Catches                                                                        |
+| -------------------------------------------- | ---------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| lint                                         | local + CI | required (wired)                                                 | syntactic, type-aware, and UI-contract drift                                   |
+| build                                        | CI         | required (wired)                                                 | SSR build and config breakage                                                  |
+| unit + integration                           | local + CI | required (wired)                                                 | AI-guard and matching regressions                                              |
+| provider-failure and freshness integration   | local + CI | required (wired; runs inside `npm test`)                         | stale or failed forecast shown as a window                                     |
+| authorization and input-boundary integration | CI         | required after §3 Phase 4                                        | cross-user access, unauthenticated or invalid calls reaching providers         |
+| planner core-flow E2E                        | local      | local-only (not in CI; reason below)                             | a planner change breaking sign-in-to-save, or the outage alert, in the browser |
+| planner marker-visibility check              | local + CI | required (wired; token check inside `npm test`, known gap below) | marker or route-line colour regressing on light tiles                          |
 
-CI has no browser, Docker or Supabase step today, which is why the E2E gate
-starts local-only.
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `astro sync`, lint, `npm test`
+and build, in that order; those are the CI gates above. It has no browser,
+Docker or Supabase step, so the E2E gate is local-only. Building one needs a
+scripted test user (nothing creates one today) and a generated
+`.dev.vars.e2e`, on top of Docker Supabase and a browser install. The marker
+check is a token-contrast unit test against an assumed land colour, not a
+check of the real basemap, and Start's fill is a known gap: 1.49:1 today
+against a 3:1 target, pinned at 1.4:1.
 
 ## 6. Cookbook Patterns
 
@@ -190,12 +198,12 @@ the relevant rollout phase ships; before that, the sub-section reads
 - **Boundary and failure coverage**: each rule gets both sides of its
   limit, and each verdict gets a row where the result must come out worse
   than the input. No happy-path-only tables.
-- **Ported script checks**: the four `scripts/check-*.ts` files are ported
-  as `cases: Case[]` arrays of `{ name, run }` driven by one
-  `it(name, run)` loop (`route`, `recommendations`, `window-matching`,
-  `saved-routes`). Keep that shape when extending a ported file; new cases
-  go in a separate `describe` block so the diff against the script stays
-  mechanical.
+- **Ported checks**: four unit files (`route`, `recommendations`,
+  `window-matching`, `saved-routes`) were ported from the former
+  `scripts/check-*.ts` checks, which are deleted (they stay in git history).
+  They use `cases: Case[]` arrays of `{ name, run }` driven by one
+  `it(name, run)` loop. Keep that shape when extending one of those files;
+  new cases go in a separate `describe` block.
 
 ### 6.2 Adding an integration test
 
@@ -203,7 +211,8 @@ the relevant rollout phase ships; before that, the sub-section reads
   `@/lib/services/ride-window-search`, as
   `searchRideWindows(request, { recommendation: { apiKey } })`, and stub
   only global `fetch`. Never
-  `vi.mock` an internal module (`rg "vi\.mock" tests` stays empty). Files
+  `vi.mock` an internal module (`rg "vi\.mock" tests` finds only
+  `tests/support/astro-env.setup.ts`, see §6.6 Phase 3). Files
   go in `tests/integration/<subject>.test.ts`; the model of the pattern is
   `ai-boundary.test.ts`.
 - **Support helpers** (`tests/support`, import with relative paths such as
@@ -320,7 +329,82 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.5 Adding a planner E2E test
 
-- TBD — see §3 Phase 3.
+- **Run**: local Supabase must be up (`npx supabase start`, needs Docker).
+  Full suite: `npx playwright test`. One spec:
+  `npx playwright test tests/e2e/<name>.spec.ts`. Playwright builds the
+  app and starts the preview server and the forecast mock itself
+  (`webServer` in `playwright.config.ts`; `reuseExistingServer` outside CI).
+  The first run builds, so allow up to 180 s. E2E is local-only: `npm test`
+  does not run it (it only includes `*.test.ts`) and CI has no step for it
+  (§5).
+- **Where and naming**: `tests/e2e/<subject>.spec.ts`, one `test.describe`
+  per risk-bearing flow, titled `risk #N: <flow>` (`planner-provider-outage`
+  is the newest model). Start the file with a header comment: `risk`,
+  `facet`, `seed`, then what is Real and what is Mocked. Do not write a
+  spec per page.
+- **Seed and sign-in**: copy `tests/e2e/seed.spec.ts` (role-based locators,
+  self-contained, waits for state). The `setup` project runs
+  `tests/e2e/auth.setup.ts` once, signs the shared test user in and saves
+  the session to `playwright/.auth/user.json` (gitignored). The `chromium`
+  project loads that `storageState`, so a new spec starts signed in. A
+  signed-out spec opts out with
+  `test.use({ storageState: { cookies: [], origins: [] } })`. Do not sign
+  the shared user out.
+- **Env names**: `.env.e2e` (gitignored) holds `E2E_USERNAME` and
+  `E2E_PASSWORD` for a user in the local Supabase stack, and
+  `playwright.config.ts` loads it. `.dev.vars.e2e` (gitignored) holds the
+  server secrets for the local stack; the `webServer` entry sets
+  `CLOUDFLARE_ENV=e2e` so the Cloudflare build and preview read it instead
+  of `.dev.vars` (hosted values; never use the hosted project). It sets no
+  `OPENROUTER_API_KEY`, so every E2E search skips the model. `E2E_PORT`
+  (default 4321) and `E2E_WEATHER_MOCK_PORT` (default 3199) move a taken
+  port. Details: `context/foundation/test-stack.md`.
+- **Forecast mock and outage**: the forecast call runs on the server, so
+  `page.route()` cannot stub it. The app calls
+  `tests/e2e/mocks/forecast-mock.mjs` instead
+  (`tests/e2e/mocks/point-build-at-mock.mjs` appends `WEATHER_BASE_URL` to
+  the built secrets). Its body is time-relative: 15 °C, 10 km/h every
+  hour, 40 km/h at 11:00, so a 30 km/h limit removes exactly the 11:00
+  slot. The mock picks the scenario from the request's latitude: a start at
+  or above 53° N gets a 503, anything else a forecast. A spec chooses the
+  outage by where it clicks: the map opens on 52.07 N at zoom 6 (about
+  74 px per degree), so a start about 110 px above the map's vertical
+  centre is the outage and one 40 px below it is served. Keep new
+  scenarios inside the mock, selected by request, so specs stay
+  self-contained and parallel-safe.
+- **Tile stubbing**: before `page.goto`, fulfil
+  `https://tile.openstreetmap.org/**` with a 1x1 transparent PNG through
+  `page.route()`, so no tile request leaves the machine. The planner is one
+  React island: wait for the "Zoom in" button before the first click. Click
+  the map with `page.mouse.click` at offsets from the centre of
+  `getByLabel("Route", { exact: true })`.
+- **Role and behaviour assertions**: locate by role, label or visible text
+  (`getByRole`, `getByLabel`, `getByText`), not by CSS selectors. Assert expected
+  values as literals that follow from the mock (window headings
+  `08:00–11:00` and `12:00–14:00`, row headers, `10 km/h` cells). For an
+  error, assert that `getByRole("alert")` is visible and that no window
+  heading, row header or "Searched day" text exists; never the message
+  text. Scope window headings to level 3 with a `HH:00–HH:00` name, because
+  the saved-routes panel has its own level-3 heading. No screenshot
+  comparison (§7).
+- **Cleanup by API**: a spec that creates data removes it in `afterEach`
+  through `page.request`, not through the UI: list `/api/saved-routes`,
+  delete the rows with the spec's own unique name (a `DELETE` without a
+  body needs the app's `Origin` header, as a browser sends it), then list
+  again and assert none remain. Name the data `E2E-<timestamp>-<worker>`
+  and add a `test-data` annotation. A spec that creates nothing (seed,
+  outage) needs no cleanup.
+- **Guard: no E2E where an integration test would catch it**: an E2E spec
+  covers only what needs the browser (hook, panel, map, session). Typed
+  error codes, HTTP statuses, verdict logic and call counts stay in
+  `tests/integration` (§6.2, §6.3). If a rule can be asserted through
+  `searchRideWindows` or the route handler, write it there.
+- **Mutation spot check**: after the spec is green, break the behaviour it
+  guards (for example, remove `role="alert"` from the error branch of
+  `RideSearchResults.tsx`), see a named assertion fail, then revert. Also
+  confirm a scenario spec cannot pass vacuously: click the outage start
+  south of the 53° line and the outage spec must fail. Run the spec three
+  times in a row before accepting it.
 
 ### 6.6 Per-rollout-phase notes
 
@@ -333,8 +417,8 @@ capturing anything surprising the phase taught.)
   the Cloudflare Vite plugin loaded by `astro.config.mjs` crashes Vitest.
   That skips the project config, so the inline `env.schema` (the four
   server secrets) must be kept in sync with `astro.config.mjs`.
-- The `check:*` scripts and their CI steps stay until §3 Phase 3 replaces
-  them; both run side by side.
+- The `check:*` scripts and their CI steps ran side by side with the runner
+  until §3 Phase 3 removed them; they remain in git history only.
 - Known gaps, prompt-only by decision and not pinned by tests: rain
   probability and heavy-rain codes, crosswind gusts, and text-versus-verdict
   consistency are not guarded server-side. The cap is headwind-only. With
@@ -372,13 +456,49 @@ capturing anything surprising the phase taught.)
   outage, masking internal errors. It is unreachable with only `fetch`
   stubbed and the cookbook forbids mocking internal modules, so it has no
   test.
-- The client hook and the results panel are untested (no component
-  renderer, no e2e). The panel never expires a displayed result, so
-  display age is unenforced too; "Forecast fetched at" states fetch time,
-  not forecast age.
+- No component renderer exists, so the client hook and the results panel
+  were untested when this phase landed; the E2E specs (§6.5) now exercise
+  the success and outage paths of both in the browser (see the Phase 3
+  note for what stays unproven). The panel never expires a displayed
+  result, so display age is unenforced too; "Forecast fetched at" states
+  fetch time, not forecast age.
 - workerd `AbortSignal.timeout` behaviour is untested: tests run in Node.
   The real-wait timeout tests (about 8 s and 9 s, in parallel) add about 9 s
   of wall clock to `npm test`.
+
+**Phase 3 — planner E2E, marker check and CI gate**
+
+- Assessment facet, option A (decided): no model stub and no production
+  change. The E2E env has no `OPENROUTER_API_KEY`, so the search-and-save
+  spec only asserts that no verdict label (Go, Caution, No-go) renders
+  next to the windows. Unproven in the browser: `VerdictBadge`, the
+  adjusted-verdict note and the status notes ("unavailable",
+  "invalid-output"). The verdict logic itself is pinned in the unit and
+  integration tests (§6.2, §6.3). The OpenRouter URL is a module constant,
+  so a model stub would need a production change.
+- Marker visibility is a token check, `tests/unit/marker-contrast.test.ts`
+  in `npm test`. Turnaround fill and the route line must stay at or above
+  3:1; Start's fill is pinned at 1.4:1 and the marker border at 1.1:1.
+  Known gap: Start's fill is 1.49:1 today against a 3:1 target, and the
+  Start colour was deliberately not changed; raise its floor when it is.
+- The contrast test uses an assumed OSM land colour (`#f2efe9`, background
+  knowledge, not measured in the repo). It does not check the real
+  basemap, and E2E tiles are stubbed to a transparent PNG, so no test
+  shows the markers against real tiles.
+- The one `vi.mock` in `tests` is `vi.mock("astro:env/server")` in
+  `tests/support/astro-env.setup.ts`. It makes secrets read `process.env`
+  on each access so the route-seam tests do not depend on a `.env`. It is
+  exempt from the "no `vi.mock`" rule by user decision; the rule stands for
+  every other file.
+- The outage spec's "no window" assertion is scoped to window headings
+  (level 3, name `HH:00–HH:00`): the saved-routes panel has its own
+  level-3 heading, so a bare level-3 count was too broad.
+- The saved-routes script had 12 cases when it was ported; the Phase 3
+  research counted 14.
+- E2E stays local-only. CI has no Docker, Supabase or browser step, and
+  building one needs a scripted test user (none exists) and a generated
+  `.dev.vars.e2e`. Playwright is already CI-aware (`forbidOnly`, retries,
+  one worker), so adding a job later is a setup task, not a config change.
 
 ## 7. What We Deliberately Don't Test
 
@@ -391,9 +511,9 @@ capturing anything surprising the phase taught.)
 
 ## 8. Freshness Ledger
 
-- Strategy (§1–§5) last reviewed: 2026-12-05
-- Stack versions last verified: 2026-12-05
-- AI-native tool references last verified: 2026-12-05
+- Strategy (§1–§5) last reviewed: 2026-12-06
+- Stack versions last verified: 2026-12-06
+- AI-native tool references last verified: 2026-12-06
 
 Refresh (`/10x-test-plan --refresh`) when:
 

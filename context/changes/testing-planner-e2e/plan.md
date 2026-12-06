@@ -317,26 +317,26 @@ None for the product: no production code changes. Anyone who ran `npm run check:
 
 #### Automated
 
-- [x] 3.1 Each script's case names are all found in its Vitest file (comparison output recorded in the commit message)
-- [x] 3.2 `npm test` exits 0
-- [x] 3.3 `npm run lint` exits 0
-- [x] 3.4 `npm run build` exits 0
-- [x] 3.5 `rg "check:(windows|recommendations|route|saved-routes)|scripts/check-" --glob "!context/**"` returns nothing
+- [x] 3.1 Each script's case names are all found in its Vitest file (comparison output recorded in the commit message) — 94758e4
+- [x] 3.2 `npm test` exits 0 — 94758e4
+- [x] 3.3 `npm run lint` exits 0 — 94758e4
+- [x] 3.4 `npm run build` exits 0 — 94758e4
+- [x] 3.5 `rg "check:(windows|recommendations|route|saved-routes)|scripts/check-" --glob "!context/**"` returns nothing — 94758e4
 
 #### Manual
 
-- [ ] 3.6 The next CI run on the branch is green with the four steps gone
+- [x] 3.6 The next CI run on the branch is green with the four steps gone — 94758e4
 
 ### Phase 4: Test-plan update
 
 #### Automated
 
-- [ ] 4.1 `rg "TBD — see §3 Phase 3" context/foundation/test-plan.md` returns nothing
-- [ ] 4.2 `rg "n/a until setup|Not installed as of|stay until|check:\*" context/foundation/test-plan.md` returns only intentional historical mentions
-- [ ] 4.3 `npx prettier --check context/foundation/test-plan.md` exits 0
-- [ ] 4.4 `npm test` and `npm run lint` exit 0
+- [x] 4.1 `rg "TBD — see §3 Phase 3" context/foundation/test-plan.md` returns nothing
+- [x] 4.2 `rg "n/a until setup|Not installed as of|stay until|check:\*" context/foundation/test-plan.md` returns only intentional historical mentions
+- [x] 4.3 `npx prettier --check context/foundation/test-plan.md` exits 0
+- [x] 4.4 `npm test` and `npm run lint` exit 0
 
 #### Manual
 
-- [ ] 4.5 A reader unfamiliar with the change can add a new planner E2E spec by following §6.5 alone
-- [ ] 4.6 §5 states, for each gate, whether it runs locally or in CI, and matches `ci.yml`
+- [x] 4.5 A reader unfamiliar with the change can add a new planner E2E spec by following §6.5 alone
+- [x] 4.6 §5 states, for each gate, whether it runs locally or in CI, and matches `ci.yml`
