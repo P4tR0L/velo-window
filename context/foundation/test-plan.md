@@ -87,7 +87,7 @@ orchestrator updates Status as artifacts appear on disk.
 | --- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------- | ----------- | --------------------------------------------- |
 | 1   | Runner bootstrap and AI-boundary protection | Add the runner, port the existing script checks into it, and prove no malformed or over-optimistic model output reaches the user as "go" | #1, #6            | unit + integration                       | complete    | `context/changes/testing-runner-ai-boundary/` |
 | 2   | Forecast freshness and provider failure     | Prove stale, partial, or failed forecast and AI calls never look like a rideable window                                                  | #2, #4            | integration                              | complete    | `context/changes/testing-forecast-failure/`   |
-| 3   | Planner E2E in the browser                  | Prove the core planner flow works in the browser, and make the runner the CI gate in place of the script steps                           | #7, cross-cutting | e2e + gates                              | not started | —                                             |
+| 3   | Planner E2E in the browser                  | Finish the planner E2E (setup, signed-out gate and signed-in search-and-save already exist): cover the provider-outage alert and the assessment facet, decide marker visibility, and make `npm test` the CI gate in place of the `check:*` steps | #7, cross-cutting | e2e + gates                              | change opened | `context/changes/testing-planner-e2e/`        |
 | 4   | Authorization and input boundary            | Prove ownership isolation on saved routes and rejection of unauthenticated or invalid requests before any external call                  | #3, #5            | integration (plus database policy check) | not started | —                                             |
 
 Status vocabulary (fixed — parser literals): `not started`, `change opened`,
@@ -100,6 +100,12 @@ bootstrapped the runner. The browser E2E for the core planner flow (Phase 3)
 then runs before authorization. As a result, authorization (#3, High ×
 Medium) and unauthenticated-request protection (#5) stay unprotected longer.
 This is a trade the user accepted.
+
+Phase 3 scope note (2026-12-06): Playwright setup (`4fa2b0d`), the
+signed-out gate and the signed-in search-and-save spec (`dbf4446`) landed
+outside the change chain, before this phase's change folder existed. The
+user chose to keep Phase 3 open with the goal narrowed to the remaining
+items; research starts from the existing specs and does not redo them.
 
 ## 4. Stack
 
