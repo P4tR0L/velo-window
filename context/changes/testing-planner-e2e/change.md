@@ -1,7 +1,7 @@
 ---
 change_id: testing-planner-e2e
 title: Planner E2E in the browser and CI gate (test-plan Phase 3)
-status: implementing
+status: implemented
 created: 2026-12-06
 updated: 2026-12-06
 archived_at: null

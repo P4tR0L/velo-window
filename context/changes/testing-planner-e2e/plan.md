@@ -331,12 +331,12 @@ None for the product: no production code changes. Anyone who ran `npm run check:
 
 #### Automated
 
-- [x] 4.1 `rg "TBD — see §3 Phase 3" context/foundation/test-plan.md` returns nothing
-- [x] 4.2 `rg "n/a until setup|Not installed as of|stay until|check:\*" context/foundation/test-plan.md` returns only intentional historical mentions
-- [x] 4.3 `npx prettier --check context/foundation/test-plan.md` exits 0
-- [x] 4.4 `npm test` and `npm run lint` exit 0
+- [x] 4.1 `rg "TBD — see §3 Phase 3" context/foundation/test-plan.md` returns nothing — e27741a
+- [x] 4.2 `rg "n/a until setup|Not installed as of|stay until|check:\*" context/foundation/test-plan.md` returns only intentional historical mentions — e27741a
+- [x] 4.3 `npx prettier --check context/foundation/test-plan.md` exits 0 — e27741a
+- [x] 4.4 `npm test` and `npm run lint` exit 0 — e27741a
 
 #### Manual
 
-- [x] 4.5 A reader unfamiliar with the change can add a new planner E2E spec by following §6.5 alone
-- [x] 4.6 §5 states, for each gate, whether it runs locally or in CI, and matches `ci.yml`
+- [x] 4.5 A reader unfamiliar with the change can add a new planner E2E spec by following §6.5 alone — e27741a
+- [x] 4.6 §5 states, for each gate, whether it runs locally or in CI, and matches `ci.yml` — e27741a
