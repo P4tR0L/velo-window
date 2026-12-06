@@ -49,6 +49,13 @@ cp .env.example .env
 cp .env.example .dev.vars
 ```
 
+On Windows PowerShell, use `Copy-Item` instead:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item .env.example .dev.vars
+```
+
 `.env` is used by Node tooling, `.dev.vars` by the Cloudflare dev runtime. Both are gitignored.
 
 3. Start local Supabase and copy the printed credentials into both files (see [Supabase Configuration](#supabase-configuration)):
@@ -121,6 +128,7 @@ The test strategy is in `context/foundation/test-plan.md` and `test-stack.md`.
 │ │ ├── route/ # Route geometry and verdict guard
 │ │ ├── services/ # Search and saved-routes business logic
 │ │ └── schemas/ # Zod schemas
+│ ├── dev/ # Dev-only pages (/dev/planner-states UI kitchen sink)
 │ ├── layouts/ # Astro layouts
 │ ├── styles/ # Global CSS and design tokens
 │ ├── middleware.ts # Session resolution and route protection
