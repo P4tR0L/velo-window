@@ -13,7 +13,7 @@ export function PasswordToggle({ visible, onToggle }: PasswordToggleProps) {
       type="button"
       onClick={onToggle}
       className={cn(
-        "absolute top-1/2 right-0 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-lg",
+        "absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-md",
         "text-muted-foreground hover:bg-accent hover:text-foreground transition-colors",
         focusRingClass,
       )}
